@@ -181,4 +181,16 @@ class AlarmPlanTest {
         assertEquals("2027-02-09", after.getJSONArray("widgetChecklists").getJSONObject(0).getString("cycle"))
         assertFalse(after.getJSONArray("widgetChecklists").getJSONObject(0).getBoolean("complete"))
     }
+
+    @Test fun dailyCheckInRepeatsEveryDayAtTheChosenTimeAndIsNotATask() {
+        val saved = AlarmPlan.validate(plan().put("daily", JSONObject().put("time", "21:30").put("title", "סיכום יום").put("body", "גוף")).toString())
+        val list = rows(AlarmPlan.build(saved, at("2026-11-28", "22:00"), utc))
+        assertEquals("d_2026-11-29", list.first().getString("id"))
+        assertEquals(at("2026-11-29", "21:30"), list.first().getLong("at"))
+        assertEquals("checkin", list.first().getString("kind"))
+        assertFalse(list.first().has("taskId"))
+        assertEquals((AlarmPlan.WINDOW_DAYS - 1).toInt(), list.size)
+        assertTrue(rows(AlarmPlan.build(AlarmPlan.validate(plan().toString()), at("2026-11-28"), utc)).isEmpty())
+        assertThrows(Exception::class.java) { AlarmPlan.validate(plan().put("daily", JSONObject().put("time", "25:99")).toString()) }
+    }
 }

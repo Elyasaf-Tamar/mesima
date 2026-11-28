@@ -15,8 +15,8 @@ android {
         applicationId "il.mesima.app"
         minSdk 29
         targetSdk 35
-        versionCode 22
-        versionName "1.8.3"
+        versionCode 23
+        versionName "1.8.4"
     }
 
     // Release signing uses the existing private key supplied outside source control.

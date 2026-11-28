@@ -12,7 +12,7 @@ const Wire = (() => {
       const b = e.target.closest('button[data-s]'); if(!b) return;
       if (b.dataset.s === 'today'){ UI.trail.length = 0; UI.tview = 'day';
                                     UI.selDate = Plan.today(); UI.rangeFrom = Plan.today(); }
-      NoteView.finish(false); UI.screen = null; UI.section = b.dataset.s; UI.openNote = null; UI.openList = null;
+      NoteView.finish(false); UI.screen = null; UI.capBack = false; UI.section = b.dataset.s; UI.openNote = null; UI.openList = null;
       UI.render();
     });
 
@@ -343,6 +343,13 @@ const Wire = (() => {
           ? Plan.today() : Plan.shift(UI.rangeFrom, +rng.dataset.rng);
         UI.render(); return;
       }
+      const ds = e.target.closest('[data-dshift]');
+      if (ds){ mark(); UI.selDate = Plan.shift(UI.selDate, +ds.dataset.dshift); UI.render(); return; }
+      if (e.target.closest('[data-dtoday]')){ UI.selDate = Plan.today(); UI.trail.length = 0; UI.render(); return; }
+      if (e.target.closest('[data-act="toprogress"]')){ mark(); UI.tview = 'progress'; UI.render(); return; }
+      if (e.target.closest('[data-act="undated"]')){ UI.section = 'tasks'; UI.render(); return; }
+      const hb = e.target.closest('[data-habit]');
+      if (hb){ HabitView.open(hb.dataset.habit); return; }
       const dayBtn = e.target.closest('[data-day]');
       if (dayBtn){
         if (UI.tview !== 'month' || dayBtn.dataset.day !== UI.selDate) mark();
@@ -357,13 +364,16 @@ const Wire = (() => {
 
       const kid = e.target.closest('[data-kid]');
       if (kid){
-        if (e.target.closest('[data-act="doneKid"]')){ finish(kid.dataset.kid); return; }
+        if (e.target.closest('[data-act="doneKid"]')){ finish(kid.dataset.kid, UI.selDate); return; }
         taskModal({ id: kid.dataset.kid }); return;
       }
       const row = e.target.closest('[data-id]'); if(!row) return;
       const id = row.dataset.id;
       const act = (e.target.closest('[data-act]') || {}).dataset?.act;
-      if (act === 'done'){ finish(id); return; }
+      /* סימון הרגל שייך ליום שמוצג — לא תמיד להיום */
+      if (act === 'done'){ finish(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
+      if (act === 'totoday'){ Store.setPlanned(id, Plan.today()); UI.toast('הועבר להיום'); return; }
+      if (act === 'habit'){ HabitView.open(id); return; }
       taskModal({ id });
     });
 
@@ -467,12 +477,13 @@ const Wire = (() => {
     }
 
     /** ✓ — להרגל סימון יומי, לשאר סיום + ארכיון (סעיפים 25, 31) */
-    function finish(id){
+    function finish(id, day){
       const t = Store.task(id); if(!t) return;
       if (Store.isHabit(t)){
-        const was = Store.habitFull(t, Plan.today());
-        Store.toggleTask(id);
-        UI.toast(was ? 'הסימון בוטל' : 'סומן להיום');
+        const d = day && day <= Plan.today() ? day : Plan.today();
+        const was = Store.habitFull(t, d);
+        Store.toggleTask(id, d);
+        UI.toast(was ? 'הסימון בוטל' : d === Plan.today() ? 'סומן להיום' : 'סומן ל' + Plan.label(d));
         return;
       }
       if (t.kind === 'long'){ UI.toast('פריט ארוך-טווח נסגר מהתפריט'); return; }
@@ -492,6 +503,8 @@ const Wire = (() => {
         return;
       }
       const b = e.target.closest('[data-lib]'); if(!b) return;
+      /* פתקים מהירים הם מקטע עם שורת כתיבה, לא מסך משנה */
+      if (b.dataset.lib === 'capture'){ UI.screen = null; UI.section = 'capture'; UI.capBack = true; UI.render(); return; }
       UI.screen = b.dataset.lib; UI.render();
     });
 
@@ -630,7 +643,8 @@ const Wire = (() => {
           const n = Store.streak(t.id);
           out += `<div class="sechead"><span class="secname">רצף</span></div>
             <div class="strip">${cells.join('')}</div>
-            <div class="ex">${n ? n + (n===1?' יום':' ימים') + ' ברצף' : 'עוד לא התחלת רצף'}</div>`;
+            <div class="ex">${n ? n + (n===1?' יום':' ימים') + ' ברצף' : 'עוד לא התחלת רצף'}</div>
+            <button class="txtbtn" data-d="habitview" style="margin:6px 0 4px">לוח חודשי, שיא וימים שפוספסו ‹</button>`;
         }
         /* מיכל פתוח: הפעולות שלו הן הוספת תוכן, ולכן הן יושבות מיד לפני
            התוכן ובגודל שמתאים לתפקיד שלהן. */
@@ -750,6 +764,7 @@ const Wire = (() => {
         if (cmd === 'orderLists'){ UI.reorder = { taskId:id, sec:'lists' }; paint(); return; }
         if (cmd === 'listmenu'){ checklistMenu(id, d.dataset.cl, paint); return; }
         if (cmd === 'addkid'){ taskModal({ parentId:id, mission:t.mission }); return; }
+        if (cmd === 'habitview'){ HabitView.open(id); return; }
         if (cmd === 'addlist'){ newChecklistModal(id); return; }
         if (cmd === 'evopen'){ const ev = Store.event(t.eventId);
                                if (ev){ Modal.shut(); eventMenu(ev); } return; }
@@ -2509,6 +2524,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       if (UI.openList){ UI.openList = null; UI.render(); return true; }
       if (UI.screen==='settings' && Settings.back()) return true;
       if (UI.screen){ UI.screen = null; UI.render(); return true; }
+      if (UI.section === 'capture' && UI.capBack){ UI.capBack = false; UI.section = 'library'; UI.render(); return true; }
       if (UI.section !== 'today'){ UI.section = 'today'; UI.render(); return true; }
 
       /* בתוך "היום": חוזרים לאחור לפי המסלול שהמשתמש עשה */
@@ -2554,6 +2570,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
     window.__alarm = function(id,meta){
       if (!id) return false;
       if (typeof id==='string'&&id.startsWith('cap_')){ window.__captureReview?.(); return true; }
+      if (typeof id==='string'&&id.startsWith('d_')){ CheckIn.open(); return true; }
       // A desktop notification keeps its original cycle even when a manual
       // checklist is renewed and the same reminder ID is reused.
       const reminderId=id,target={...ReminderLink.resolve(id),...meta};

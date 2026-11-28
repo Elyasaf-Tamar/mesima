@@ -174,13 +174,12 @@ const Native = (() => {
                      : 'מתחיל עכשיו (' + ev.time + ')' });
     });
 
-    /* תזכורת מיון יומית לפתקים מהירים — רק כשיש מה לסדר. מגיעה למתזמן של
-       Windows; מעטפת Android 1.8.2 מתזמנת מתוך alarmPlan ולכן לא מקבלת אותה. */
-    const review=Store.all.prefs.captureReview,open=(Store.all.captures||[]).filter(c=>c.state==='inbox').length;
-    const planShell=typeof A()?.syncAlarmPlan==='function';
-    if(open&&!planShell&&/^\d{2}:\d{2}$/.test(review||''))[t0,Plan.shift(t0,1)].forEach(day=>{
-      const at=ms(day,review);if(at<soon)return;
-      out.push({id:'cap_'+day,at,title:'פתקים לסדר',body:open===1?'יש פתק אחד שעוד לא סודר':'יש '+open+' פתקים שעוד לא סודרו'});
+    /* תזכורת "סיכום יום" בשעה קבועה. מעטפת Android 1.8.4 ומעלה מתזמנת אותה
+       בעצמה מתוך alarmPlan.daily; כאן היא נכנסת לרשימה של Windows ושל מעטפות ישנות. */
+    const ci=typeof CheckIn!=='undefined'?CheckIn.config():{on:false},planShell=typeof A()?.syncAlarmPlan==='function';
+    if(ci.on&&!planShell)span.forEach(day=>{
+      const at=ms(day,ci.time);if(at<soon)return;
+      out.push({id:'d_'+day,at,title:CheckIn.TITLE,body:CheckIn.body(day)});
     });
 
     return out.map(a=>{
@@ -204,7 +203,9 @@ const Native = (() => {
           completedCycles:Store.completedChecklistCycles(t.id,c.id),left:c.items.filter(i=>!i.checked).length,total:c.items.length,resumeAt:c.rt?.resumeAt||0}))
       })),
       events:Store.all.events.map(e=>({id:e.id,title:e.title,note:e.note||'',date:e.date,time:e.time,end:e.end,endDate:e.endDate||'',
-        allDay:!!e.allDay,typeId:e.typeId,remindMin:e.remindMin,firedAt:e.rt?.firedAt||0}))};
+        allDay:!!e.allDay,typeId:e.typeId,remindMin:e.remindMin,firedAt:e.rt?.firedAt||0})),
+      // Old shells ignore this field; 1.8.4 schedules one reminder a day from it.
+      daily:typeof CheckIn!=='undefined'&&CheckIn.config().on?{time:CheckIn.config().time,title:CheckIn.TITLE,body:CheckIn.GENERIC}:null};
   }
   function publishAlarms(){return typeof A()?.syncAlarmPlan==='function'?A().syncAlarmPlan(JSON.stringify(alarmPlan())):A().syncAlarms(JSON.stringify(alarmList()));}
   /** כמה מופעים חושבו באמת לפני החיתוך. רק זה יודע אם נגענו בתקרה. */

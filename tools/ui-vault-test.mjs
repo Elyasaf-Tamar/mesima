@@ -51,7 +51,7 @@ try{
   assert.equal(await page.evaluate(()=>Vault.unlocked()),false,'leaving the vault locks it');
   console.log('PASS leaving the vault screen locks it');
 
-  await page.locator('#nav [data-s="capture"]').click();
+  await page.locator('#nav [data-s="library"]').click();await page.locator('[data-lib="capture"]').click();
   await page.locator('#capLock').click();assert.equal(await page.locator('#capBar.secret').count(),1);
   await page.fill('#capInput','קוד כספומט 9876');
   assert.equal(await plainLeak('כספומט'),false,'secret mode keeps no draft');
@@ -112,7 +112,7 @@ try{
   await page.locator('[data-vitem]').first().click();await foot('העתק').click();
   assert.ok((await page.evaluate(()=>__bioLog)).some(x=>x.startsWith('copy:')),'copy uses the sensitive native clipboard');
   await page.evaluate(()=>Modal.shut());
-  await page.locator('#nav [data-s="capture"]').click();await page.locator('#capLock').click();await page.fill('#capInput','דרך טביעת אצבע 31');await page.locator('#capInput').press('Enter');
+  await page.locator('#nav [data-s="library"]').click();await page.locator('[data-lib="capture"]').click();await page.locator('#capLock').click();await page.fill('#capInput','דרך טביעת אצבע 31');await page.locator('#capInput').press('Enter');
   await page.waitForFunction(()=>Store.secrets().length===5);assert.equal(await page.evaluate(()=>Vault.unlocked()),false);
   await page.evaluate(()=>window.__vaultLock());
   await page.locator('#nav [data-s="library"]').click();await page.locator('[data-lib="vault"]').click();

@@ -66,6 +66,7 @@ object AlarmPlan {
             if (string(e, "endDate").isNotBlank()) require(date(e.getString("endDate")) >= date(e.getString("date")))
             if (!e.optBoolean("allDay")) { time(string(e, "time", "00:00")); time(string(e, "end").ifBlank { string(e, "time", "00:00") }) }
         }
+        plan.optJSONObject("daily")?.let { time(it.getString("time")) }
         return plan
     }
 
@@ -305,6 +306,17 @@ object AlarmPlan {
                 val day = once.getString("date")
                 add("co_${id}_${c.getString("id")}", at(date(day), once.getString("time"), zone), c.optString("name"), body(note, "${c.optInt("left")} פריטים פתוחים · $title"),
                     JSONObject().put("taskId", id).put("day", day).put("kind", "checklist").put("checklistId", c.getString("id")).put("occurrence", c.optString("occurrence").ifBlank { "once-0" }))
+            }
+        }
+        // Daily check-in ("סיכום יום"): one reminder a day at the chosen time.
+        plan.optJSONObject("daily")?.let { d ->
+            val hm = d.getString("time")
+            var day = today
+            while (day < today.plusDays(WINDOW_DAYS)) {
+                val key = day.toString()
+                add("d_$key", at(day, hm, zone), d.optString("title", "סיכום יום"), d.optString("body"),
+                    JSONObject().put("kind", "checkin").put("day", key))
+                day = day.plusDays(1)
             }
         }
         for (ev in events) {

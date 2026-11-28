@@ -36,6 +36,7 @@
     <section class="sec on" id="s-today">
       <div class="modes" id="tvModes">
         <button data-v="day" aria-selected="true">היום</button>
+        <button data-v="progress">משימות</button>
         <button data-v="month">חודש</button>
       </div>
       <div id="todayBody"></div>
@@ -64,6 +65,10 @@
     <section class="sec" id="s-library">
       <div id="libIndex">
         <h2 class="sh">כלים</h2>
+        <button class="row" data-lib="capture" style="width:100%;text-align:start">
+          <div class="bd"><div class="t">פתקים מהירים</div><div class="m" id="libCapture">—</div></div>
+          <span class="chev">‹</span>
+        </button>
         <button class="row" data-lib="notes" style="width:100%;text-align:start">
           <div class="bd"><div class="t">הערות</div><div class="m" id="libNotes">—</div></div>
           <span class="chev">‹</span>
@@ -76,6 +81,10 @@
           <div class="bd"><div class="t">כספת</div><div class="m">פתקים רגישים, מוצפנים בסיסמה</div></div>
           <span class="chev">‹</span>
         </button>
+        <button class="row" data-lib="lab" style="width:100%;text-align:start">
+          <div class="bd"><div class="t">מעבדת עיצוב</div><div class="m" id="libLab">ניסוי שינויי ממשק גדולים, בלי לשבור כלום</div></div>
+          <span class="chev">‹</span>
+        </button>
 
         <h2 class="sh" style="margin-top:24px">קיצורי אתרים</h2>
         <div id="libLinks"></div>
@@ -85,6 +94,9 @@
 
     <!-- ======================= כספת ======================= -->
     <section class="sec" id="s-vault"><div id="vaultBody"></div></section>
+
+    <!-- ======================= מעבדת עיצוב ======================= -->
+    <section class="sec" id="s-lab"><div id="labBody"></div></section>
 
     <!-- ======================= הערות ======================= -->
     <section class="sec" id="s-notes">
@@ -145,7 +157,6 @@
   </div>
 
   <nav id="nav">
-    <button data-s="capture" aria-selected="false">פתקים<span class="navbadge" id="capBadge" hidden></span></button>
     <button data-s="today" aria-selected="true">היום</button>
     <button data-s="tasks" aria-selected="false">משימות</button>
     <button data-s="library" aria-selected="false">ספרייה</button>

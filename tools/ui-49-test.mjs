@@ -6,7 +6,7 @@ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);fs.mkdirSy
 const foot=n=>p.locator('#mFoot').getByRole('button',{name:n,exact:true});
 try{
  await p.clock.setFixedTime(new Date('2026-09-19T12:00:00+03:00'));await p.goto(`http://127.0.0.1:${server.address().port}`);await p.evaluate(()=>{Engine.stop();Store.setPref('syncEnabled',false);});
- assert.deepEqual(await p.locator('#tvModes button').allTextContents(),['היום','חודש']);
+ assert.deepEqual(await p.locator('#tvModes button').allTextContents(),['היום','משימות','חודש']);
  const ids=await p.evaluate(()=>{
   const project=Store.addTask({title:'הכנה לצילום',kind:'long'}),second=Store.addTask({title:'מדפסת תלת־ממד',kind:'long'}),child=Store.addTask({title:'בדיקת ציוד',note:'התיאור שלי',parentId:project.id}),deep=Store.addTask({title:'בדיקת מצלמה',parentId:child.id}),habit=Store.addTask({title:'הרגל לדוגמה',parentId:project.id,repeat:{days:[0,1,2,3,4,5,6],times:['22:00']}}),note=Store.addNote({title:'שיעורי תורה',html:'<p>סיכום השיעור הראשון</p>'}),list=Store.addList({name:'קניות לשבת'});Store.addItem(list.id,{title:'חלב'});
   return {project:project.id,second:second.id,child:child.id,deep:deep.id,habit:habit.id,note:note.id,list:list.id};

@@ -46,7 +46,7 @@ const UI = (() => {
   let addKind = 'search';      /* טופס הוספת מקום */
 
   const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון',
-                         places:'מקומות', settings:'הגדרות', vault:'כספת' };
+                         places:'מקומות', settings:'הגדרות', vault:'כספת', lab:'מעבדת עיצוב' };
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
   const fmtM = m => m < 1000 ? Math.round(m)+' מ׳' : (m/1000).toFixed(1)+' ק״מ';
@@ -127,7 +127,8 @@ const UI = (() => {
   function renderToday(){
     $$('#tvModes button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === tview));
     const box = $('#todayBody');
-    if (tview === 'day')   return void (box.innerHTML = (selDate===Plan.today()?Capture.todayCard():'') + dayView(selDate));
+    if (tview === 'day')      return void (box.innerHTML = dayView(selDate));
+    if (tview === 'progress') return void (box.innerHTML = Progress.render());
     box.innerHTML = monthView();
   }
 
@@ -199,14 +200,16 @@ const UI = (() => {
       else rows.push({ at:e.time, kind:'event', ref:e });
     });
 
-    Store.plannedFor(date).forEach(t => {
+    const past = date < Plan.today();
+    /* ביום שעבר, מה שלא הושלם מקבל אזור משלו ולא נבלע בלוח הזמנים */
+    if (!past) Store.plannedFor(date).forEach(t => {
       const at = (t.reminder && t.reminder.type === 'time') ? t.reminder.at : null;
       if (isToday && at && at < hm) return;              /* מוצג ב"עבר הזמן" */
       if (t.eventId && !at && Store.event(t.eventId)) return;  /* מקופל לתוך האירוע */
       rows.push({ at, kind:'task', ref:t });
     });
 
-    Store.habitsFor(date).forEach(t => {
+    if (!past) Store.habitsFor(date).forEach(t => {
       if (Store.habitFull(t, date)) return;              /* נסגר להיום */
       const next = t.repeat.times.find(x => x >= hm);
       rows.push({ at: isToday ? (next || t.repeat.times[0]) : t.repeat.times[0],
@@ -234,7 +237,7 @@ const UI = (() => {
             : taskRow(r.ref, r.at, date);
     });
 
-    let out = originWarn() + nowBlock(date) + overdueBlock(date);
+    let out = originWarn() + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
     if (allDay.length){
       out += `<h2 class="sh">כל היום</h2>` + allDay.map(eventRow).join('');
     }
@@ -244,11 +247,47 @@ const UI = (() => {
              notimed.map(r => r.kind === 'cl' ? clTodayRow(r.ref, null)
                                               : taskRow(r.ref, null, date)).join('');
     }
-    if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date)){
+    if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date) && !missedBlock(date)){
       out += emptyToday(date);
     }
-    return `<div class="big">${esc(Plan.label(date))}</div>
-            <div class="sub">${esc(longDate(date))}</div>` + out + (typeof Reflection!=='undefined'?Reflection.render(date):'');
+    return dayHead(date) + out + (typeof Reflection!=='undefined'?Reflection.render(date):'');
+  }
+
+  /** כותרת היום עם מעבר ליום קודם/הבא — כך מגיעים ישר ליום שעבר */
+  function dayHead(date){
+    const isToday = date === Plan.today();
+    return `<div class="dhead">
+        <button class="hbtn sm" data-dshift="-1" aria-label="יום קודם">&#8249;</button>
+        <div class="dh"><div class="big">${esc(Plan.label(date))}</div>
+          <div class="sub">${esc(longDate(date))}${isToday ? '' : ' · <button class="txtbtn" data-dtoday>חזרה להיום</button>'}</div></div>
+        <button class="hbtn sm" data-dshift="1" aria-label="יום הבא">&#8250;</button>
+      </div>`;
+  }
+  /** ביום של היום: תזכורת שקטה שיש משימות פתוחות מימים קודמים */
+  function earlierLine(date){
+    if (date !== Plan.today() || typeof Progress === 'undefined') return '';
+    const n = Progress.earlier().length;
+    if (!n) return '';
+    return `<button class="row lateline" data-act="toprogress" style="width:100%;text-align:start">
+      <div class="bd"><div class="t">${n === 1 ? 'משימה אחת מימים קודמים לא הושלמה' : n + ' משימות מימים קודמים לא הושלמו'}</div>
+        <div class="m">אפשר לסמן אותן או להעביר להיום</div></div><span class="chev">‹</span></button>`;
+  }
+  /** יום שעבר: מה שתוכנן ולא סומן — משימות פתוחות והרגלים שפוספסו */
+  function missedBlock(date){
+    if (date >= Plan.today()) return '';
+    /* הרגל שעוד לא היה קיים ביום ההוא לא נחשב כפספוס */
+    const habs  = Store.habitsFor(date).filter(t => HabitStats.state(t, date) === 'miss');
+    const tasks = Store.plannedFor(date);
+    if (!habs.length && !tasks.length) return '';
+    const row = (t, hab) => `<div class="row miss" data-id="${t.id}">
+        <button class="cb${hab ? ' hab' : ''}" data-act="done" aria-label="${hab ? 'סמן בדיעבד' : 'סמן כבוצע'}">✓</button>
+        <div class="bd"><div class="t">${esc(t.title)}</div>
+          <div class="m late">${hab ? 'הרגל · לא סומן' : 'לא בוצע'}</div></div>
+        ${hab ? `<button class="pchip" data-act="habit">רצף</button>` : `<button class="pchip" data-act="totoday">להיום</button>`}
+        <span class="chev" data-act="open">‹</span>
+      </div>`;
+    return `<h2 class="sh">לא הושלם · ${habs.length + tasks.length}</h2>` +
+      habs.map(t => row(t, true)).join('') + tasks.map(t => row(t, false)).join('');
   }
 
   function emptyToday(date){
@@ -285,7 +324,7 @@ const UI = (() => {
   function taskRow(t, at, date){
     const hab = Store.isHabit(t);
     const done = hab && Store.habitFull(t, date || Plan.today());
-    return `<div class="row" data-id="${t.id}">
+    return `<div class="row" data-id="${t.id}" data-mis="${esc(t.mission || '')}">
       ${at ? `<div class="when">${esc(at)}</div>` : ''}
       ${t.kind === 'long'
         ? '<span class="cb" style="border-style:dotted;border-color:currentColor;opacity:.45"></span>'
@@ -450,11 +489,13 @@ const UI = (() => {
   function monthDayList(date){
     const all = Store.events(date);
     const evs = all.filter(e => e.allDay).concat(all.filter(e => !e.allDay));
-    const tsk = Store.plannedFor(date);
-    const hab = Store.habitsFor(date).filter(t => !Store.habitFull(t, date));
-    const schedule = !evs.length && !tsk.length && !hab.length
-      ? `<div class="dim small" style="padding:6px 0">אין דברים מתוכננים ביום הזה.</div>`
-      : evs.map(eventRow).join('') + [...hab, ...tsk].map(t => taskRow(t, null, date)).join('');
+    const past = date < Plan.today();
+    const tsk = past ? [] : Store.plannedFor(date);
+    const hab = past ? [] : Store.habitsFor(date).filter(t => !Store.habitFull(t, date));
+    const miss = missedBlock(date);
+    const schedule = !evs.length && !tsk.length && !hab.length && !miss
+      ? `<div class="dim small" style="padding:6px 0">${past ? 'שום דבר לא נשאר פתוח ביום הזה.' : 'אין דברים מתוכננים ביום הזה.'}</div>`
+      : evs.map(eventRow).join('') + [...hab, ...tsk].map(t => taskRow(t, null, date)).join('') + miss;
     return schedule + (typeof Reflection!=='undefined' ? Reflection.render(date) : '');
   }
 
@@ -1264,6 +1305,7 @@ const UI = (() => {
     if (screen === 'places')   return renderPlaces();
     if (screen === 'settings') return renderSettings();
     if (screen === 'vault')    return Vault.render();
+    if (screen === 'lab')      return Lab.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
     if (section === 'tasks')   return renderTasks();
@@ -1387,7 +1429,7 @@ const UI = (() => {
     get openCl(){ return openCl; },
     get section(){ return section; }, set section(v){ section=v; },
     get screen(){ return screen; },   set screen(v){ screen=v; },
-    get tview(){ return tview; },     set tview(v){ tview=v==='month'?'month':'day'; },
+    get tview(){ return tview; },     set tview(v){ tview=v==='month'||v==='progress'?v:'day'; },
     get filter(){ return filter; },   set filter(v){ filter=v; },
     get taskQ(){ return taskQ; },     set taskQ(v){ taskQ=v; },
     get selDate(){ return selDate; }, set selDate(v){ selDate=v; },

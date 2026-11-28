@@ -10,7 +10,7 @@ function setup(initial,bridge){
     setInterval:()=>0,clearInterval(){},setTimeout:()=>0,clearTimeout(){},
     localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},
     Alerts:{fire(){}},UI:{},Widgets:{eligible:()=>true,payload:()=>({})}});
-  for(const f of ['01-store','02-geo','05-cal','06-recur','09-plan','11-native','11-native-state','14-capture-parse'])vm.runInContext(fs.readFileSync(new URL('../src/js/'+f+'.js',import.meta.url),'utf8'),ctx);
+  for(const f of ['01-store','02-geo','05-cal','06-recur','09-plan','11-native','11-native-state','14-capture-parse','14-checkin'])vm.runInContext(fs.readFileSync(new URL('../src/js/'+f+'.js',import.meta.url),'utf8'),ctx);
   vm.runInContext(fs.readFileSync(new URL('../src/js/14-sync.js',import.meta.url),'utf8').split('const CloudSync=')[0],ctx);
   return {...vm.runInContext('({Store,Native,SyncModel})',ctx),at:s=>now=new Date(s).getTime()};
 }
@@ -51,17 +51,22 @@ test('captures sync between devices: concurrent adds, a state change and a delet
   assert.deepEqual(plain(M.validate(JSON.parse(JSON.stringify(merged)))).schema,2);
 });
 
-test('daily review alarm is scheduled only with unsorted notes and an enabled time',()=>{
+test('quick notes never schedule a sorting reminder (4.9.7), even with an old review time saved',()=>{
+  const {Store:S,Native:N}=setup();S.setPref('captureReview','20:30');S.addCapture('משהו');
+  assert.equal(N.alarmList(undefined,null).some(a=>a.id.startsWith('cap_')),false);
+});
+
+test('daily check-in reminder: every day at the chosen time, off switch, live open count',()=>{
   const {Store:S,Native:N,at}=setup();
-  const ids=()=>N.alarmList(undefined,null).filter(a=>a.id.startsWith('cap_')).map(a=>a.id);
-  assert.deepEqual(plain(ids()),[]);
-  const c=S.addCapture('משהו');
-  assert.deepEqual(plain(ids()),['cap_2026-11-23','cap_2026-11-24']);
-  const first=N.alarmList(undefined,null).find(a=>a.id==='cap_2026-11-23');
-  assert.equal(new Date(first.at).getHours(),20);assert.equal(new Date(first.at).getMinutes(),30);assert.match(first.body,/פתק אחד/);
-  at('2026-11-23T21:00:00');assert.deepEqual(plain(ids()),['cap_2026-11-24']);
-  S.setPref('captureReview','');assert.deepEqual(plain(ids()),[]);
-  S.setPref('captureReview','08:15');S.updateCapture(c.id,{state:'info'});assert.deepEqual(plain(ids()),[]);
+  const ids=()=>N.alarmList(undefined,null).filter(a=>a.id.startsWith('d_'));
+  const first=ids()[0];
+  assert.equal(first.id,'d_2026-11-23');assert.equal(new Date(first.at).getHours(),21);assert.equal(new Date(first.at).getMinutes(),30);
+  assert.ok(ids().length>=7,'covers the scheduling window');
+  S.addTask({title:'לקנות חלב',mission:'home',planned:'2026-11-23'});
+  assert.match(ids()[0].body,/נשאר דבר אחד פתוח/);
+  at('2026-11-23T22:00:00');assert.equal(ids()[0].id,'d_2026-11-24');
+  S.setPref('checkin',{on:true,time:'07:05'});assert.equal(new Date(ids()[0].at).getHours(),7);
+  S.setPref('checkin',{on:false,time:'07:05'});assert.deepEqual(plain(ids()),[]);
 });
 
 test('records of a collection unknown to this version are kept, not rejected',()=>{
@@ -73,11 +78,11 @@ test('records of a collection unknown to this version are kept, not rejected',()
   assert.throws(()=>M.validate({schema:2,clock:1,records:{'../x':{fields:{}}}}));
 });
 
-test('the Android plan shell does not count review alarms it cannot show',()=>{
-  const {Store:S,Native:N}=setup(null,{syncAlarmPlan(){},syncState(){},status:()=>'{}'});S.addCapture('x');
-  assert.equal(N.alarmList(undefined,null).some(a=>a.id.startsWith('cap_')),false);
-  const desk=setup();desk.Store.addCapture('x');
-  assert.equal(desk.Native.alarmList(undefined,null).some(a=>a.id.startsWith('cap_')),true);
+test('the Android plan shell gets the check-in as a rule, not as queued alarms',()=>{
+  const {Store:S,Native:N}=setup(null,{syncAlarmPlan(){},syncState(){},status:()=>'{}'});
+  assert.equal(N.alarmList(undefined,null).some(a=>a.id.startsWith('d_')),false);
+  assert.equal(N.alarmPlan().daily.time,'21:30');assert.equal(N.alarmPlan().daily.title,'סיכום יום');
+  S.setPref('checkin',{on:false});assert.equal(N.alarmPlan().daily,null);
 });
 
 test('vault keys and secret boxes merge whole across devices and survive import',()=>{

@@ -810,6 +810,117 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   .vedit{display:flex;flex-direction:column;gap:8px}.vedit .vpart{display:flex;flex-direction:column;gap:6px}
   .vedit .vbody{min-height:120px;max-height:45vh;overflow:auto;background:var(--surface2);border-radius:var(--r2);padding:10px 12px;outline:none}
 
+  /* ---------------- 4.9.7: יום שעבר, "משימות" בתוך היום, הרגלים, סיכום יום, מעבדה ---------------- */
+  .dhead{display:flex;align-items:center;gap:6px;margin:0 -6px}
+  .dhead .dh{flex:1;min-width:0;text-align:center}
+  .dhead .big{margin-top:4px}.dhead .sub{margin-bottom:14px}
+  .dhead .txtbtn{font-size:13px}
+  .lateline{margin:0 0 6px;padding:11px 12px!important;border:1px solid var(--line2)!important;border-radius:var(--r);background:var(--surface)}
+  .lateline .t{font-size:14px}
+  .row .m.late{color:#d9a066}
+  .row.miss .t{color:var(--muted)}
+  .pchip{flex:0 0 auto;align-self:center;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--line2);border-radius:999px;padding:4px 10px}
+  .pchip:active{background:var(--surface2)}
+  .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .btn.sm{padding:7px 12px;font-size:13px;margin-top:8px}
+  .pempty{color:var(--muted2);font-size:13.5px;padding:8px 0 4px}
+  .prow{width:100%;text-align:start;align-items:center}
+  .prow .bd{display:flex;flex-direction:column}
+  .pfire{flex:0 0 46px;height:46px;border-radius:12px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted2)}
+  .pfire b{font-size:18px;line-height:1}.pfire small{font-size:10px;margin-top:2px}
+  .pfire.on{background:#3a2a17;color:#f0b35a}
+  .pstrip{display:flex;gap:3px;margin-top:7px;direction:ltr;max-width:210px}
+  .pstrip i,.hlegend i{flex:1;height:16px;border-radius:4px;background:var(--surface3);font-style:normal;font-size:9.5px;display:grid;place-items:center;color:var(--muted2)}
+  .s-done{background:#3f7d5f!important;color:#0d1117!important}
+  .s-miss{background:#4a2a2c!important;color:#e0a0a2!important}
+  .s-today{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+  .s-skip{background:#2b3240!important;opacity:.8}
+  .s-off,.s-before,.s-future{opacity:.35}
+  .pweek{display:flex;gap:8px;align-items:flex-end;height:120px;direction:ltr;margin:6px 0 8px}
+  .pbar{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+  .pbar i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:6px 6px 3px 3px;background:var(--surface3)}
+  .pbar.td i{background:var(--accent)}
+  .pbar .pn{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pbar .pd{font-size:11px;color:var(--muted2)}
+  .hview .hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .hstat{background:var(--surface2);border-radius:12px;padding:10px 4px;text-align:center}
+  .hstat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .hstat small{font-size:11px;color:var(--muted2)}
+  .hstat.fire{background:#3a2a17;color:#f0b35a}.hstat.fire small{color:#d6a467}
+  .hmsg{margin:0 0 12px}
+  .hcal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .hcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .hcal .wd{font-size:11px;color:var(--muted2);text-align:center}
+  .hd{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--surface2);font-variant-numeric:tabular-nums}
+  .hd.out{background:none}
+  .hd:disabled{cursor:default}
+  .hlegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11.5px;color:var(--muted2)}
+  .hlegend span{display:flex;align-items:center;gap:5px}.hlegend i{flex:0 0 12px;height:12px;border-radius:50%}
+  .hsub{font-size:13px;margin:16px 0 8px;color:var(--muted)}
+  .hmiss{display:flex;flex-wrap:wrap;gap:6px}
+  .hchip{font-size:12px;border:1px solid #4a2a2c;color:#e0a0a2;border-radius:999px;padding:4px 10px}
+  .checkin .ci-h{display:flex;align-items:center;gap:8px;font-size:15px;margin:18px 0 6px}
+  .checkin .ci-h:first-child{margin-top:2px}
+  .checkin .ci-h span{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#0d1117;font-size:12px;display:grid;place-items:center}
+  .checkin .ci-add{display:flex;gap:8px;margin-top:8px}.checkin .ci-add .btn{flex:0 0 auto}
+  .ci-new{font-size:13.5px;color:#8bcaa8;margin-top:6px}.ci-new small{color:var(--muted2)}
+  .row.ci-done .t{opacity:.5;text-decoration:line-through}
+  #labBar{position:fixed;inset-inline-start:12px;bottom:calc(66px + var(--safe-b));width:max-content;max-width:calc(100% - 96px);z-index:40;
+    display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:#2a2238;border:1px solid #4b3d66;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  #labBar button{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
+  #labBar button[data-lab-off]{background:#c3a6e0;color:#1a1424}
+  .cap-on #labBar{display:none}
+  .labcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line2);border-radius:14px;margin:0 0 12px;background:var(--surface)}
+  .labcard.on{border-color:#7d64a8}
+  .lab-bd{flex:1;min-width:0}.lab-bd .t{font-weight:600}.lab-bd .m{font-size:13px;color:var(--muted);margin:4px 0 10px}
+  .labon{font-size:11px;background:#7d64a8;color:#fff;border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+  .labmini{flex:0 0 92px;height:132px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);padding:8px 7px;position:relative;overflow:hidden;font-size:8px}
+  .lm-h{font-size:10px;margin-bottom:6px}
+  .lm-row{display:flex;align-items:center;gap:4px;padding:5px 0;border-bottom:1px solid var(--line)}
+  .lm-row i{width:7px;height:7px;border-radius:2px;border:1px solid var(--line2);flex:0 0 auto}
+  .lm-nav{position:absolute;inset-inline:0;bottom:0;display:flex;justify-content:space-around;padding:6px 8px;border-top:1px solid var(--line)}
+  .lm-nav span{width:14px;height:3px;border-radius:2px;background:var(--surface3)}.lm-nav span.on{background:var(--accent)}
+  [data-labprev="float"] .lm-h{font-size:12px;font-weight:800}
+  [data-labprev="float"] .lm-row{background:var(--surface2);border:0;border-radius:6px;margin-bottom:4px;padding:5px}
+  [data-labprev="float"] .lm-nav{inset-inline:10px;bottom:6px;border:1px solid var(--line2);border-radius:999px;background:var(--surface2)}
+  [data-labprev="cards"] .lm-row{border:0;border-radius:6px;margin-bottom:4px;padding:5px;border-inline-start:3px solid}
+  [data-labprev="cards"] .lm-army{background:var(--army-bg);border-color:var(--army-ink)}[data-labprev="cards"] .lm-home{background:var(--home-bg);border-color:var(--home-ink)}[data-labprev="cards"] .lm-free{background:var(--free-bg);border-color:var(--free-ink)}
+  [data-labprev="calm"] .lm-h{font-size:13px}[data-labprev="calm"] .lm-row{padding:9px 0;font-size:10px;border:0}
+
+  /* ---- ניסוי: ניווט צף ---- */
+  [data-lab="float"] nav{position:fixed;inset-inline:0;bottom:calc(10px + var(--safe-b));margin:0 auto;width:min(420px,calc(100% - 28px));
+    border:1px solid var(--line2);border-radius:999px;background:rgba(31,36,44,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:0 6px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  [data-lab="float"] nav button{padding:12px 2px;font-size:13px}
+  [data-lab="float"] nav button::before,[data-lab="float"] nav button[aria-selected="true"]::before{display:none}
+  [data-lab="float"] nav button[aria-selected="true"]{color:#0d1117;background:var(--accent);border-radius:999px;margin:5px 0}
+  [data-lab="float"] main{padding-bottom:150px}
+  [data-lab="float"] #labBar{bottom:calc(76px + var(--safe-b))}
+  [data-lab="float"] .fab{bottom:calc(84px + var(--safe-b))}
+  [data-lab="float"] header h1{font-size:24px;font-weight:800}
+  [data-lab="float"] .big{font-size:28px;font-weight:800}
+  [data-lab="float"] #todayBody .row,[data-lab="float"] #tasksBody .tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+  [data-lab="float"] .modes{background:var(--surface);border-radius:999px;padding:4px;gap:4px}
+  [data-lab="float"] .modes button{flex:1;border-radius:999px;border:0!important;padding:8px 0}
+  [data-lab="float"] .modes button[aria-selected="true"]{background:var(--surface3)}
+  /* ---- ניסוי: כרטיסי צבע ---- */
+  [data-lab="cards"] #todayBody .row{border:0;border-radius:12px;background:var(--surface);padding:12px;margin-bottom:6px;border-inline-start:4px solid var(--line2)}
+  [data-lab="cards"] #todayBody h2.sh{display:inline-block;background:var(--surface2);color:var(--muted);border-radius:999px;padding:4px 12px;margin:20px 0 8px}
+  [data-lab="cards"] .tcard{border-radius:14px!important;border-inline-start-width:4px!important}
+  [data-lab="cards"] #todayBody .row[data-mis="army"]{border-inline-start-color:var(--army-ink);background:var(--army-bg)}
+  [data-lab="cards"] #todayBody .row[data-mis="home"]{border-inline-start-color:var(--home-ink);background:var(--home-bg)}
+  [data-lab="cards"] #todayBody .row[data-mis="free"]{border-inline-start-color:var(--free-ink);background:var(--free-bg)}
+  [data-lab="cards"] .row.miss{border-inline-start-color:#b5646a}
+  [data-lab="cards"] .prow{border-inline-start-color:#f0b35a!important}
+  /* ---- ניסוי: מרווח ושקט ---- */
+  [data-lab="calm"] body{font-size:16.5px}
+  [data-lab="calm"] .row{padding:18px 0}
+  [data-lab="calm"] .row .t{font-size:17px}
+  [data-lab="calm"] .row .m{font-size:13.5px}
+  [data-lab="calm"] .big{font-size:26px}
+  [data-lab="calm"] h2.sh{font-size:13px;margin-top:34px}
+  [data-lab="calm"] .dkids,[data-lab="calm"] .tnotewrap{display:none}
+  [data-lab="calm"] main{padding-inline:22px}
+
 </style>
 </head>
 <body>
@@ -837,6 +948,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
     <section class="sec on" id="s-today">
       <div class="modes" id="tvModes">
         <button data-v="day" aria-selected="true">היום</button>
+        <button data-v="progress">משימות</button>
         <button data-v="month">חודש</button>
       </div>
       <div id="todayBody"></div>
@@ -865,6 +977,10 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
     <section class="sec" id="s-library">
       <div id="libIndex">
         <h2 class="sh">כלים</h2>
+        <button class="row" data-lib="capture" style="width:100%;text-align:start">
+          <div class="bd"><div class="t">פתקים מהירים</div><div class="m" id="libCapture">—</div></div>
+          <span class="chev">‹</span>
+        </button>
         <button class="row" data-lib="notes" style="width:100%;text-align:start">
           <div class="bd"><div class="t">הערות</div><div class="m" id="libNotes">—</div></div>
           <span class="chev">‹</span>
@@ -877,6 +993,10 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
           <div class="bd"><div class="t">כספת</div><div class="m">פתקים רגישים, מוצפנים בסיסמה</div></div>
           <span class="chev">‹</span>
         </button>
+        <button class="row" data-lib="lab" style="width:100%;text-align:start">
+          <div class="bd"><div class="t">מעבדת עיצוב</div><div class="m" id="libLab">ניסוי שינויי ממשק גדולים, בלי לשבור כלום</div></div>
+          <span class="chev">‹</span>
+        </button>
 
         <h2 class="sh" style="margin-top:24px">קיצורי אתרים</h2>
         <div id="libLinks"></div>
@@ -886,6 +1006,9 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
 
     <!-- ======================= כספת ======================= -->
     <section class="sec" id="s-vault"><div id="vaultBody"></div></section>
+
+    <!-- ======================= מעבדת עיצוב ======================= -->
+    <section class="sec" id="s-lab"><div id="labBody"></div></section>
 
     <!-- ======================= הערות ======================= -->
     <section class="sec" id="s-notes">
@@ -946,7 +1069,6 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   </div>
 
   <nav id="nav">
-    <button data-s="capture" aria-selected="false">פתקים<span class="navbadge" id="capBadge" hidden></span></button>
     <button data-s="today" aria-selected="true">היום</button>
     <button data-s="tasks" aria-selected="false">משימות</button>
     <button data-s="library" aria-selected="false">ספרייה</button>
@@ -992,7 +1114,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.6 · 2026-11-25';
+const BUILD = '4.9.7 · 2026-11-28';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -3209,13 +3331,12 @@ const Native = (() => {
                      : 'מתחיל עכשיו (' + ev.time + ')' });
     });
 
-    /* תזכורת מיון יומית לפתקים מהירים — רק כשיש מה לסדר. מגיעה למתזמן של
-       Windows; מעטפת Android 1.8.2 מתזמנת מתוך alarmPlan ולכן לא מקבלת אותה. */
-    const review=Store.all.prefs.captureReview,open=(Store.all.captures||[]).filter(c=>c.state==='inbox').length;
-    const planShell=typeof A()?.syncAlarmPlan==='function';
-    if(open&&!planShell&&/^\d{2}:\d{2}$/.test(review||''))[t0,Plan.shift(t0,1)].forEach(day=>{
-      const at=ms(day,review);if(at<soon)return;
-      out.push({id:'cap_'+day,at,title:'פתקים לסדר',body:open===1?'יש פתק אחד שעוד לא סודר':'יש '+open+' פתקים שעוד לא סודרו'});
+    /* תזכורת "סיכום יום" בשעה קבועה. מעטפת Android 1.8.4 ומעלה מתזמנת אותה
+       בעצמה מתוך alarmPlan.daily; כאן היא נכנסת לרשימה של Windows ושל מעטפות ישנות. */
+    const ci=typeof CheckIn!=='undefined'?CheckIn.config():{on:false},planShell=typeof A()?.syncAlarmPlan==='function';
+    if(ci.on&&!planShell)span.forEach(day=>{
+      const at=ms(day,ci.time);if(at<soon)return;
+      out.push({id:'d_'+day,at,title:CheckIn.TITLE,body:CheckIn.body(day)});
     });
 
     return out.map(a=>{
@@ -3239,7 +3360,9 @@ const Native = (() => {
           completedCycles:Store.completedChecklistCycles(t.id,c.id),left:c.items.filter(i=>!i.checked).length,total:c.items.length,resumeAt:c.rt?.resumeAt||0}))
       })),
       events:Store.all.events.map(e=>({id:e.id,title:e.title,note:e.note||'',date:e.date,time:e.time,end:e.end,endDate:e.endDate||'',
-        allDay:!!e.allDay,typeId:e.typeId,remindMin:e.remindMin,firedAt:e.rt?.firedAt||0}))};
+        allDay:!!e.allDay,typeId:e.typeId,remindMin:e.remindMin,firedAt:e.rt?.firedAt||0})),
+      // Old shells ignore this field; 1.8.4 schedules one reminder a day from it.
+      daily:typeof CheckIn!=='undefined'&&CheckIn.config().on?{time:CheckIn.config().time,title:CheckIn.TITLE,body:CheckIn.GENERIC}:null};
   }
   function publishAlarms(){return typeof A()?.syncAlarmPlan==='function'?A().syncAlarmPlan(JSON.stringify(alarmPlan())):A().syncAlarms(JSON.stringify(alarmList()));}
   /** כמה מופעים חושבו באמת לפני החיתוך. רק זה יודע אם נגענו בתקרה. */
@@ -3455,7 +3578,7 @@ const UI = (() => {
   let addKind = 'search';      /* טופס הוספת מקום */
 
   const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון',
-                         places:'מקומות', settings:'הגדרות', vault:'כספת' };
+                         places:'מקומות', settings:'הגדרות', vault:'כספת', lab:'מעבדת עיצוב' };
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
   const fmtM = m => m < 1000 ? Math.round(m)+' מ׳' : (m/1000).toFixed(1)+' ק״מ';
@@ -3536,7 +3659,8 @@ const UI = (() => {
   function renderToday(){
     $$('#tvModes button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === tview));
     const box = $('#todayBody');
-    if (tview === 'day')   return void (box.innerHTML = (selDate===Plan.today()?Capture.todayCard():'') + dayView(selDate));
+    if (tview === 'day')      return void (box.innerHTML = dayView(selDate));
+    if (tview === 'progress') return void (box.innerHTML = Progress.render());
     box.innerHTML = monthView();
   }
 
@@ -3608,14 +3732,16 @@ const UI = (() => {
       else rows.push({ at:e.time, kind:'event', ref:e });
     });
 
-    Store.plannedFor(date).forEach(t => {
+    const past = date < Plan.today();
+    /* ביום שעבר, מה שלא הושלם מקבל אזור משלו ולא נבלע בלוח הזמנים */
+    if (!past) Store.plannedFor(date).forEach(t => {
       const at = (t.reminder && t.reminder.type === 'time') ? t.reminder.at : null;
       if (isToday && at && at < hm) return;              /* מוצג ב"עבר הזמן" */
       if (t.eventId && !at && Store.event(t.eventId)) return;  /* מקופל לתוך האירוע */
       rows.push({ at, kind:'task', ref:t });
     });
 
-    Store.habitsFor(date).forEach(t => {
+    if (!past) Store.habitsFor(date).forEach(t => {
       if (Store.habitFull(t, date)) return;              /* נסגר להיום */
       const next = t.repeat.times.find(x => x >= hm);
       rows.push({ at: isToday ? (next || t.repeat.times[0]) : t.repeat.times[0],
@@ -3643,7 +3769,7 @@ const UI = (() => {
             : taskRow(r.ref, r.at, date);
     });
 
-    let out = originWarn() + nowBlock(date) + overdueBlock(date);
+    let out = originWarn() + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
     if (allDay.length){
       out += `<h2 class="sh">כל היום</h2>` + allDay.map(eventRow).join('');
     }
@@ -3653,11 +3779,47 @@ const UI = (() => {
              notimed.map(r => r.kind === 'cl' ? clTodayRow(r.ref, null)
                                               : taskRow(r.ref, null, date)).join('');
     }
-    if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date)){
+    if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date) && !missedBlock(date)){
       out += emptyToday(date);
     }
-    return `<div class="big">${esc(Plan.label(date))}</div>
-            <div class="sub">${esc(longDate(date))}</div>` + out + (typeof Reflection!=='undefined'?Reflection.render(date):'');
+    return dayHead(date) + out + (typeof Reflection!=='undefined'?Reflection.render(date):'');
+  }
+
+  /** כותרת היום עם מעבר ליום קודם/הבא — כך מגיעים ישר ליום שעבר */
+  function dayHead(date){
+    const isToday = date === Plan.today();
+    return `<div class="dhead">
+        <button class="hbtn sm" data-dshift="-1" aria-label="יום קודם">&#8249;</button>
+        <div class="dh"><div class="big">${esc(Plan.label(date))}</div>
+          <div class="sub">${esc(longDate(date))}${isToday ? '' : ' · <button class="txtbtn" data-dtoday>חזרה להיום</button>'}</div></div>
+        <button class="hbtn sm" data-dshift="1" aria-label="יום הבא">&#8250;</button>
+      </div>`;
+  }
+  /** ביום של היום: תזכורת שקטה שיש משימות פתוחות מימים קודמים */
+  function earlierLine(date){
+    if (date !== Plan.today() || typeof Progress === 'undefined') return '';
+    const n = Progress.earlier().length;
+    if (!n) return '';
+    return `<button class="row lateline" data-act="toprogress" style="width:100%;text-align:start">
+      <div class="bd"><div class="t">${n === 1 ? 'משימה אחת מימים קודמים לא הושלמה' : n + ' משימות מימים קודמים לא הושלמו'}</div>
+        <div class="m">אפשר לסמן אותן או להעביר להיום</div></div><span class="chev">‹</span></button>`;
+  }
+  /** יום שעבר: מה שתוכנן ולא סומן — משימות פתוחות והרגלים שפוספסו */
+  function missedBlock(date){
+    if (date >= Plan.today()) return '';
+    /* הרגל שעוד לא היה קיים ביום ההוא לא נחשב כפספוס */
+    const habs  = Store.habitsFor(date).filter(t => HabitStats.state(t, date) === 'miss');
+    const tasks = Store.plannedFor(date);
+    if (!habs.length && !tasks.length) return '';
+    const row = (t, hab) => `<div class="row miss" data-id="${t.id}">
+        <button class="cb${hab ? ' hab' : ''}" data-act="done" aria-label="${hab ? 'סמן בדיעבד' : 'סמן כבוצע'}">✓</button>
+        <div class="bd"><div class="t">${esc(t.title)}</div>
+          <div class="m late">${hab ? 'הרגל · לא סומן' : 'לא בוצע'}</div></div>
+        ${hab ? `<button class="pchip" data-act="habit">רצף</button>` : `<button class="pchip" data-act="totoday">להיום</button>`}
+        <span class="chev" data-act="open">‹</span>
+      </div>`;
+    return `<h2 class="sh">לא הושלם · ${habs.length + tasks.length}</h2>` +
+      habs.map(t => row(t, true)).join('') + tasks.map(t => row(t, false)).join('');
   }
 
   function emptyToday(date){
@@ -3694,7 +3856,7 @@ const UI = (() => {
   function taskRow(t, at, date){
     const hab = Store.isHabit(t);
     const done = hab && Store.habitFull(t, date || Plan.today());
-    return `<div class="row" data-id="${t.id}">
+    return `<div class="row" data-id="${t.id}" data-mis="${esc(t.mission || '')}">
       ${at ? `<div class="when">${esc(at)}</div>` : ''}
       ${t.kind === 'long'
         ? '<span class="cb" style="border-style:dotted;border-color:currentColor;opacity:.45"></span>'
@@ -3859,11 +4021,13 @@ const UI = (() => {
   function monthDayList(date){
     const all = Store.events(date);
     const evs = all.filter(e => e.allDay).concat(all.filter(e => !e.allDay));
-    const tsk = Store.plannedFor(date);
-    const hab = Store.habitsFor(date).filter(t => !Store.habitFull(t, date));
-    const schedule = !evs.length && !tsk.length && !hab.length
-      ? `<div class="dim small" style="padding:6px 0">אין דברים מתוכננים ביום הזה.</div>`
-      : evs.map(eventRow).join('') + [...hab, ...tsk].map(t => taskRow(t, null, date)).join('');
+    const past = date < Plan.today();
+    const tsk = past ? [] : Store.plannedFor(date);
+    const hab = past ? [] : Store.habitsFor(date).filter(t => !Store.habitFull(t, date));
+    const miss = missedBlock(date);
+    const schedule = !evs.length && !tsk.length && !hab.length && !miss
+      ? `<div class="dim small" style="padding:6px 0">${past ? 'שום דבר לא נשאר פתוח ביום הזה.' : 'אין דברים מתוכננים ביום הזה.'}</div>`
+      : evs.map(eventRow).join('') + [...hab, ...tsk].map(t => taskRow(t, null, date)).join('') + miss;
     return schedule + (typeof Reflection!=='undefined' ? Reflection.render(date) : '');
   }
 
@@ -4673,6 +4837,7 @@ const UI = (() => {
     if (screen === 'places')   return renderPlaces();
     if (screen === 'settings') return renderSettings();
     if (screen === 'vault')    return Vault.render();
+    if (screen === 'lab')      return Lab.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
     if (section === 'tasks')   return renderTasks();
@@ -4796,7 +4961,7 @@ const UI = (() => {
     get openCl(){ return openCl; },
     get section(){ return section; }, set section(v){ section=v; },
     get screen(){ return screen; },   set screen(v){ screen=v; },
-    get tview(){ return tview; },     set tview(v){ tview=v==='month'?'month':'day'; },
+    get tview(){ return tview; },     set tview(v){ tview=v==='month'||v==='progress'?v:'day'; },
     get filter(){ return filter; },   set filter(v){ filter=v; },
     get taskQ(){ return taskQ; },     set taskQ(v){ taskQ=v; },
     get selDate(){ return selDate; }, set selDate(v){ selDate=v; },
@@ -6251,7 +6416,7 @@ const Wire = (() => {
       const b = e.target.closest('button[data-s]'); if(!b) return;
       if (b.dataset.s === 'today'){ UI.trail.length = 0; UI.tview = 'day';
                                     UI.selDate = Plan.today(); UI.rangeFrom = Plan.today(); }
-      NoteView.finish(false); UI.screen = null; UI.section = b.dataset.s; UI.openNote = null; UI.openList = null;
+      NoteView.finish(false); UI.screen = null; UI.capBack = false; UI.section = b.dataset.s; UI.openNote = null; UI.openList = null;
       UI.render();
     });
 
@@ -6582,6 +6747,13 @@ const Wire = (() => {
           ? Plan.today() : Plan.shift(UI.rangeFrom, +rng.dataset.rng);
         UI.render(); return;
       }
+      const ds = e.target.closest('[data-dshift]');
+      if (ds){ mark(); UI.selDate = Plan.shift(UI.selDate, +ds.dataset.dshift); UI.render(); return; }
+      if (e.target.closest('[data-dtoday]')){ UI.selDate = Plan.today(); UI.trail.length = 0; UI.render(); return; }
+      if (e.target.closest('[data-act="toprogress"]')){ mark(); UI.tview = 'progress'; UI.render(); return; }
+      if (e.target.closest('[data-act="undated"]')){ UI.section = 'tasks'; UI.render(); return; }
+      const hb = e.target.closest('[data-habit]');
+      if (hb){ HabitView.open(hb.dataset.habit); return; }
       const dayBtn = e.target.closest('[data-day]');
       if (dayBtn){
         if (UI.tview !== 'month' || dayBtn.dataset.day !== UI.selDate) mark();
@@ -6596,13 +6768,16 @@ const Wire = (() => {
 
       const kid = e.target.closest('[data-kid]');
       if (kid){
-        if (e.target.closest('[data-act="doneKid"]')){ finish(kid.dataset.kid); return; }
+        if (e.target.closest('[data-act="doneKid"]')){ finish(kid.dataset.kid, UI.selDate); return; }
         taskModal({ id: kid.dataset.kid }); return;
       }
       const row = e.target.closest('[data-id]'); if(!row) return;
       const id = row.dataset.id;
       const act = (e.target.closest('[data-act]') || {}).dataset?.act;
-      if (act === 'done'){ finish(id); return; }
+      /* סימון הרגל שייך ליום שמוצג — לא תמיד להיום */
+      if (act === 'done'){ finish(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
+      if (act === 'totoday'){ Store.setPlanned(id, Plan.today()); UI.toast('הועבר להיום'); return; }
+      if (act === 'habit'){ HabitView.open(id); return; }
       taskModal({ id });
     });
 
@@ -6706,12 +6881,13 @@ const Wire = (() => {
     }
 
     /** ✓ — להרגל סימון יומי, לשאר סיום + ארכיון (סעיפים 25, 31) */
-    function finish(id){
+    function finish(id, day){
       const t = Store.task(id); if(!t) return;
       if (Store.isHabit(t)){
-        const was = Store.habitFull(t, Plan.today());
-        Store.toggleTask(id);
-        UI.toast(was ? 'הסימון בוטל' : 'סומן להיום');
+        const d = day && day <= Plan.today() ? day : Plan.today();
+        const was = Store.habitFull(t, d);
+        Store.toggleTask(id, d);
+        UI.toast(was ? 'הסימון בוטל' : d === Plan.today() ? 'סומן להיום' : 'סומן ל' + Plan.label(d));
         return;
       }
       if (t.kind === 'long'){ UI.toast('פריט ארוך-טווח נסגר מהתפריט'); return; }
@@ -6731,6 +6907,8 @@ const Wire = (() => {
         return;
       }
       const b = e.target.closest('[data-lib]'); if(!b) return;
+      /* פתקים מהירים הם מקטע עם שורת כתיבה, לא מסך משנה */
+      if (b.dataset.lib === 'capture'){ UI.screen = null; UI.section = 'capture'; UI.capBack = true; UI.render(); return; }
       UI.screen = b.dataset.lib; UI.render();
     });
 
@@ -6869,7 +7047,8 @@ const Wire = (() => {
           const n = Store.streak(t.id);
           out += `<div class="sechead"><span class="secname">רצף</span></div>
             <div class="strip">${cells.join('')}</div>
-            <div class="ex">${n ? n + (n===1?' יום':' ימים') + ' ברצף' : 'עוד לא התחלת רצף'}</div>`;
+            <div class="ex">${n ? n + (n===1?' יום':' ימים') + ' ברצף' : 'עוד לא התחלת רצף'}</div>
+            <button class="txtbtn" data-d="habitview" style="margin:6px 0 4px">לוח חודשי, שיא וימים שפוספסו ‹</button>`;
         }
         /* מיכל פתוח: הפעולות שלו הן הוספת תוכן, ולכן הן יושבות מיד לפני
            התוכן ובגודל שמתאים לתפקיד שלהן. */
@@ -6989,6 +7168,7 @@ const Wire = (() => {
         if (cmd === 'orderLists'){ UI.reorder = { taskId:id, sec:'lists' }; paint(); return; }
         if (cmd === 'listmenu'){ checklistMenu(id, d.dataset.cl, paint); return; }
         if (cmd === 'addkid'){ taskModal({ parentId:id, mission:t.mission }); return; }
+        if (cmd === 'habitview'){ HabitView.open(id); return; }
         if (cmd === 'addlist'){ newChecklistModal(id); return; }
         if (cmd === 'evopen'){ const ev = Store.event(t.eventId);
                                if (ev){ Modal.shut(); eventMenu(ev); } return; }
@@ -8748,6 +8928,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       if (UI.openList){ UI.openList = null; UI.render(); return true; }
       if (UI.screen==='settings' && Settings.back()) return true;
       if (UI.screen){ UI.screen = null; UI.render(); return true; }
+      if (UI.section === 'capture' && UI.capBack){ UI.capBack = false; UI.section = 'library'; UI.render(); return true; }
       if (UI.section !== 'today'){ UI.section = 'today'; UI.render(); return true; }
 
       /* בתוך "היום": חוזרים לאחור לפי המסלול שהמשתמש עשה */
@@ -8793,6 +8974,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
     window.__alarm = function(id,meta){
       if (!id) return false;
       if (typeof id==='string'&&id.startsWith('cap_')){ window.__captureReview?.(); return true; }
+      if (typeof id==='string'&&id.startsWith('d_')){ CheckIn.open(); return true; }
       // A desktop notification keeps its original cycle even when a manual
       // checklist is renewed and the same reminder ID is reused.
       const reminderId=id,target={...ReminderLink.resolve(id),...meta};
@@ -9245,8 +9427,8 @@ const Permissions = (() => {
 })();
 const Settings = (() => {
   let page='home';
-  const titles={home:'הגדרות',update:'עדכון האפליקציה',data:'גיבוי ונתונים',advanced:'מתקדם',notifications:'התראות',auto:'גיבוי אוטומטי',cloud:'גיבוי בענן',archive:'מחיקה מהארכיון',behavior:'התנהגות האפליקציה',perms:'הרשאות מערכת',fix:'נדרשת פעולה',diag:'אבחון',restore:'ייבוא / שחזור',source:'מקור עדכונים',wipe:'מחיקת כל הנתונים',capture:'פתקים מהירים'};
-  const parent={capture:'home',update:'home',data:'home',advanced:'home',auto:'data',cloud:'data',archive:'data',fix:'home'};
+  const titles={home:'הגדרות',update:'עדכון האפליקציה',data:'גיבוי ונתונים',advanced:'מתקדם',notifications:'התראות',auto:'גיבוי אוטומטי',cloud:'גיבוי בענן',archive:'מחיקה מהארכיון',behavior:'התנהגות האפליקציה',perms:'הרשאות מערכת',fix:'נדרשת פעולה',diag:'אבחון',restore:'ייבוא / שחזור',source:'מקור עדכונים',wipe:'מחיקת כל הנתונים',checkin:'סיכום יום',capture:'פתקים מהירים'};
+  const parent={checkin:'home',capture:'home',update:'home',data:'home',advanced:'home',auto:'data',cloud:'data',archive:'data',fix:'home'};
   const row=(key,note='')=>`<button class="settings-row" data-settings-page="${key}"><span><b>${titles[key]}</b>${note?`<small>${UI.esc(note)}</small>`:''}</span><span aria-hidden="true">‹</span></button>`;
   function section(html,title){
     const box=document.createElement('div');box.innerHTML=html;
@@ -9267,7 +9449,7 @@ const Settings = (() => {
       if(!Store.canPersist)html+='<div class="notice warn">לא ניתן לשמור נתונים במכשיר הזה.</div>';
       if(s.error)html+='<div class="notice warn">הגיבוי דורש טיפול <button class="btn" data-settings-page="auto">בדוק</button></div>';
       if(c.email&&Store.all.prefs.syncEnabled!==false&&/שגיאת|כללי|לא תקין|השתנה|גדול/.test(CloudSync.info().message))html+='<div class="notice warn">הסנכרון דורש טיפול <button class="btn" data-settings-page="cloud">בדוק</button></div>';
-      html+=row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)+row('data',`גיבוי אוטומטי: ${auto} · ענן: ${cloud}`)+row('capture',Capture.settingsNote())+row('advanced');
+      html+=row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)+row('data',`גיבוי אוטומטי: ${auto} · ענן: ${cloud}`)+row('checkin',CheckIn.settingsNote())+row('capture',Capture.settingsNote())+row('advanced');
     }else if(page==='data'){
       html=row('auto',auto)+row('cloud',cloud)+row('archive',Store.all.prefs.archiveDays?`אחרי ${Store.all.prefs.archiveDays} יום`:'לעולם לא')+'<button class="btn p wide" data-care="now">גבה עכשיו</button>';
       if(c.busy)html+='<div role="status" class="notice">הגיבוי לענן מתבצע…</div>';
@@ -9283,6 +9465,7 @@ const Settings = (() => {
       html=Native.on?`<button class="settings-row" data-nat="chan"><span><b>צליל ההתראה</b><small>בחר צליל בהגדרות Android</small></span><span>‹</span></button><button class="settings-row" data-notification-vibration><span><b>דפוס רטט</b><small>${UI.esc(pref.pattern||'ברירת מחדל')}</small></span><span>‹</span></button><p class="note">אפשרויות הצליל והרטט תלויות במכשיר. ההגדרות שבחרת בערוץ של Android נשמרות עבור כל דפוס.</p><button class="btn" data-nat="testnow">בדוק התראה</button>`:'<p class="note">בחירת צליל ודפוס רטט זמינה באפליקציית Android.</p>';
     }
     else if(page==='capture')html=Capture.settingsHTML();
+    else if(page==='checkin')html=CheckIn.settingsHTML();
     else if(page==='behavior')html=section(moreBody,'התראות באפליקציה');
     else if(page==='restore')html=section(moreBody,'גיבוי ידני').replace(/<div class="set">[\s\S]*?<\/div><\/div>/g,'')+(localStorage.getItem('mesima.before-import')?'<button class="btn wide" data-care="recover-import">ייצא עותק מלפני השחזור / הסנכרון האחרון</button>':'');
     else if(page==='source')html=section(moreBody,'מקור העדכונים');
@@ -10596,13 +10779,9 @@ const Capture=(()=>{
   function chrome(on){
     const bar=$('#capBar');if(bar)bar.hidden=!on;
     $('#app')?.classList.toggle('cap-on',!!on);
-    const n=unsorted().length,badge=$('#capBadge');
-    if(badge){badge.hidden=!n;badge.textContent=n>99?'99+':String(n);}
-  }
-  function todayCard(){
-    const rows=unsorted();if(!rows.length)return '';
-    return `<button class="ccard" data-capreview><span class="cc-n">${rows.length}</span>
-      <span class="cc-b"><b>${rows.length===1?'פתק אחד לסדר':rows.length+' פתקים לסדר'}</b><small>${esc(rows[0].text.slice(0,70))}</small></span><span class="chev">‹</span></button>`;
+    // 4.9.7: no badge or Today card — sorting happens only when you choose to.
+    const lib=$('#libCapture');
+    if(lib){const all=Store.captures().length,n=unsorted().length;lib.textContent=all?all+' פתקים'+(n?' · '+n+' לסדר':''):'לרשום ולצאת — נפתח ישר לכתיבה';}
   }
 
   /* ---------- writing ---------- */
@@ -10731,15 +10910,13 @@ const Capture=(()=>{
 
   /* ---------- settings ---------- */
   function settingsNote(){
-    const p=Store.all.prefs;return (p.captureReview?'מיון ב־'+p.captureReview:'בלי תזכורת מיון')+(p.captureStart!==false?' · פתיחה בפתקים':'');
+    return Store.all.prefs.captureStart!==false?'פתיחה בפתקים':'פתיחה במסך היום';
   }
   function settingsHTML(){
     const p=Store.all.prefs;
     return `<div class="set"><div class="sb"><div class="st">פתיחה במסך הפתקים</div><div class="sd">כשהאפליקציה עולה מחדש, היא נפתחת ישר לכתיבה</div></div>
         <button class="sw" id="capStartSw" aria-checked="${p.captureStart!==false}"></button></div>
-      <div class="set"><div class="sb"><div class="st">תזכורת מיון יומית</div><div class="sd">פעם ביום, רק אם יש פתקים שעוד לא סודרו${window.MesimaNative?'. בטלפון היא מוצגת כרגע בתוך האפליקציה (כרטיס במסך היום); התראה ברקע תגיע עם גרסת APK הבאה':''}</div></div>
-        <button class="sw" id="capReviewSw" aria-checked="${!!p.captureReview}"></button></div>
-      ${p.captureReview?`<div class="set"><div class="sb"><div class="st">שעת המיון</div></div><input type="time" id="capReviewAt" value="${esc(p.captureReview)}" style="width:auto"></div>`:''}
+      <div class="sd" style="margin-top:10px">הפתקים נמצאים בספרייה. מיון נעשה כשבא לך, מהכפתור ⇅ במסך הפתקים — בלי התראות ובלי כרטיס במסך היום.</div>
       <div class="sd" style="margin-top:14px">טיפים: Enter שולח · אפשר לכתוב ״מחר ב־5״, ״ביום רביעי בערב״ או ״בעוד שעה״ · #מילה הופכת לתגית.</div>`;
   }
 
@@ -10781,17 +10958,326 @@ const Capture=(()=>{
     document.addEventListener('click',e=>{
       const t=e.target;
       if(t.id==='capStartSw'){Store.setPref('captureStart',Store.all.prefs.captureStart===false);UI.render();}
-      if(t.id==='capReviewSw'){Store.setPref('captureReview',Store.all.prefs.captureReview?'':'20:30');UI.render();}
     });
-    document.addEventListener('change',e=>{if(e.target.id==='capReviewAt'&&/^\d{2}:\d{2}$/.test(e.target.value)){Store.setPref('captureReview',e.target.value);}});
     // Sync and edits elsewhere refresh the list even while the composer has focus.
     Store.onChange(()=>{if(active())render();chrome(active());});
-    window.__captureReview=()=>{document.activeElement?.blur?.();UI.screen=null;UI.section='today';UI.render();skipped.clear();review();};
+    // Old scheduled "פתקים לסדר" notifications (before 4.9.7) still open here.
+    window.__captureReview=()=>{document.activeElement?.blur?.();UI.screen=null;UI.section='capture';UI.render();if(unsorted().length){skipped.clear();review();}};
   }
-  return {boot,init,render,chrome,todayCard,review,settingsHTML,settingsNote};
+  return {boot,init,render,chrome,review,settingsHTML,settingsNote};
+})();
+
+/* הרגלים: רצף, שיא, ימים שפוספסו ולוח חודשי לכל הרגל.
+   ההגדרה של "יום נדרש" באה מ־Recur בלבד, כמו בכל האפליקציה:
+   יום שאינו יום חובה או שדולג בגלל אירוע לא נספר ולא שובר רצף. */
+const HabitStats=(()=>{
+  const dayOf=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  /** היום הראשון שיש לו משמעות: יצירת ההרגל, או סימון ישן יותר אם יובא */
+  function start(t){
+    const logs=Object.keys(t.log||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+    const made=t.createdAt?dayOf(t.createdAt):Plan.today();
+    return logs[0]&&logs[0]<made?logs[0]:made;
+  }
+  /** done | miss | today | skip | off | future | before */
+  function state(t,k,today=Plan.today(),first=start(t)){
+    if(t.log&&t.log[k])return 'done';
+    if(k>today)return 'future';
+    if(k<first)return 'before';
+    if(!Recur.active(t.repeat,k))return 'off';
+    if(Recur.skipped(t.repeat,k))return 'skip';
+    return k===today?'today':'miss';
+  }
+  /** כל המדדים בסריקה אחת, מההתחלה ועד היום */
+  function summary(t,today=Plan.today()){
+    const first=start(t);let best=0,run=0,done=0,required=0,k=first,guard=0;
+    const missed=[];
+    while(k<=today&&guard++<4000){
+      const s=state(t,k,today,first);
+      // כמו Store.streak: רק ימי חובה בונים רצף. סימון ביום רשות נספר בסך הכול.
+      if(s==='done'){done++;if(Recur.due(t.repeat,k)){required++;run++;best=Math.max(best,run);}}
+      else if(s==='miss'){required++;run=0;missed.push(k);}
+      k=Plan.shift(k,1);
+    }
+    const rate=days=>{let d=0,r=0,x=Plan.shift(today,-(days-1));
+      for(;x<=today;x=Plan.shift(x,1)){const s=state(t,x,today,first);if(s==='done'){d++;r++;}else if(s==='miss')r++;}
+      return r?Math.round(d/r*100):null;};
+    const current=Store.streak(t.id);
+    const r30=rate(30),r7=rate(7);
+    const yesterday=state(t,Plan.shift(today,-1),today,first);
+    return {current,best:Math.max(best,current),done,required,missed:missed.reverse(),rate7:r7,rate30:r30,
+      first,todayState:state(t,today,today,first),
+      // צריך תשומת לב: פספוס אתמול, או פחות מ־60% בחודש האחרון
+      attention:yesterday==='miss'||(r30!=null&&r30<60)};
+  }
+  function all(){return Store.all.tasks.filter(t=>Store.isHabit(t)&&!t.archived&&!t.done);}
+  return {start,state,summary,all};
+})();
+
+const HabitView=(()=>{
+  let openId=null,y=0,m=0;
+  const esc=s=>UI.esc(s??'');
+  const LABEL={done:'בוצע',miss:'פוספס',today:'היום',skip:'דולג (אירוע)',off:'לא יום חובה',future:'',before:''};
+  const days=n=>n===1?'יום אחד':n+' ימים';
+  function grid(t){
+    const today=Plan.today(),first=HabitStats.start(t);
+    const cells=Cal.monthGrid(y,m);
+    return `<div class="hcal-nav"><button class="hbtn sm" data-hmo="-1" aria-label="חודש קודם">&#8249;</button>
+        <b>${Cal.MONTHS[m]} ${y}</b><button class="hbtn sm" data-hmo="1" aria-label="חודש הבא">&#8250;</button></div>
+      <div class="hcal">${UI.DAYL.map(d=>`<span class="wd">${d}</span>`).join('')}${cells.map(c=>{
+        if(c.out)return '<span class="hd out"></span>';
+        const s=HabitStats.state(t,c.key,today,first),can=s!=='future'&&s!=='before';
+        return `<button class="hd s-${s}" ${can?`data-hday="${c.key}"`:'disabled'} aria-label="${esc(UI.longDate(c.key))}${LABEL[s]?' · '+LABEL[s]:''}" title="${esc(LABEL[s])}"><span>${c.date.getDate()}</span></button>`;
+      }).join('')}</div>
+      <div class="hlegend"><span><i class="s-done"></i>בוצע</span><span><i class="s-miss"></i>פוספס</span><span><i class="s-skip"></i>דולג</span><span><i class="s-off"></i>לא נדרש</span></div>`;
+  }
+  function body(t){
+    const s=HabitStats.summary(t);
+    const pct=v=>v==null?'—':v+'%';
+    return `<div class="hview">
+      <div class="hstats">
+        <div class="hstat fire"><b>${s.current}</b><small>${s.current===1?'יום ברצף':'ימים ברצף'}</small></div>
+        <div class="hstat"><b>${s.best}</b><small>שיא</small></div>
+        <div class="hstat"><b>${pct(s.rate30)}</b><small>30 ימים</small></div>
+        <div class="hstat"><b>${s.done}</b><small>פעמים</small></div>
+      </div>
+      <div class="ex hmsg">${s.todayState==='done'?'היום כבר סומן. ':s.todayState==='today'?'היום עוד פתוח. ':''}${
+        s.current?'שמור על הרצף: '+days(s.current)+'.':s.missed.length?'הרצף יתחיל מחדש בסימון הבא.':'עוד לא התחלת רצף.'}</div>
+      <div id="hCal">${grid(t)}</div>
+      <div class="ex" style="margin-top:6px">נגיעה ביום מסמנת או מבטלת אותו, גם בדיעבד.</div>
+      ${s.missed.length?`<h3 class="hsub">ימים שפוספסו לאחרונה</h3><div class="hmiss">${s.missed.slice(0,12).map(k=>`<button class="hchip" data-hday="${k}">${esc(Plan.label(k)==='אתמול'?'אתמול':new Date(k+'T12:00:00').toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'}))}</button>`).join('')}${s.missed.length>12?`<span class="ex">ועוד ${s.missed.length-12}</span>`:''}</div>`:''}
+    </div>`;
+  }
+  function paint(){
+    const t=Store.task(openId);if(!t||!document.querySelector('.hview')){openId=null;return;}
+    document.getElementById('mBody').innerHTML=body(t);
+  }
+  function open(id){
+    const t=Store.task(id);if(!t||!Store.isHabit(t))return;
+    openId=id;const [yy,mm]=Plan.today().split('-').map(Number);y=yy;m=mm-1;
+    Modal.open({title:t.title,body:body(t),buttons:[{label:'עריכה',act:()=>{Modal.shut();window.__taskModal?.({id});}},{label:'סגור',kind:'p',act:()=>Modal.shut()}]});
+  }
+  function init(){
+    document.addEventListener('click',e=>{
+      if(!openId||!e.target.closest('#modal .hview'))return;
+      const mo=e.target.closest('[data-hmo]');
+      if(mo){m+=+mo.dataset.hmo;if(m<0){m=11;y--;}if(m>11){m=0;y++;}document.getElementById('hCal').innerHTML=grid(Store.task(openId));return;}
+      const d=e.target.closest('[data-hday]');if(!d)return;
+      const t=Store.task(openId),k=d.dataset.hday;if(!t||k>Plan.today())return;
+      const was=Store.habitFull(t,k);Store.toggleTask(openId,k);
+      UI.toast(was?'הסימון בוטל · '+Plan.label(k):'סומן · '+Plan.label(k));paint();
+    });
+    Store.onChange(()=>{if(openId)paint();});
+  }
+  return {open,init,get openId(){return openId;}};
+})();
+
+/* "היום" ← "משימות": מה באיחור, איך הולך עם ההרגלים, ומה הושלם השבוע.
+   מסך קריאה ופעולה מהירה; העריכה עצמה נשארת בחלונות הקיימים. */
+const Progress=(()=>{
+  const esc=s=>UI.esc(s??'');
+  const ago=k=>{const n=Math.round((new Date(Plan.today()+'T12:00:00')-new Date(k+'T12:00:00'))/864e5);return n===1?'אתמול':'לפני '+n+' ימים';};
+  /** משימות פתוחות שהיום שלהן עבר, ומשימות של היום שהשעה שלהן עברה */
+  function overdue(){
+    const today=Plan.today(),hm=new Date().toTimeString().slice(0,5);
+    return Store.all.tasks.filter(t=>!t.archived&&!t.done&&t.kind!=='long'&&!Store.isHabit(t)&&t.planned&&
+      (t.planned<today||(t.planned===today&&t.reminder?.type==='time'&&t.reminder.at<hm)))
+      .sort((a,b)=>a.planned.localeCompare(b.planned)||(a.reminder?.at||'').localeCompare(b.reminder?.at||''));
+  }
+  function earlier(){const today=Plan.today();return overdue().filter(t=>t.planned<today);}
+  function lateRow(t){
+    const today=Plan.today(),when=t.planned===today?'היום · היה מתוכנן ל־'+t.reminder.at:t.planned===Plan.shift(today,-1)?'תוכנן לאתמול':'תוכנן ל'+Plan.label(t.planned)+' · '+ago(t.planned);
+    return `<div class="row" data-id="${esc(t.id)}">
+      <button class="cb" data-act="done" aria-label="סמן כבוצע">✓</button>
+      <div class="bd"><div class="t">${esc(t.title)}</div><div class="m late">${esc(when)}</div></div>
+      ${t.planned<today?'<button class="pchip" data-act="totoday">להיום</button>':''}
+      <span class="chev" data-act="open">‹</span></div>`;
+  }
+  function strip(t){
+    const today=Plan.today(),first=HabitStats.start(t);let out='';
+    for(let i=6;i>=0;i--){const k=Plan.shift(today,-i),s=HabitStats.state(t,k,today,first);
+      out+=`<i class="s-${s}" title="${esc(UI.longDate(k))}">${UI.DAYL[new Date(k+'T12:00:00').getDay()]}</i>`;}
+    return `<span class="pstrip">${out}</span>`;
+  }
+  function habitRow(t){
+    const s=HabitStats.summary(t);
+    const sub=[s.rate30==null?'עוד אין נתונים':s.rate30+'% בחודש האחרון',s.missed[0]===Plan.shift(Plan.today(),-1)?'פוספס אתמול':''].filter(Boolean).join(' · ');
+    return `<button class="row prow" data-habit="${esc(t.id)}">
+      <span class="pfire${s.current?' on':''}"><b>${s.current}</b><small>רצף</small></span>
+      <span class="bd"><span class="t">${esc(t.title)}</span><span class="m">${esc(sub)}</span>${strip(t)}</span>
+      <span class="chev">‹</span></button>`;
+  }
+  function week(){
+    const today=Plan.today(),days=[];let max=1,total=0,prev=0;
+    for(let i=6;i>=0;i--){const k=Plan.shift(today,-i),n=Store.completionsFor(k).length;days.push({k,n});max=Math.max(max,n);total+=n;}
+    for(let i=13;i>=7;i--)prev+=Store.completionsFor(Plan.shift(today,-i)).length;
+    const diff=total-prev;
+    return `<div class="pweek">${days.map(d=>`<button class="pbar${d.k===today?' td':''}" data-day="${d.k}" aria-label="${esc(UI.longDate(d.k))}: ${d.n}">
+        <span class="pn">${d.n||''}</span><i style="height:${Math.round(d.n/max*100)}%"></i><span class="pd">${UI.DAYL[new Date(d.k+'T12:00:00').getDay()]}</span></button>`).join('')}</div>
+      <div class="ex">${total===1?'דבר אחד הושלם':total+' דברים הושלמו'} ב־7 הימים האחרונים${prev||total?` · ${diff===0?'כמו':diff>0?diff+' יותר מ':(-diff)+' פחות מ'}השבוע שלפני`:''}</div>`;
+  }
+  function render(){
+    const late=overdue(),habits=HabitStats.all().map(t=>({t,s:HabitStats.summary(t)}));
+    const undated=Store.all.tasks.filter(t=>!t.archived&&!t.done&&!t.parentId&&t.kind==='short'&&!Store.isHabit(t)&&!t.planned).length;
+    const need=habits.filter(h=>h.s.attention),good=habits.filter(h=>!h.s.attention);
+    const byStreak=(a,b)=>b.s.current-a.s.current||a.t.title.localeCompare(b.t.title,'he');
+    let out=`<div class="phead"><div><div class="big">משימות</div><div class="sub">מה באיחור, ואיך הולך עם ההרגלים</div></div><button class="btn sm" data-ci-open>סיכום יום</button></div>`;
+    out+=`<h2 class="sh">באיחור${late.length?' · '+late.length:''}</h2>`+(late.length?late.map(lateRow).join(''):'<div class="pempty">אין משימות באיחור 👌</div>');
+    if(habits.length){
+      if(need.length)out+=`<h2 class="sh">הרגלים שצריכים תשומת לב</h2>`+need.sort(byStreak).map(h=>habitRow(h.t)).join('');
+      if(good.length)out+=`<h2 class="sh">${need.length?'הרגלים שהולכים טוב':'הרגלים'}</h2>`+good.sort(byStreak).map(h=>habitRow(h.t)).join('');
+    }else out+=`<h2 class="sh">הרגלים</h2><div class="pempty">עוד אין הרגלים. משימה עם ימים ושעה קבועים הופכת להרגל.</div>`;
+    out+=`<h2 class="sh">השבוע</h2>`+week();
+    if(undated)out+=`<button class="row" data-act="undated" style="width:100%;text-align:start;margin-top:14px"><div class="bd"><div class="t">${undated===1?'משימה פתוחה אחת בלי תאריך':undated+' משימות פתוחות בלי תאריך'}</div><div class="m">אפשר לשבץ אותן ביום מתוך מסך המשימות</div></div><span class="chev">‹</span></button>`;
+    return out;
+  }
+  return {render,overdue,earlier};
+})();
+
+/* סיכום יום: תזכורת קבועה בשעה שבוחרים, שפותחת חלון אחד —
+   לסמן מה נעשה, להוסיף משימות למחר ולכתוב כמה מילים על היום. */
+const CheckIn=(()=>{
+  const TITLE='סיכום יום';
+  const GENERIC='סמן מה עשית, תכנן את מחר וכתוב כמה מילים על היום';
+  const DEFAULT={on:true,time:'21:30'};
+  const esc=s=>UI.esc(s??'');
+  function config(){
+    const c=Store.all.prefs.checkin;
+    if(!c||typeof c!=='object')return {...DEFAULT};
+    return {on:c.on!==false,time:/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time||'')?c.time:DEFAULT.time};
+  }
+  function set(patch){Store.setPref('checkin',{...config(),...patch});}
+  /** מה עוד פתוח ביום מסוים: משימות שתוכננו לו והרגלים שלא סומנו */
+  function open(day=Plan.today()){
+    return [...Store.habitsFor(day).filter(t=>!Store.habitFull(t,day)),...Store.plannedFor(day)];
+  }
+  function body(day){
+    if(day!==Plan.today())return GENERIC;
+    const n=open(day).length;
+    return (n?(n===1?'נשאר דבר אחד פתוח היום. ':'נשארו '+n+' דברים פתוחים היום. '):'')+GENERIC;
+  }
+  // Android 1.8.3 and older schedule from alarmPlan but ignore its "daily" field.
+  function oldShell(){
+    if(!Native.on||typeof window.MesimaNative?.syncAlarmPlan!=='function')return false;
+    const v=Native.version().split('.').map(Number),need=[1,8,4];
+    for(let i=0;i<3;i++){if((v[i]||0)!==need[i])return (v[i]||0)<need[i];}return false;
+  }
+  function settingsNote(){const c=config();return c.on?'כל יום ב־'+c.time:'כבויה';}
+  function settingsHTML(){
+    const c=config();
+    return `<div class="set"><div class="sb"><div class="st">תזכורת יומית</div><div class="sd">התראה אחת ביום שפותחת את חלון סיכום היום</div></div>
+        <button class="sw" id="ciSw" aria-checked="${c.on}"></button></div>
+      ${c.on?`<div class="set"><div class="sb"><div class="st">שעה</div></div><input type="time" id="ciAt" value="${esc(c.time)}" style="width:auto"></div>`:''}
+      <button class="btn wide" data-ci-open style="margin-top:14px">פתח את סיכום היום עכשיו</button>
+      <div class="sd" style="margin-top:12px">${oldShell()?'בטלפון ההתראה ברקע דורשת את גרסת Android 1.8.4 ומעלה (מסך עדכון האפליקציה). עד אז החלון זמין מכאן ומ"היום".':'ההתראה מגיעה גם כשהאפליקציה סגורה.'}</div>`;
+  }
+  function itemRow(t,day){
+    const hab=Store.isHabit(t);
+    return `<div class="row" data-ci-id="${esc(t.id)}"><button class="cb${hab?' hab':''}" data-ci-done aria-label="סמן">✓</button>
+      <div class="bd"><div class="t">${esc(t.title)}</div><div class="m">${hab?'הרגל':t.reminder?.type==='time'?'מתוכנן ל־'+esc(t.reminder.at):'משימה להיום'}</div></div></div>`;
+  }
+  function content(day){
+    const rows=open(day),done=Store.completionsFor(day).length,tomorrow=Plan.shift(day,1);
+    const nTom=Store.plannedFor(tomorrow).length+Store.habitsFor(tomorrow).length+Store.events(tomorrow).length;
+    return `<div class="checkin" data-ci-day="${day}">
+      <h3 class="ci-h"><span>1</span>מה עשית?</h3>
+      <div class="ex">${done?(done===1?'דבר אחד כבר הושלם היום.':done+' דברים כבר הושלמו היום.'):'עוד לא סימנת השלמות היום.'}${rows.length?' סמן מה עוד עשית:':''}</div>
+      ${rows.length?rows.map(t=>itemRow(t,day)).join(''):'<div class="pempty">הכול סגור להיום 👌</div>'}
+      <h3 class="ci-h"><span>2</span>מה מחר?</h3>
+      <div class="ex">${nTom?'מחר יש כבר '+nTom+' דברים ביומן.':'מחר עוד ריק.'}</div>
+      <div class="ci-add"><input type="text" id="ciNew" placeholder="משימה חדשה למחר" enterkeyhint="done" dir="auto"><button class="btn" data-ci-add>הוסף</button></div>
+      <div id="ciAdded"></div>
+      <h3 class="ci-h"><span>3</span>איך עבר היום?</h3>
+      <textarea id="ciNote" rows="4" dir="auto" placeholder="כמה מילים על היום — נשמר בסיכום היום">${esc(Store.reflection('day',day))}</textarea>
+      <small class="reflection-saved" id="ciSaved" aria-live="polite"></small>
+    </div>`;
+  }
+  let added=[];
+  function openModal(day=Plan.today()){
+    added=[];
+    Modal.open({title:TITLE+' · '+Plan.label(day),body:content(day),
+      buttons:[{label:'לוח היום',act:()=>{Modal.shut();UI.screen=null;UI.section='today';UI.tview='day';UI.selDate=day;UI.render();}},{label:'סיום',kind:'p',act:()=>Modal.shut()}]});
+  }
+  function addTask(){
+    const i=document.getElementById('ciNew'),title=(i?.value||'').trim();if(!title)return;
+    const day=document.querySelector('.checkin')?.dataset.ciDay||Plan.today();
+    const t=Store.addTask({title,kind:'short',mission:'free',planned:Plan.shift(day,1)});
+    if(t?.id&&!t.planned)Store.setPlanned(t.id,Plan.shift(day,1));
+    added.push(title);i.value='';i.focus();
+    const box=document.getElementById('ciAdded');if(box)box.innerHTML=added.map(x=>`<div class="ci-new">✓ ${esc(x)} <small>· מחר</small></div>`).join('');
+  }
+  function init(){
+    document.addEventListener('click',e=>{
+      const t=e.target;
+      if(t.id==='ciSw'){set({on:!config().on});UI.render();return;}
+      if(t.closest('[data-ci-open]')){openModal();return;}
+      if(!t.closest('#modal .checkin'))return;
+      if(t.closest('[data-ci-add]')){addTask();return;}
+      const d=t.closest('[data-ci-done]');if(!d)return;
+      const row=d.closest('[data-ci-id]'),id=row.dataset.ciId,day=t.closest('.checkin').dataset.ciDay,task=Store.task(id);if(!task)return;
+      if(Store.isHabit(task))Store.toggleTask(id,day);else Store.finishTask(id);
+      d.classList.add('on');row.classList.add('ci-done');
+    });
+    document.addEventListener('keydown',e=>{if(e.target.id==='ciNew'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();addTask();}});
+    document.addEventListener('change',e=>{if(e.target.id==='ciAt'&&/^\d{2}:\d{2}$/.test(e.target.value))set({time:e.target.value});});
+    document.addEventListener('input',e=>{if(e.target.id!=='ciNote')return;const day=e.target.closest('.checkin')?.dataset.ciDay||Plan.today();
+      Store.setReflection('day',day,e.target.value);const s=document.getElementById('ciSaved');if(s)s.textContent=Store.canPersist?'נשמר':'השמירה נכשלה';});
+  }
+  return {TITLE,GENERIC,config,set,body,open:openModal,openItems:open,settingsHTML,settingsNote,init};
+})();
+
+/* מעבדת עיצוב: מקום לנסות שינויי ממשק גדולים על הנתונים האמיתיים,
+   בלי לשנות את האפליקציה הרגילה. ניסוי חל על המכשיר הזה בלבד (לא מסונכרן),
+   אחד בכל פעם, ותמיד יש פס קטן למטה שמחזיר לעיצוב הרגיל בנגיעה. */
+const Lab=(()=>{
+  const KEY='mesima.lab';
+  const esc=s=>UI.esc(s??'');
+  // כל ניסוי הוא שכבת CSS מעל העיצוב הרגיל: [data-lab="id"] ב־styles.css.
+  // ניסוי חדש = רשומה כאן + כללים ב־CSS. אין שינוי בנתונים או בלוגיקה.
+  const LIST=[
+    {id:'float',name:'ניווט צף',desc:'סרגל הניווט הופך לכפתור צף ומעוגל, השורות לכרטיסים רכים והכותרות גדולות יותר. כיוון "אפליקציה מודרנית".'},
+    {id:'cards',name:'כרטיסי צבע',desc:'כל משימה בכרטיס עם פס צבע לפי סוג (צבא, בית, אישי), וכותרות אזור כתגיות. יותר צבע, פחות קווים.'},
+    {id:'calm',name:'מרווח ושקט',desc:'טקסט גדול יותר, הרבה אוויר בין השורות ופחות פרטים משניים. נוח לקריאה מהירה ביד אחת.'},
+  ];
+  function current(){try{const v=localStorage.getItem(KEY)||'';return LIST.some(x=>x.id===v)?v:'';}catch{return '';}}
+  function apply(){
+    const id=current(),root=document.documentElement;
+    if(id)root.dataset.lab=id;else delete root.dataset.lab;
+    let bar=document.getElementById('labBar');
+    if(id&&!bar){bar=document.createElement('div');bar.id='labBar';document.getElementById('app')?.appendChild(bar);}
+    if(bar){bar.hidden=!id;if(id)bar.innerHTML=`<span>🧪 <b>${esc(LIST.find(x=>x.id===id).name)}</b></span><button data-lab-go>מעבדה</button><button data-lab-off>חזרה לרגיל</button>`;}
+    const lib=document.getElementById('libLab');if(lib)lib.textContent=id?'פעיל עכשיו: '+LIST.find(x=>x.id===id).name:'ניסוי שינויי ממשק גדולים, בלי לשבור כלום';
+  }
+  function set(id){try{if(id)localStorage.setItem(KEY,id);else localStorage.removeItem(KEY);}catch{}apply();UI.render();}
+  function preview(id){
+    // תצוגה מקדימה זעירה, מצוירת עם אותם כללי CSS של הניסוי
+    return `<div class="labmini" data-labprev="${id}"><div class="lm-h"><b>היום</b></div>
+      <div class="lm-row lm-army"><i></i><span>לבדוק ציוד</span></div><div class="lm-row lm-home"><i></i><span>לקנות חלב</span></div><div class="lm-row lm-free"><i></i><span>אימון ערב</span></div>
+      <div class="lm-nav"><span></span><span class="on"></span><span></span></div></div>`;
+  }
+  function render(){
+    const on=current();
+    document.getElementById('labBody').innerHTML=`<div class="sub" style="margin-top:6px">כאן מנסים כיווני עיצוב גדולים על הנתונים האמיתיים שלך. ניסוי משנה רק את המראה, רק במכשיר הזה, ואפשר לחזור לרגיל בכל רגע מהפס שלמטה.</div>
+      ${LIST.map(x=>`<div class="labcard${on===x.id?' on':''}">${preview(x.id)}
+        <div class="lab-bd"><div class="t">${esc(x.name)}${on===x.id?' <span class="labon">פעיל</span>':''}</div><div class="m">${esc(x.desc)}</div>
+        ${on===x.id?'<button class="btn" data-lab-off>כבה ניסוי</button>':`<button class="btn p" data-lab-try="${x.id}">נסה עכשיו</button>`}</div></div>`).join('')}
+      <div class="ex" style="margin-top:16px">שינויים גדולים עתידיים יגיעו קודם לכאן. מה שאוהבים — עובר לאפליקציה הרגילה.</div>`;
+  }
+  function init(){
+    apply();
+    document.addEventListener('click',e=>{
+      const t=e.target;
+      const tr=t.closest('[data-lab-try]');if(tr){set(tr.dataset.labTry);UI.toast('הניסוי פעיל · אפשר לחזור מהפס שלמטה');return;}
+      if(t.closest('[data-lab-off]')){set('');UI.toast('חזרה לעיצוב הרגיל');return;}
+      if(t.closest('[data-lab-go]')){Modal.shut?.();UI.screen='lab';UI.render();}
+    });
+  }
+  return {init,render,current,set,LIST};
 })();
 
 Vault.init();
+Lab.init();
+HabitView.init();
+CheckIn.init();
 Capture.boot();
 Capture.init();
 UI.init();

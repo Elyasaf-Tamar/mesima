@@ -101,13 +101,9 @@ const Capture=(()=>{
   function chrome(on){
     const bar=$('#capBar');if(bar)bar.hidden=!on;
     $('#app')?.classList.toggle('cap-on',!!on);
-    const n=unsorted().length,badge=$('#capBadge');
-    if(badge){badge.hidden=!n;badge.textContent=n>99?'99+':String(n);}
-  }
-  function todayCard(){
-    const rows=unsorted();if(!rows.length)return '';
-    return `<button class="ccard" data-capreview><span class="cc-n">${rows.length}</span>
-      <span class="cc-b"><b>${rows.length===1?'פתק אחד לסדר':rows.length+' פתקים לסדר'}</b><small>${esc(rows[0].text.slice(0,70))}</small></span><span class="chev">‹</span></button>`;
+    // 4.9.7: no badge or Today card — sorting happens only when you choose to.
+    const lib=$('#libCapture');
+    if(lib){const all=Store.captures().length,n=unsorted().length;lib.textContent=all?all+' פתקים'+(n?' · '+n+' לסדר':''):'לרשום ולצאת — נפתח ישר לכתיבה';}
   }
 
   /* ---------- writing ---------- */
@@ -236,15 +232,13 @@ const Capture=(()=>{
 
   /* ---------- settings ---------- */
   function settingsNote(){
-    const p=Store.all.prefs;return (p.captureReview?'מיון ב־'+p.captureReview:'בלי תזכורת מיון')+(p.captureStart!==false?' · פתיחה בפתקים':'');
+    return Store.all.prefs.captureStart!==false?'פתיחה בפתקים':'פתיחה במסך היום';
   }
   function settingsHTML(){
     const p=Store.all.prefs;
     return `<div class="set"><div class="sb"><div class="st">פתיחה במסך הפתקים</div><div class="sd">כשהאפליקציה עולה מחדש, היא נפתחת ישר לכתיבה</div></div>
         <button class="sw" id="capStartSw" aria-checked="${p.captureStart!==false}"></button></div>
-      <div class="set"><div class="sb"><div class="st">תזכורת מיון יומית</div><div class="sd">פעם ביום, רק אם יש פתקים שעוד לא סודרו${window.MesimaNative?'. בטלפון היא מוצגת כרגע בתוך האפליקציה (כרטיס במסך היום); התראה ברקע תגיע עם גרסת APK הבאה':''}</div></div>
-        <button class="sw" id="capReviewSw" aria-checked="${!!p.captureReview}"></button></div>
-      ${p.captureReview?`<div class="set"><div class="sb"><div class="st">שעת המיון</div></div><input type="time" id="capReviewAt" value="${esc(p.captureReview)}" style="width:auto"></div>`:''}
+      <div class="sd" style="margin-top:10px">הפתקים נמצאים בספרייה. מיון נעשה כשבא לך, מהכפתור ⇅ במסך הפתקים — בלי התראות ובלי כרטיס במסך היום.</div>
       <div class="sd" style="margin-top:14px">טיפים: Enter שולח · אפשר לכתוב ״מחר ב־5״, ״ביום רביעי בערב״ או ״בעוד שעה״ · #מילה הופכת לתגית.</div>`;
   }
 
@@ -286,12 +280,11 @@ const Capture=(()=>{
     document.addEventListener('click',e=>{
       const t=e.target;
       if(t.id==='capStartSw'){Store.setPref('captureStart',Store.all.prefs.captureStart===false);UI.render();}
-      if(t.id==='capReviewSw'){Store.setPref('captureReview',Store.all.prefs.captureReview?'':'20:30');UI.render();}
     });
-    document.addEventListener('change',e=>{if(e.target.id==='capReviewAt'&&/^\d{2}:\d{2}$/.test(e.target.value)){Store.setPref('captureReview',e.target.value);}});
     // Sync and edits elsewhere refresh the list even while the composer has focus.
     Store.onChange(()=>{if(active())render();chrome(active());});
-    window.__captureReview=()=>{document.activeElement?.blur?.();UI.screen=null;UI.section='today';UI.render();skipped.clear();review();};
+    // Old scheduled "פתקים לסדר" notifications (before 4.9.7) still open here.
+    window.__captureReview=()=>{document.activeElement?.blur?.();UI.screen=null;UI.section='capture';UI.render();if(unsorted().length){skipped.clear();review();}};
   }
-  return {boot,init,render,chrome,todayCard,review,settingsHTML,settingsNote};
+  return {boot,init,render,chrome,review,settingsHTML,settingsNote};
 })();
