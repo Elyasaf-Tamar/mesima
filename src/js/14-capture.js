@@ -57,6 +57,7 @@ const Capture=(()=>{
   }
   function stateLine(c){
     if(c.state==='info')return '<span class="cst">מידע</span>';
+    if(c.state==='done')return '<span class="cst">✓ טופל</span>';
     if(c.state==='task'){const t=c.taskId&&Store.task(c.taskId);
       return t?`<button class="cst link" data-capopen="${esc(t.id)}">✓ משימה</button>`:'<span class="cst">הפך למשימה</span>';}
     if(c.state==='note'){const n=c.noteId&&Store.note(c.noteId);
@@ -140,6 +141,29 @@ const Capture=(()=>{
     window.__taskModal?.({preset,planned:preset.planned,
       onCreated:id=>Store.updateCapture(c.id,{state:'task',taskId:id}),afterSave});
   }
+  /* תת-משימה במשימה ארוכת טווח: בוחרים את המשימה, והפתק נכנס אליה כצעד.
+     תאריך שזוהה בפתק נשמר כמו בהפיכה רגילה למשימה. */
+  function toProject(c,after){
+    const longs=Store.all.tasks.filter(t=>t.kind==='long'&&!t.done&&!t.archived).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+    if(!longs.length){UI.toast('אין עדיין משימות ארוכות טווח');return;}
+    const kids=t=>Store.children(t.id).filter(k=>!k.done).length;
+    const list=q=>longs.filter(t=>!q||t.title.toLowerCase().includes(q)).map(t=>`<button class="pick projpick" data-toproj="${esc(t.id)}"><span class="pn">${esc(t.title)}<small>${kids(t)?kids(t)+' צעדים פתוחים':'אין צעדים פתוחים'}</small></span></button>`).join('')||'<div class="ex">לא נמצאה משימה</div>';
+    Modal.open({title:'תת־משימה במשימה ארוכה',
+      body:`${longs.length>7?'<input type="search" id="projQ" placeholder="חיפוש משימה" dir="auto" style="margin-bottom:8px">':''}<div id="projList">${list('')}</div>`,
+      buttons:[{label:'ביטול',act:()=>Modal.shut()}]});
+    Modal.body.addEventListener('input',e=>{if(e.target.id==='projQ')document.getElementById('projList').innerHTML=list(e.target.value.trim().toLowerCase());});
+    Modal.body.addEventListener('click',e=>{
+      const b=e.target.closest('[data-toproj]');if(!b)return;const parent=Store.task(b.dataset.toproj);if(!parent)return;
+      const w=CaptureParse.parse(c.text,new Date(c.createdAt)),today=Plan.today(),use=!c.noDate&&w;
+      const title=use?CaptureParse.strip(c.text,w):c.text.trim(),first=title.split('\n')[0].slice(0,140)||c.text.slice(0,140);
+      const o={title:first,note:title.length>first.length?title.slice(first.length).trim():'',kind:'short',parentId:parent.id,mission:parent.mission};
+      if(use&&w.date>=today){o.planned=w.date;if(w.time&&(w.date>today||w.time>new Date().toTimeString().slice(0,5)))o.reminder={type:'time',at:w.time};}
+      let t;
+      try{Store.transaction(()=>{t=Store.addTask(o);if(t.parentId!==parent.id)throw Error('לא ניתן להוסיף צעד למשימה הזו');Store.updateCapture(c.id,{state:'task',taskId:t.id});});}
+      catch(error){Modal.shut();UI.toast(error.message||'לא ניתן להוסיף');return;}
+      Modal.shut();UI.toast('נוסף ל״'+parent.title.slice(0,30)+'״');after?.();
+    });
+  }
   function toNote(c,after){
     const notes=Store.notes().slice(0,40);
     Modal.open({title:'העבר להערה',
@@ -184,7 +208,8 @@ const Capture=(()=>{
     let body=`<div class="cpreview">${richText(c.text)}</div>`;
     if(c.state==='task'&&c.taskId&&Store.task(c.taskId))body+=opt('opentask','פתח את המשימה');
     else body+=opt('task','הפוך למשימה',w?'עם '+esc(w.label):'');
-    body+=c.state==='info'?opt('inbox','החזר ל״לסדר״'):c.state==='inbox'?opt('info','סמן כמידע','נשאר כאן לחיפוש, ויוצא מהמונה'):'';
+    if(c.state!=='task')body+=opt('project','תת־משימה במשימה ארוכה','נכנס כצעד בתוך פרויקט קיים');
+    body+=c.state==='info'||c.state==='done'?opt('inbox','החזר ל״לסדר״'):c.state==='inbox'?opt('info','סמן כמידע','נשאר כאן לחיפוש, ויוצא מהמונה')+opt('done','סמן כטופל','בלי לעשות איתו כלום — יוצא מ״לסדר״'):'';
     if(c.state!=='note')body+=opt('note','העבר להערה');
     body+=opt('vault','העבר לכספת','נשמר מוצפן, והפתק הגלוי נמחק');
     body+=opt('edit','ערוך')+opt('copy','העתק')+opt('delete','מחק');
@@ -192,11 +217,12 @@ const Capture=(()=>{
     Modal.body.addEventListener('click',e=>{
       const b=e.target.closest('[data-capact]');if(!b)return;const k=b.dataset.capact;
       if(k==='note'){toNote(c);return;}
+      if(k==='project'){toProject(c);return;}
       if(k==='vault'){Modal.shut();Vault.storeText(c.text,()=>Store.delCapture(c.id));return;}
       Modal.shut();
       if(k==='task')convert(c);
       else if(k==='opentask')window.__openTask?.(c.taskId);
-      else if(k==='info'||k==='inbox')Store.updateCapture(c.id,{state:k});
+      else if(k==='info'||k==='inbox'||k==='done')Store.updateCapture(c.id,{state:k});
       else if(k==='edit')edit(c);
       else if(k==='copy')copy(c);
       else if(k==='delete')remove(c);
@@ -217,14 +243,17 @@ const Capture=(()=>{
         <div class="crev-btns">
           <button class="btn p" data-rev="task">משימה</button>
           <button class="btn" data-rev="info">מידע</button>
+          <button class="btn" data-rev="project">לפרויקט</button>
           <button class="btn" data-rev="note">להערה</button>
+          <button class="btn" data-rev="done">טופל</button>
           <button class="btn" data-rev="delete">מחק</button></div>`,
       buttons:[{label:'סיום',act:()=>{skipped.clear();Modal.shut();}},...(rows.length>1?[{label:'דלג',act:()=>{skipped.add(c.id);review();}}]:[])]});
     Modal.body.addEventListener('click',e=>{
       const b=e.target.closest('[data-rev]');if(!b)return;const k=b.dataset.rev;
       if(k==='task'){Modal.shut();convert(c,()=>{if(unsorted().length)review();});return;}
       if(k==='note'){toNote(c,()=>setTimeout(review,0));return;}
-      if(k==='info')Store.updateCapture(c.id,{state:'info'});
+      if(k==='project'){toProject(c,()=>setTimeout(review,0));return;}
+      if(k==='info'||k==='done')Store.updateCapture(c.id,{state:k});
       if(k==='delete'){const copy=Store.delCapture(c.id);UI.undo('הפתק נמחק',()=>Store.restoreCapture(copy));}
       review();
     });

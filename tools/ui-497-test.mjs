@@ -47,7 +47,7 @@ try{
   console.log('PASS a past day shows missed habits and undone tasks; ticking there marks that day; arrows move between days');
 
   /* ---- "משימות" בתוך היום ---- */
-  assert.deepEqual(await page.locator('#tvModes button').allTextContents(),['היום','משימות','חודש']);
+  assert.deepEqual(await page.locator('#tvModes button').allTextContents(),['חודש','היום','משימות']);
   await page.locator('#tvModes [data-v="progress"]').click();
   assert.equal(await page.locator('#todayBody .m.late').count(),2);
   assert.match(await page.locator('#todayBody h2.sh').first().innerText(),/באיחור · 2/);

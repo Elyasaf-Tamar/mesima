@@ -24,7 +24,7 @@ const Store = (() => {
     data.prefs = {...seed().prefs,...(data.prefs || {})};
     // Quick notes: keep only well-formed rows; derived data (tags, dates) is never stored.
     data.captures = data.captures.filter(c=>typeof c.id==='string'&&c.id&&typeof c.text==='string').map(c=>({...c,
-      state:['inbox','info','task','note'].includes(c.state)?c.state:'inbox',
+      state:['inbox','info','task','note','done'].includes(c.state)?c.state:'inbox',
       createdAt:Number.isFinite(c.createdAt)?c.createdAt:Date.now(),updatedAt:Number.isFinite(c.updatedAt)?c.updatedAt:(Number.isFinite(c.createdAt)?c.createdAt:Date.now())}));
     data.vaultKeys = data.vaultKeys.filter(k=>typeof k.id==='string'&&k.id&&typeof k.pw==='string'&&typeof k.rc==='string');
     data.secrets = data.secrets.filter(x=>typeof x.id==='string'&&x.id&&typeof x.keyId==='string'&&typeof x.box==='string').map(x=>({...x,createdAt:Number.isFinite(x.createdAt)?x.createdAt:Date.now()}));
@@ -848,6 +848,10 @@ const Store = (() => {
           if (this.checklistCycleDone(c)) return;
           const cycle = this.checklistCycle(c);
           if (!cycle || cycle > day) return;      /* המחזור עוד לא נפתח */
+          /* 4.9.8: צ׳קליסט מופיע רק ביום שלו. מחזור שלא הושלם לא "רודף"
+             לימים הבאים — הוא מופיע ביום שעבר תחת "לא הושלם". חסד אחד:
+             עד 04:00 בלילה שאחרי, למי שמסיים מאוחר. */
+          if (cycle < day && !(day === Plan.shift(cycle, 1) && day === Plan.today() && new Date().getHours() < 4)) return;
           out.push({ task:t, cl:c, cycle,
                      at: Recur.times(c.repeat)[0],
                      done: c.items.filter(x => x.checked).length,
@@ -1290,7 +1294,7 @@ const Store = (() => {
       const c=this.capture(id);if(!c)return null;
       const next={...patch};delete next.id;delete next.createdAt;
       if('text' in next){next.text=String(next.text||'').trim();if(!next.text)return null;}
-      if('state' in next&&!['inbox','info','task','note'].includes(next.state))throw Error('מצב פתק לא תקין');
+      if('state' in next&&!['inbox','info','task','note','done'].includes(next.state))throw Error('מצב פתק לא תקין');
       Object.assign(c,next,{updatedAt:Date.now()});
       for(const k of Object.keys(c))if(c[k]===undefined||c[k]===null&&['taskId','noteId','noDate'].includes(k))delete c[k];
       save();return c;
