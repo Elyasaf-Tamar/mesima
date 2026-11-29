@@ -49,12 +49,18 @@ const CheckIn=(()=>{
       ${rows.length?rows.map(t=>itemRow(t,day)).join(''):'<div class="pempty">הכול סגור להיום 👌</div>'}
       <h3 class="ci-h"><span>2</span>מה מחר?</h3>
       <div class="ex">${nTom?'מחר יש כבר '+nTom+' דברים ביומן.':'מחר עוד ריק.'}</div>
+      ${goalsLine(tomorrow)}
       <div class="ci-add"><input type="text" id="ciNew" placeholder="משימה חדשה למחר" enterkeyhint="done" dir="auto"><button class="btn" data-ci-add>הוסף</button></div>
       <div id="ciAdded"></div>
       <h3 class="ci-h"><span>3</span>איך עבר היום?</h3>
       <textarea id="ciNote" rows="4" dir="auto" placeholder="כמה מילים על היום — נשמר בסיכום היום">${esc(Store.reflection('day',day))}</textarea>
       <small class="reflection-saved" id="ciSaved" aria-live="polite"></small>
     </div>`;
+  }
+  function goalsLine(day){
+    if(typeof Goals==='undefined')return '';
+    const {top}=Store.dayGoals(day);
+    return `<button class="ci-goals" data-ci-goals>${top.length?'🎯 מטרות למחר: '+top.map(t=>esc(t.title)).join(' · '):'🎯 בחר עד 3 מטרות למחר'}<span class="chev">‹</span></button>`;
   }
   let added=[];
   function openModal(day=Plan.today()){
@@ -77,6 +83,7 @@ const CheckIn=(()=>{
       if(t.closest('[data-ci-open]')){openModal();return;}
       if(!t.closest('#modal .checkin'))return;
       if(t.closest('[data-ci-add]')){addTask();return;}
+      if(t.closest('[data-ci-goals]')){const day=t.closest('.checkin').dataset.ciDay;Goals.openPicker(Plan.shift(day,1),'top',()=>openModal(day));return;}
       const d=t.closest('[data-ci-done]');if(!d)return;
       const row=d.closest('[data-ci-id]'),id=row.dataset.ciId,day=t.closest('.checkin').dataset.ciDay,task=Store.task(id);if(!task)return;
       if(Store.isHabit(task))Store.toggleTask(id,day);else Store.finishTask(id);

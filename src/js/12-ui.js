@@ -203,6 +203,7 @@ const UI = (() => {
     const past = date < Plan.today();
     /* ביום שעבר, מה שלא הושלם מקבל אזור משלו ולא נבלע בלוח הזמנים */
     if (!past) Store.plannedFor(date).forEach(t => {
+      if (t.focus) return;                               /* מטרה — מוצגת באזור המטרות */
       const at = (t.reminder && t.reminder.type === 'time') ? t.reminder.at : null;
       if (isToday && at && at < hm) return;              /* מוצג ב"עבר הזמן" */
       if (t.eventId && !at && Store.event(t.eventId)) return;  /* מקופל לתוך האירוע */
@@ -237,7 +238,8 @@ const UI = (() => {
             : taskRow(r.ref, r.at, date);
     });
 
-    let out = originWarn() + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
+    const goals = typeof Goals !== 'undefined' ? Goals.render(date) : '';
+    let out = originWarn() + goals + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
     if (allDay.length){
       out += `<h2 class="sh">כל היום</h2>` + allDay.map(eventRow).join('');
     }
@@ -247,7 +249,7 @@ const UI = (() => {
              notimed.map(r => r.kind === 'cl' ? clTodayRow(r.ref, null)
                                               : taskRow(r.ref, null, date)).join('');
     }
-    if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date) && !missedBlock(date)){
+    if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date) && !missedBlock(date) && !goals.includes('class="goals"')){
       out += emptyToday(date);
     }
     return dayHead(date) + out + (typeof Reflection!=='undefined'?Reflection.render(date):'');
@@ -277,7 +279,7 @@ const UI = (() => {
     if (date >= Plan.today()) return '';
     /* הרגל שעוד לא היה קיים ביום ההוא לא נחשב כפספוס */
     const habs  = Store.habitsFor(date).filter(t => HabitStats.state(t, date) === 'miss');
-    const tasks = Store.plannedFor(date);
+    const tasks = Store.plannedFor(date).filter(t => !t.focus);   /* מטרות מוצגות עם ✗ באזור שלהן */
     if (!habs.length && !tasks.length) return '';
     const row = (t, hab) => `<div class="row miss" data-id="${t.id}">
         <button class="cb${hab ? ' hab' : ''}" data-act="done" aria-label="${hab ? 'סמן בדיעבד' : 'סמן כבוצע'}">✓</button>
@@ -490,13 +492,15 @@ const UI = (() => {
     const all = Store.events(date);
     const evs = all.filter(e => e.allDay).concat(all.filter(e => !e.allDay));
     const past = date < Plan.today();
-    const tsk = past ? [] : Store.plannedFor(date);
+    const tsk = past ? [] : Store.plannedFor(date).filter(t => !t.focus);
     const hab = past ? [] : Store.habitsFor(date).filter(t => !Store.habitFull(t, date));
     const miss = missedBlock(date);
-    const schedule = !evs.length && !tsk.length && !hab.length && !miss
+    const goalsHtml = typeof Goals !== 'undefined' ? Goals.render(date) : '';
+    const schedule = !evs.length && !tsk.length && !hab.length && !miss && goalsHtml.includes('class="goals"') ? ''
+      : !evs.length && !tsk.length && !hab.length && !miss
       ? `<div class="dim small" style="padding:6px 0">${past ? 'שום דבר לא נשאר פתוח ביום הזה.' : 'אין דברים מתוכננים ביום הזה.'}</div>`
       : evs.map(eventRow).join('') + [...hab, ...tsk].map(t => taskRow(t, null, date)).join('') + miss;
-    return schedule + (typeof Reflection!=='undefined' ? Reflection.render(date) : '');
+    return goalsHtml + schedule + (typeof Reflection!=='undefined' ? Reflection.render(date) : '');
   }
 
   /* ====================================================================

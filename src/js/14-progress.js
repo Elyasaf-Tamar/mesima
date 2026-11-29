@@ -53,7 +53,7 @@ const Progress=(()=>{
       if(need.length)out+=`<h2 class="sh">הרגלים שצריכים תשומת לב</h2>`+need.sort(byStreak).map(h=>habitRow(h.t)).join('');
       if(good.length)out+=`<h2 class="sh">${need.length?'הרגלים שהולכים טוב':'הרגלים'}</h2>`+good.sort(byStreak).map(h=>habitRow(h.t)).join('');
     }else out+=`<h2 class="sh">הרגלים</h2><div class="pempty">עוד אין הרגלים. משימה עם ימים ושעה קבועים הופכת להרגל.</div>`;
-    out+=`<h2 class="sh">השבוע</h2>`+week();
+    out+=`<h2 class="sh">השבוע</h2>`+week()+(typeof Goals!=='undefined'?Goals.weekLine():'');
     if(undated)out+=`<button class="row" data-act="undated" style="width:100%;text-align:start;margin-top:14px"><div class="bd"><div class="t">${undated===1?'משימה פתוחה אחת בלי תאריך':undated+' משימות פתוחות בלי תאריך'}</div><div class="m">אפשר לשבץ אותן ביום מתוך מסך המשימות</div></div><span class="chev">‹</span></button>`;
     return out;
   }

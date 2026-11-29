@@ -373,6 +373,8 @@ const Wire = (() => {
       /* סימון הרגל שייך ליום שמוצג — לא תמיד להיום */
       if (act === 'done'){ finish(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
       if (act === 'totoday'){ Store.setPlanned(id, Plan.today()); UI.toast('הועבר להיום'); return; }
+      if (act === 'goalmenu'){ Goals.menu(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
+      if (act === 'goalundo'){ Store.undoCompletion(id); UI.toast('הסימון בוטל'); return; }
       if (act === 'habit'){ HabitView.open(id); return; }
       taskModal({ id });
     });

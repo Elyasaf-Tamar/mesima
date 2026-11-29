@@ -20,6 +20,18 @@ object WidgetModel {
    val k=r.optString("kind");if(k=="event"||k=="checklist")return true
    return !NativeRepo.blocked(snapshot,pending,JSONObject().put("taskId",r.optString("id")).put("day",date))
   }
+  if(kind=="goals"){
+   // מטרות היום: גם מה שכבר הושלם נשאר, מסומן ☑, כדי לראות התקדמות.
+   val g=snapshot.optJSONObject("goals")?.optJSONObject(day)
+   fun add(arr:JSONArray?){NativeRepo.objects(arr?:JSONArray()).forEach{t->
+    val done=t.optBoolean("done")||NativeRepo.blocked(snapshot,pending,JSONObject().put("taskId",t.optString("id")).put("day",day))
+    out.add(JSONObject().put("id",t.optString("id")).put("title",t.optString("title")).put("kind","task").put("time",t.optString("time")).put("detail",t.optString("detail")).put("day",day).put("check",true).put("done",done))}}
+   header("top","מטרות היום");val top=g?.optJSONArray("top")
+   if(top==null||top.length()==0)out.add(JSONObject().put("id","goals-empty").put("kind","empty").put("title","עוד לא נבחרו מטרות · + לבחירה"))
+   else add(top)
+   val also=g?.optJSONArray("also");if(also!=null&&also.length()>0){header("also","גם היום");add(also)}
+   return out
+  }
   if(kind=="calendar"){
    val first=LocalDate.parse(day)
    repeat(7){i->val d=first.plusDays(i.toLong()).toString()

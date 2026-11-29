@@ -6,7 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object WidgetPrefs {
- val providers=listOf(TasksWidget::class.java to "tasks",CalendarWidget::class.java to "calendar",ShoppingWidget::class.java to "shopping",NotesWidget::class.java to "notes")
+ val providers=listOf(TasksWidget::class.java to "tasks",CalendarWidget::class.java to "calendar",ShoppingWidget::class.java to "shopping",NotesWidget::class.java to "notes",GoalsWidget::class.java to "goals")
  private fun prefs(c:Context)=c.getSharedPreferences("mesima_widgets",Context.MODE_PRIVATE)
  fun get(c:Context,id:Int,kind:String)=runCatching{JSONObject(prefs(c).getString(id.toString(),"{}")!!)}.getOrDefault(JSONObject()).put("widgetId",id).put("kind",kind)
  fun all(c:Context):JSONArray {

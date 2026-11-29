@@ -2,6 +2,7 @@ Vault.init();
 Lab.init();
 HabitView.init();
 CheckIn.init();
+Goals.init();
 Capture.boot();
 Capture.init();
 UI.init();

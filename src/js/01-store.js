@@ -429,7 +429,10 @@ const Store = (() => {
       const rt = patch.rt;              /* אפשר לקבוע rt מפורש — למשל "אל תירה היום" */
       const oldRt=t.rt||{},scheduleChanged=['kind','planned','reminder','repeat'].some(k=>k in patch&&JSON.stringify(patch[k])!==JSON.stringify(t[k]));
       const wasLong = t.kind === 'long';
+      const goalDay = t.focus ? t.planned : null;
       Object.assign(t, patch);
+      /* מטרת יום שעברה ליום אחר או הפכה לסוג אחר כבר אינה מטרה של אותו יום */
+      if (goalDay && (t.planned !== goalDay || t.kind !== 'short')){ delete t.focus; delete t.focusAt; }
       t.rt = 'rt' in patch ? (rt||{}) : scheduleChanged?{}:oldRt;
       /* אותם שני חוקים שנאכפים ביצירה נאכפים גם בעריכה, כדי שלא תיווצר
          דרך עוקפת דרך הטופס. */
@@ -456,7 +459,31 @@ const Store = (() => {
     setPlanned(id, date){
       const t=this.task(id); if(!t) return;
       if (t.kind === 'long') return;    /* מיכל לא נושא תאריך */
+      /* מטרה שייכת ליום שלה: העברה ליום אחר מבטלת את הסימון */
+      if (t.focus && t.planned !== date){ delete t.focus; delete t.focusAt; }
       t.planned=date; save();
+    },
+    /* ---------- מטרות היום ----------
+       מטרה = משימה קצרה שתוכננה ליום (planned) ומסומנת focus:'top' (מטרת על,
+       עד 3) או focus:'also' ("גם היום"). משימה שהושלמה נשארת מוצגת ביום שלה. */
+    GOAL_MAX: 3,
+    canBeGoal(t){ return !!t && t.kind === 'short' && !this.isHabit(t) && !t.archived; },
+    dayGoals(day){
+      const rows = data.tasks.filter(t => t.planned === day && (t.focus === 'top' || t.focus === 'also') && !t.archived && !this.isHabit(t))
+        .sort((a,b) => (a.focusAt||0) - (b.focusAt||0));
+      return { top: rows.filter(t => t.focus === 'top'), also: rows.filter(t => t.focus === 'also') };
+    },
+    /** rank: 'top' | 'also' | null (הסרה מהמטרות; התאריך נשאר) */
+    setFocus(id, day, rank){
+      const t = this.task(id); if (!this.canBeGoal(t)) return false;
+      if (!rank){ delete t.focus; delete t.focusAt; save(); return true; }
+      if (rank !== 'top' && rank !== 'also') return false;
+      if (rank === 'top' && !(t.focus === 'top' && t.planned === day) &&
+          this.dayGoals(day).top.filter(x => x.id !== id).length >= this.GOAL_MAX) return false;
+      /* סדר הבחירה נשמר גם כשכמה בחירות נעשות באותה מילישנייה */
+      if (t.planned !== day || t.focus !== rank)
+        t.focusAt = Math.max(Date.now(), ...data.tasks.filter(x => x.planned === day && x.focus).map(x => (x.focusAt||0) + 1));
+      t.planned = day; t.focus = rank; save(); return true;
     },
     toggleCollapse(id){ const t=this.task(id); if(t){ t.collapsed=!t.collapsed; save(); } },
     /** משימות שתוכננו ליום מסוים */

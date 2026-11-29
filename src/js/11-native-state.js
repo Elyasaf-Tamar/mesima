@@ -30,7 +30,13 @@ const NativeState=(()=>{
    for(let i=0;i<90;i++){const nx=Recur.nextOccurrence(c.repeat,from);if(!nx||nx.day>Plan.shift(Plan.today(),42))break;slots.push(nx);from=Plan.shift(nx.day,1);}
    widgetChecklists.push({id:'cl_'+t.id+'_'+c.id,taskId:t.id,title:c.name,cycle,complete:Store.checklistCycleDone(c),time:Recur.times(c.repeat)[0],slots});
   }
-  return {schema:1,date:Plan.today(),tasks,days,widgetChecklists,widgets:Widgets.payload(),geo:!!Store.all.prefs.geo,places:Store.all.places};
+  // מטרות היום לוידג'ט: שמונה ימים קדימה, כדי שהוידג'ט יתחלף לבד בחצות.
+  const goals={};
+  for(let i=0;i<8;i++){const day=Plan.shift(Plan.today(),i),g=Store.dayGoals(day);
+   if(!g.top.length&&!g.also.length)continue;
+   const row=t=>({id:t.id,title:t.title,done:!!t.done,time:t.reminder?.type==='time'?t.reminder.at:'',detail:Store.parentsOf(t).map(p=>p.title).join(' · ')});
+   goals[day]={top:g.top.map(row),also:g.also.map(row)};}
+  return {schema:1,date:Plan.today(),tasks,days,widgetChecklists,goals,widgets:Widgets.payload(),geo:!!Store.all.prefs.geo,places:Store.all.places};
  }
  function drain(){
   if(!available()||busy)return;busy=true;
@@ -58,6 +64,7 @@ const NativeState=(()=>{
   if(!available())return;initialized=true;drain();publish();
   window.__widget=(action,id)=>{drain();UI.closeAlert();Modal.shut();
    if(action==='configure')Widgets.open(id);
+   else if(action==='goals'){UI.section='today';UI.screen=null;UI.selDate=Plan.today();UI.tview='day';UI.render();const g=Store.dayGoals(Plan.today());Goals.openPicker(Plan.today(),g.top.length<Store.GOAL_MAX?'top':'also');}
    else if(action==='note')NoteView.open(id);
    else if(action==='shopping'){if(Store.list(id)){UI.screen='lists';UI.openList=id;UI.render();}}
    else if(action==='notes'){UI.screen='notes';UI.openNote=null;UI.render();}

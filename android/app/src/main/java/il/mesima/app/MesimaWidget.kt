@@ -28,11 +28,12 @@ open class MesimaWidget:AppWidgetProvider(){
    val v=RemoteViews(c.packageName,R.layout.mesima_widget);val day=NativeRepo.today();val snap=Sched.widgetSnapshot(c,day)
    val config=WidgetPrefs.get(c,id,kind);val content=WidgetModel.content(snap,config)
    val rows=WidgetModel.rows(snap,NativeRepo.pending(c),config,day)
-   val title=when(kind){"calendar"->"יומן";"shopping"->content.optString("title").ifBlank{"קניות"};"notes"->content.optString("title").ifBlank{"הערות"};else->"היום והמשימות שלי"}
+   val title=when(kind){"goals"->"🎯 מטרות היום";"calendar"->"יומן";"shopping"->content.optString("title").ifBlank{"קניות"};"notes"->content.optString("title").ifBlank{"הערות"};else->"היום והמשימות שלי"}
    v.setTextViewText(R.id.widget_title,title)
    v.setTextViewText(R.id.widget_date,if(kind=="calendar")date(day)+" — "+date(LocalDate.parse(day).plusDays(6).toString()) else date(day))
    val count=rows.count{it.optString("kind") !in listOf("header","empty","configure")&&!it.optBoolean("done")}
-   v.setTextViewText(R.id.widget_count,when(kind){"calendar"->"היום ועוד שישה ימים";"shopping"->"$count פריטים נותרו";"notes"->if(content.optBoolean("preview"))"תצוגה מקדימה · לחיצה לפתיחת ההערה" else "התוכן מוצג בתוך האפליקציה";else->"$count דברים פתוחים"})
+   val goalRows=rows.filter{it.optString("kind")=="task"};val topDone=rows.takeWhile{it.optString("id")!="also"}.count{it.optString("kind")=="task"&&it.optBoolean("done")};val topAll=rows.takeWhile{it.optString("id")!="also"}.count{it.optString("kind")=="task"}
+   v.setTextViewText(R.id.widget_count,when(kind){"goals"->if(goalRows.isEmpty())"מה הכי חשוב היום?" else if(topAll>0&&topDone==topAll)"כל המטרות הושלמו ✓" else "$topDone/$topAll מטרות הושלמו";"calendar"->"היום ועוד שישה ימים";"shopping"->"$count פריטים נותרו";"notes"->if(content.optBoolean("preview"))"תצוגה מקדימה · לחיצה לפתיחת ההערה" else "התוכן מוצג בתוך האפליקציה";else->"$count דברים פתוחים"})
    v.setTextViewText(R.id.widget_empty,when{kind=="calendar"->"אין אירועים בשבעת הימים הקרובים";content.optString("id").isNotBlank()->"הרשימה ריקה · לחץ על הכותרת לפתיחה";else->"בחר תוכן ליישומון"})
    val service=Intent(c,WidgetRowsService::class.java).putExtra("kind",kind).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).setData(Uri.parse("mesima-widget://$id/$kind"))
    v.setRemoteAdapter(R.id.widget_list,service);v.setEmptyView(R.id.widget_list,R.id.widget_empty)
@@ -43,14 +44,14 @@ open class MesimaWidget:AppWidgetProvider(){
    val target=if(action=="configure")id.toString() else content.optString("id")
    v.setOnClickPendingIntent(R.id.widget_title,open(action,target,"title"))
    v.setOnClickPendingIntent(R.id.widget_empty,open(if(kind=="calendar")"today" else "configure",id.toString(),"empty"))
-   v.setViewVisibility(R.id.widget_config,if(kind=="calendar")View.GONE else View.VISIBLE)
+   v.setViewVisibility(R.id.widget_config,if(kind=="calendar"||kind=="goals")View.GONE else View.VISIBLE)
    v.setOnClickPendingIntent(R.id.widget_config,open("configure",id.toString(),"config"))
-   v.setViewVisibility(R.id.widget_add,if(kind=="tasks"||kind=="calendar")View.VISIBLE else View.GONE)
-   v.setOnClickPendingIntent(R.id.widget_add,open(if(kind=="calendar")"newEvent" else "new","","add"))
+   v.setViewVisibility(R.id.widget_add,if(kind=="tasks"||kind=="calendar"||kind=="goals")View.VISIBLE else View.GONE)
+   v.setOnClickPendingIntent(R.id.widget_add,open(when(kind){"calendar"->"newEvent";"goals"->"goals";else->"new"},"","add"))
    m.updateAppWidget(id,v)
   }
  }
- private fun type()=when(this){is CalendarWidget->"calendar";is ShoppingWidget->"shopping";is NotesWidget->"notes";else->"tasks"}
+ private fun type()=when(this){is GoalsWidget->"goals";is CalendarWidget->"calendar";is ShoppingWidget->"shopping";is NotesWidget->"notes";else->"tasks"}
  override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){ids.forEach{render(c,m,it,type())}}
  override fun onAppWidgetOptionsChanged(c:Context,m:AppWidgetManager,id:Int,b:Bundle){render(c,m,id,type())}
  override fun onDeleted(c:Context,ids:IntArray){ids.forEach{WidgetPrefs.delete(c,it)}}
@@ -59,6 +60,7 @@ class TasksWidget:MesimaWidget()
 class CalendarWidget:MesimaWidget()
 class ShoppingWidget:MesimaWidget()
 class NotesWidget:MesimaWidget()
+class GoalsWidget:MesimaWidget()
 
 class WidgetRowsService:RemoteViewsService(){
  override fun onGetViewFactory(intent:Intent):RemoteViewsFactory=object:RemoteViewsFactory{
