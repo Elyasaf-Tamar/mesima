@@ -48,7 +48,7 @@ test('captures sync between devices: concurrent adds, a state change and a delet
   const merged=M.merge(M.capture(seed,a,'a'),M.capture(seed,b,'b')),out=M.materialize(merged,base);
   assert.deepEqual(plain(out.captures.map(c=>c.id).sort()),['a1','b1','c1']);
   assert.equal(out.captures.find(c=>c.id==='c1').state,'info');
-  assert.deepEqual(plain(M.validate(JSON.parse(JSON.stringify(merged)))).schema,2);
+  assert.deepEqual(plain(M.validate(JSON.parse(JSON.stringify(merged)))).schema,3);
 });
 
 test('quick notes never schedule a sorting reminder (4.9.7), even with an old review time saved',()=>{

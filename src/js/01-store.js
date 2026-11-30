@@ -1306,6 +1306,22 @@ const Store = (() => {
     delSecret(id){ const x=this.secret(id);if(!x)return null;data.secrets=data.secrets.filter(s=>s.id!==id);save();return {...x}; },
     restoreSecret(x){ if(!x?.id||this.secret(x.id))return;data.secrets.push({...x});save(); },
     newId(){ return uid(); },
+    /* שחזור כספת מגיבוי בלי לגעת בשאר הנתונים: מוסיף מפתחות ופתקים מוצפנים
+       שחסרים כאן. קיימים לא נדרסים. הנתונים נשארים מוצפנים כמו בגיבוי. */
+    mergeVault(backup){
+      const keys=Array.isArray(backup?.vaultKeys)?backup.vaultKeys:[],boxes=Array.isArray(backup?.secrets)?backup.secrets:[];
+      let k=0,s=0;
+      for(const rec of keys){
+        if(!rec?.id||typeof rec.pw!=='string'||typeof rec.rc!=='string'||data.vaultKeys.some(x=>x.id===rec.id))continue;
+        const now=Date.now();data.vaultKeys.push({id:String(rec.id),pw:rec.pw,rc:rec.rc,createdAt:rec.createdAt||now,updatedAt:now});k++;
+      }
+      for(const rec of boxes){
+        if(!rec?.id||!rec.keyId||typeof rec.box!=='string'||!rec.box.includes('.')||data.secrets.some(x=>x.id===rec.id))continue;
+        if(!data.vaultKeys.some(x=>x.id===rec.keyId))continue;     /* בלי המפתח שלו אין דרך לפתוח */
+        const now=Date.now();data.secrets.push({id:String(rec.id),keyId:String(rec.keyId),box:rec.box,createdAt:rec.createdAt||now,updatedAt:now});s++;
+      }
+      if(k||s)save();return {keys:k,secrets:s};
+    },
 
     /* פתקים מהירים — זרם בסגנון צ׳אט. מצב: inbox (לסדר) / info / task / note */
     captures(){ return data.captures.slice().sort((a,b)=>a.createdAt-b.createdAt); },

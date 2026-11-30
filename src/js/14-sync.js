@@ -9,7 +9,12 @@ const SyncModel=(()=>{
   const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
   const newer=(a,b)=>!b||a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]);
   const pathKey=path=>JSON.stringify(path),orderKey=path=>'order:'+pathKey(path);
-  const empty=()=>({schema:2,clock:0,records:{}});
+  /* Schema 3 (4.9.11) has the same shape as schema 2. It exists only to lock out
+     4.9.3 and older: they reject schema>2 before writing. Those clients mark every
+     record of a collection they do not know (the vault) as deleted, which erased
+     vaults on 2026-11-29. */
+  const SCHEMA=3;
+  const empty=()=>({schema:SCHEMA,clock:0,records:{}});
   function runtime(next,old){
     if(!next||typeof next!=='object')return next;
     if(Array.isArray(next))return next.map((v,i)=>runtime(v,Array.isArray(old)?(v?.id?old.find(x=>x.id===v.id):old[i]):null));
@@ -103,8 +108,9 @@ const SyncModel=(()=>{
     set(pathKey(path),{type:'value',value:value??null});
   }
   function upgrade(state){
-    if(state.schema===2)return state;
-    const out={schema:2,clock:state.clock,records:{}};
+    if(state.schema===SCHEMA)return state;
+    if(state.schema===2)return {...state,schema:SCHEMA};
+    const out={schema:SCHEMA,clock:state.clock,records:{}};
     for(const [key,r]of Object.entries(state.records)){
       const fields={};out.records[key]={fields};
       if(r.fields._alive)fields._alive=clone(r.fields._alive);
@@ -203,8 +209,8 @@ const SyncModel=(()=>{
     }return out;
   }
   function validate(s){
-    if(Number.isInteger(s?.schema)&&s.schema>2)throw Error('נתוני הענן נוצרו בגרסה חדשה יותר. עדכן את משימה בכל המכשירים כדי להמשיך בסנכרון.');
-    if(![1,2].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
+    if(Number.isInteger(s?.schema)&&s.schema>SCHEMA)throw Error('נתוני הענן נוצרו בגרסה חדשה יותר. עדכן את משימה בכל המכשירים כדי להמשיך בסנכרון.');
+    if(![1,2,3].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
     for(const [key,r]of Object.entries(s.records)){
       // Records of collections added by a newer version are validated for shape,
       // carried through merges and ignored by materialize, so sync keeps working.
@@ -212,7 +218,7 @@ const SyncModel=(()=>{
       for(const [k,v]of Object.entries(r.fields)){
         if(unsafe(k)||!v||!Array.isArray(v.stamp)||!Number.isSafeInteger(v.stamp[0])||v.stamp[0]<0||v.stamp[0]>s.clock||typeof v.stamp[1]!=='string')throw Error('חותמת סנכרון לא תקינה');
         if(v.at!==undefined&&(!Number.isSafeInteger(v.at)||v.at<=0||Number.isNaN(new Date(v.at).getTime())))throw Error('תאריך סימון בסנכרון אינו תקין');
-        if(s.schema===2&&k!=='_alive'){
+        if(s.schema>=2&&k!=='_alive'){
           let path;try{path=JSON.parse(k.startsWith('order:')?k.slice(6):k);}catch{throw Error('שדה סנכרון לא תקין');}
           if(!Array.isArray(path)||!path.length||path.some(p=>typeof p!=='string'||unsafe(p)))throw Error('נתיב סנכרון לא תקין');
           if(k.startsWith('order:')?!Number.isFinite(v.value):!['value','object','list','set','checks'].includes(v.value?.type))throw Error('ערך סנכרון לא תקין');

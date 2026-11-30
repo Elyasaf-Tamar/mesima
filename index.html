@@ -1147,7 +1147,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.10 · 2026-11-30';
+const BUILD = '4.9.11 · 2026-11-30';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -2461,6 +2461,22 @@ const Store = (() => {
     delSecret(id){ const x=this.secret(id);if(!x)return null;data.secrets=data.secrets.filter(s=>s.id!==id);save();return {...x}; },
     restoreSecret(x){ if(!x?.id||this.secret(x.id))return;data.secrets.push({...x});save(); },
     newId(){ return uid(); },
+    /* שחזור כספת מגיבוי בלי לגעת בשאר הנתונים: מוסיף מפתחות ופתקים מוצפנים
+       שחסרים כאן. קיימים לא נדרסים. הנתונים נשארים מוצפנים כמו בגיבוי. */
+    mergeVault(backup){
+      const keys=Array.isArray(backup?.vaultKeys)?backup.vaultKeys:[],boxes=Array.isArray(backup?.secrets)?backup.secrets:[];
+      let k=0,s=0;
+      for(const rec of keys){
+        if(!rec?.id||typeof rec.pw!=='string'||typeof rec.rc!=='string'||data.vaultKeys.some(x=>x.id===rec.id))continue;
+        const now=Date.now();data.vaultKeys.push({id:String(rec.id),pw:rec.pw,rc:rec.rc,createdAt:rec.createdAt||now,updatedAt:now});k++;
+      }
+      for(const rec of boxes){
+        if(!rec?.id||!rec.keyId||typeof rec.box!=='string'||!rec.box.includes('.')||data.secrets.some(x=>x.id===rec.id))continue;
+        if(!data.vaultKeys.some(x=>x.id===rec.keyId))continue;     /* בלי המפתח שלו אין דרך לפתוח */
+        const now=Date.now();data.secrets.push({id:String(rec.id),keyId:String(rec.keyId),box:rec.box,createdAt:rec.createdAt||now,updatedAt:now});s++;
+      }
+      if(k||s)save();return {keys:k,secrets:s};
+    },
 
     /* פתקים מהירים — זרם בסגנון צ׳אט. מצב: inbox (לסדר) / info / task / note */
     captures(){ return data.captures.slice().sort((a,b)=>a.createdAt-b.createdAt); },
@@ -9035,11 +9051,20 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       }
       const n = p.tasks.length;
       const ev = Array.isArray(p.events) ? p.events.length : 0;
+      const vs = Array.isArray(p.secrets) ? p.secrets.length : 0, vk = Array.isArray(p.vaultKeys) ? p.vaultKeys.length : 0;
+      const missing = vk ? p.secrets?.filter?.(x => x && !Store.secret(x.id)).length || 0 : 0;
+      const when = Number.isFinite(p.savedAt) ? ' מ־' + new Date(p.savedAt).toLocaleString('he-IL') : '';
       Modal.open({ title:'לשחזר מהגיבוי?',
-        body:`<div class="note">הקובץ מכיל <b>${n}</b> משימות ו-<b>${ev}</b> אירועים.
-              שחזור <b>מחליף</b> את כל מה שקיים עכשיו באפליקציה.</div>`,
+        body:`<div class="note">הקובץ${esc(when)} מכיל <b>${n}</b> משימות ו-<b>${ev}</b> אירועים${vk ? `, וכספת עם <b>${vs}</b> פתקים סודיים (מוצפנים)` : ''}.
+              "שחזר הכול" <b>מחליף</b> את כל מה שקיים עכשיו באפליקציה.</div>
+              ${vk ? `<div class="note" style="margin-top:8px">"שחזר רק את הכספת" מחזיר את הפתקים הסודיים שחסרים כאן (${missing}), בלי לגעת בשום דבר אחר. פותחים אותם עם הסיסמה או קוד השחזור שהיו אז.</div>` : ''}`,
         buttons:[{label:'ביטול',act:()=>Modal.shut()},
-                 {label:'שחזר',kind:'p',act:()=>{
+                 ...(vk ? [{label:'שחזר רק את הכספת',kind:'p',act:()=>{
+                    try { const r = Store.mergeVault(p); Modal.shut();
+                          UI.toast(r.secrets || r.keys ? 'הכספת שוחזרה · ' + r.secrets + ' פתקים סודיים' : 'כל הפתקים מהגיבוי כבר נמצאים בכספת');
+                          UI.screen = 'vault'; UI.render(); }
+                    catch(x){ Modal.shut(); UI.toast(x.message || 'הקובץ פגום'); } }}] : []),
+                 {label: vk ? 'שחזר הכול' : 'שחזר',kind: vk ? '' : 'p',act:()=>{
                     try { Store.import(text); Modal.shut(); UI.toast('שוחזר · ' + n + ' משימות');
                           UI.render(); }
                     catch(x){ Modal.shut(); UI.toast(x.message || 'הקובץ פגום'); }
@@ -9638,7 +9663,12 @@ const SyncModel=(()=>{
   const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
   const newer=(a,b)=>!b||a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]);
   const pathKey=path=>JSON.stringify(path),orderKey=path=>'order:'+pathKey(path);
-  const empty=()=>({schema:2,clock:0,records:{}});
+  /* Schema 3 (4.9.11) has the same shape as schema 2. It exists only to lock out
+     4.9.3 and older: they reject schema>2 before writing. Those clients mark every
+     record of a collection they do not know (the vault) as deleted, which erased
+     vaults on 2026-11-29. */
+  const SCHEMA=3;
+  const empty=()=>({schema:SCHEMA,clock:0,records:{}});
   function runtime(next,old){
     if(!next||typeof next!=='object')return next;
     if(Array.isArray(next))return next.map((v,i)=>runtime(v,Array.isArray(old)?(v?.id?old.find(x=>x.id===v.id):old[i]):null));
@@ -9732,8 +9762,9 @@ const SyncModel=(()=>{
     set(pathKey(path),{type:'value',value:value??null});
   }
   function upgrade(state){
-    if(state.schema===2)return state;
-    const out={schema:2,clock:state.clock,records:{}};
+    if(state.schema===SCHEMA)return state;
+    if(state.schema===2)return {...state,schema:SCHEMA};
+    const out={schema:SCHEMA,clock:state.clock,records:{}};
     for(const [key,r]of Object.entries(state.records)){
       const fields={};out.records[key]={fields};
       if(r.fields._alive)fields._alive=clone(r.fields._alive);
@@ -9832,8 +9863,8 @@ const SyncModel=(()=>{
     }return out;
   }
   function validate(s){
-    if(Number.isInteger(s?.schema)&&s.schema>2)throw Error('נתוני הענן נוצרו בגרסה חדשה יותר. עדכן את משימה בכל המכשירים כדי להמשיך בסנכרון.');
-    if(![1,2].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
+    if(Number.isInteger(s?.schema)&&s.schema>SCHEMA)throw Error('נתוני הענן נוצרו בגרסה חדשה יותר. עדכן את משימה בכל המכשירים כדי להמשיך בסנכרון.');
+    if(![1,2,3].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
     for(const [key,r]of Object.entries(s.records)){
       // Records of collections added by a newer version are validated for shape,
       // carried through merges and ignored by materialize, so sync keeps working.
@@ -9841,7 +9872,7 @@ const SyncModel=(()=>{
       for(const [k,v]of Object.entries(r.fields)){
         if(unsafe(k)||!v||!Array.isArray(v.stamp)||!Number.isSafeInteger(v.stamp[0])||v.stamp[0]<0||v.stamp[0]>s.clock||typeof v.stamp[1]!=='string')throw Error('חותמת סנכרון לא תקינה');
         if(v.at!==undefined&&(!Number.isSafeInteger(v.at)||v.at<=0||Number.isNaN(new Date(v.at).getTime())))throw Error('תאריך סימון בסנכרון אינו תקין');
-        if(s.schema===2&&k!=='_alive'){
+        if(s.schema>=2&&k!=='_alive'){
           let path;try{path=JSON.parse(k.startsWith('order:')?k.slice(6):k);}catch{throw Error('שדה סנכרון לא תקין');}
           if(!Array.isArray(path)||!path.length||path.some(p=>typeof p!=='string'||unsafe(p)))throw Error('נתיב סנכרון לא תקין');
           if(k.startsWith('order:')?!Number.isFinite(v.value):!['value','object','list','set','checks'].includes(v.value?.type))throw Error('ערך סנכרון לא תקין');

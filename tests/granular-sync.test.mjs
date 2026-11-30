@@ -59,7 +59,7 @@ test('schema-1 migration preserves deletions inside arrays, logs, parts and enti
   edited.lists[0].items.splice(0,1);edited.tasks[0].parentIds=[];edited.tasks[0].parentId=null;
   delete edited.notes[0].parts.p;edited.events=[];
   const removed=L.capture(old,edited,'phone'),upgraded=M.merge(removed,old),out=M.materialize(upgraded,initial);
-  assert.equal(upgraded.schema,2);assert.deepEqual(plain(out.lists[0].items.map(x=>x.id)),['b','d']);
+  assert.equal(upgraded.schema,3);assert.deepEqual(plain(out.lists[0].items.map(x=>x.id)),['b','d']);
   assert.deepEqual(plain(out.tasks[0].parentIds),[]);assert.deepEqual(plain(out.notes[0].parts),{});
   const recaptured=M.capture(upgraded,out,'new-client');assert.deepEqual(plain(M.materialize(M.merge(recaptured,old),initial)),plain(out));
   const gone=plain(edited);gone.tasks=[];const deleted=L.capture(removed,gone,'phone');
@@ -90,5 +90,29 @@ test('old client refuses schema 2 after a conflicting upload and never overwrite
   vm.runInContext(legacySource+';this.cloud=CloudSync',context);
   await context.cloud.run();assert.equal(uploads,1);assert.equal(patches,1);
   await context.cloud.run();assert.equal(uploads,1);assert.equal(patches,1);assert.match(context.cloud.info().message,/סנכרון לא תקינים/);
-  assert.throws(()=>M.validate({schema:3,clock:0,records:{}}),/עדכן.*בכל המכשירים/);
+  assert.throws(()=>M.validate({schema:4,clock:0,records:{}}),/עדכן.*בכל המכשירים/);
+});
+
+// Frozen 4.9.3 client (d3628fd). It marks records of collections it does not
+// know as deleted when it captures, which erased vaults synced from 4.9.4+.
+// Since 4.9.11 every newer writer uses schema 3, which 4.9.3 refuses to read.
+test('4.9.3 cannot read schema 3 sync, so it can no longer tombstone the vault',()=>{
+  const old=model(fs.readFileSync(new URL('./fixtures/sync-4.9.3.js',import.meta.url),'utf8'));
+  const data={...db(),vaultKeys:[{id:'k1',pw:'{"v":1}',rc:'{"v":1}',createdAt:1,updatedAt:1}],secrets:[{id:'s1',keyId:'k1',box:'iv.ct',createdAt:1,updatedAt:1}]};
+  const state=M.capture(M.empty(),data,'phone');
+  assert.equal(state.schema,3);
+  assert.throws(()=>old.validate(plain(state)),/גרסה חדשה יותר/);
+  // The hazard itself, kept as documentation: a 4.9.3 capture over schema-2 data kills unknown records.
+  const killed=old.capture(plain({...state,schema:2}),db(),'pc');
+  assert.equal(killed.records['secrets/s1'].fields._alive.value,false);
+});
+
+test('a vault-only restore adds missing encrypted notes and leaves everything else alone',()=>{
+  const S=vm.runInNewContext(fs.readFileSync(new URL('../src/js/01-store.js',import.meta.url),'utf8')+';Store',
+    {Date,Math,JSON,Map,Set,console,window:{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}});
+  S.addTask({title:'stays'});
+  const backup={vaultKeys:[{id:'k1',pw:'{"v":1}',rc:'{"v":1}'}],secrets:[{id:'s1',keyId:'k1',box:'iv.ct'},{id:'s2',keyId:'missing',box:'iv.ct'},{id:'bad',keyId:'k1',box:'nodot'}]};
+  assert.deepEqual(plain(S.mergeVault(backup)),{keys:1,secrets:1});
+  assert.deepEqual(plain(S.mergeVault(backup)),{keys:0,secrets:0},'running it twice changes nothing');
+  assert.equal(S.all.tasks.length,1);assert.equal(S.secrets()[0].box,'iv.ct');
 });

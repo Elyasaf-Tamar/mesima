@@ -2556,11 +2556,20 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       }
       const n = p.tasks.length;
       const ev = Array.isArray(p.events) ? p.events.length : 0;
+      const vs = Array.isArray(p.secrets) ? p.secrets.length : 0, vk = Array.isArray(p.vaultKeys) ? p.vaultKeys.length : 0;
+      const missing = vk ? p.secrets?.filter?.(x => x && !Store.secret(x.id)).length || 0 : 0;
+      const when = Number.isFinite(p.savedAt) ? ' מ־' + new Date(p.savedAt).toLocaleString('he-IL') : '';
       Modal.open({ title:'לשחזר מהגיבוי?',
-        body:`<div class="note">הקובץ מכיל <b>${n}</b> משימות ו-<b>${ev}</b> אירועים.
-              שחזור <b>מחליף</b> את כל מה שקיים עכשיו באפליקציה.</div>`,
+        body:`<div class="note">הקובץ${esc(when)} מכיל <b>${n}</b> משימות ו-<b>${ev}</b> אירועים${vk ? `, וכספת עם <b>${vs}</b> פתקים סודיים (מוצפנים)` : ''}.
+              "שחזר הכול" <b>מחליף</b> את כל מה שקיים עכשיו באפליקציה.</div>
+              ${vk ? `<div class="note" style="margin-top:8px">"שחזר רק את הכספת" מחזיר את הפתקים הסודיים שחסרים כאן (${missing}), בלי לגעת בשום דבר אחר. פותחים אותם עם הסיסמה או קוד השחזור שהיו אז.</div>` : ''}`,
         buttons:[{label:'ביטול',act:()=>Modal.shut()},
-                 {label:'שחזר',kind:'p',act:()=>{
+                 ...(vk ? [{label:'שחזר רק את הכספת',kind:'p',act:()=>{
+                    try { const r = Store.mergeVault(p); Modal.shut();
+                          UI.toast(r.secrets || r.keys ? 'הכספת שוחזרה · ' + r.secrets + ' פתקים סודיים' : 'כל הפתקים מהגיבוי כבר נמצאים בכספת');
+                          UI.screen = 'vault'; UI.render(); }
+                    catch(x){ Modal.shut(); UI.toast(x.message || 'הקובץ פגום'); } }}] : []),
+                 {label: vk ? 'שחזר הכול' : 'שחזר',kind: vk ? '' : 'p',act:()=>{
                     try { Store.import(text); Modal.shut(); UI.toast('שוחזר · ' + n + ' משימות');
                           UI.render(); }
                     catch(x){ Modal.shut(); UI.toast(x.message || 'הקובץ פגום'); }
