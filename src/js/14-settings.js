@@ -54,7 +54,7 @@ const Settings = (() => {
       if(c.message)html+=`<div role="status" class="notice">${UI.esc(c.message)}</div>`;
     }else if(page==='advanced'){
       html=['notifications','behavior','perms','diag','restore',...(Native.on?['source']:[]),'wipe'].map(x=>row(x)).join('');
-    }else if(page==='update')html=window.MesimaDesktop?'<div class="notice">גרסת מחשב '+UI.esc(BUILD)+'</div><div class="sd">עדכון מתבצע באמצעות התקנת גרסה חדשה.</div>':updateBody;
+    }else if(page==='update')html=window.MesimaDesktop?Desktop.updateHTML():updateBody;
     else if(page==='auto')html=section(backup,'גיבוי אוטומטי לנייד').replace(/<button[^>]*data-care="local-now"[\s\S]*?<\/button>/,'');
     else if(page==='cloud')html=section(backup,'גיבוי בענן · Firebase').replace(/<button[^>]*data-care="cloud-now"[\s\S]*?<\/button>/,'')+`<div class="set"><span>סנכרון אוטומטי בין מכשירים</span><button class="sw" id="syncEnabled" aria-checked="${Store.all.prefs.syncEnabled!==false}"></button></div><div class="sd" role="status">${UI.esc(CloudSync.info().message)}</div>`;
     else if(page==='archive')html=section(backup,'ניקוי הארכיון');

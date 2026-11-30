@@ -35,6 +35,33 @@ const Desktop=(()=>{
       const body=Modal.body;
     });
     document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key===','){e.preventDefault();UI.screen='settings';UI.render();}});
+    // עדכון אוטומטי של הדף (מעטפת 4.9.12 ומעלה)
+    let told='';
+    window.MesimaDesktop.onWebUpdate?.(s=>{
+      webStatus=s;if(UI.screen==='settings')UI.render();
+      if(s.ready&&told!==s.ready){told=s.ready;UI.toast('גרסה '+s.ready.split(' ')[0]+' מוכנה · הגדרות ← עדכון האפליקציה כדי לטעון');}
+    });
+    window.MesimaDesktop.webUpdate?.('status').then(s=>{if(s)webStatus=s;});
   }
-  return {init,register};
+  let webStatus=null;
+  /** עמוד "עדכון האפליקציה" במחשב */
+  function updateHTML(){
+    const d=window.MesimaDesktop,s=webStatus,esc=UI.esc;
+    if(!d.webUpdate)return `<div class="notice">גרסת מחשב ${esc(BUILD)}</div>
+      <div class="notice warn">תוכנת המחשב ישנה ולא מתעדכנת לבד. התקן פעם אחת את הגרסה האחרונה, ומאז הדף יתעדכן אוטומטית.</div>`;
+    const when=s?.checkedAt?new Date(s.checkedAt).toLocaleString('he-IL'):'עוד לא';
+    return `<div class="set"><div class="sb"><div class="st">גרסה שרצה עכשיו</div><div class="sd"><b dir="ltr" style="unicode-bidi:isolate">${esc(BUILD)}</b>${s?.shell?` · תוכנת המחשב ${esc(s.shell)}`:''}</div></div></div>
+      ${s?.ready?`<div class="notice"><b>גרסה ${esc(s.ready)} ירדה ומוכנה.</b><button class="btn p wide" data-webup="apply" style="margin-top:8px">טען את הגרסה החדשה</button></div>`:''}
+      <div class="set"><div class="sb"><div class="st">בדיקה אחרונה</div><div class="sd">${esc(when)}${s?.error?' · '+esc(s.error):''}</div></div></div>
+      <button class="btn wide" data-webup="check" ${s?.busy?'disabled':''}>${s?.busy?'בודק…':'בדוק עכשיו'}</button>
+      <div class="sd" style="margin-top:12px">משימה בודקת לבד כל שלוש שעות ומורידה גרסה חדשה של הדף. כשהחלון סגור למגש, הגרסה נטענת לבד. רק שינוי בתוכנת המחשב עצמה מחייב התקנה מחדש.</div>`;
+  }
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-webup]');if(!b||!window.MesimaDesktop?.webUpdate)return;
+    if(b.dataset.webup==='apply'){window.MesimaDesktop.webUpdate('apply');return;}
+    b.disabled=true;b.textContent='בודק…';
+    webStatus=await window.MesimaDesktop.webUpdate('check');
+    UI.toast(webStatus?.ready?'ירדה גרסה חדשה':webStatus?.error?'הבדיקה נכשלה':'זו הגרסה האחרונה');UI.render();
+  });
+  return {init,register,updateHTML};
 })();

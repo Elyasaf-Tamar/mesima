@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {pathToFileURL}=require('node:url');
 const {MAX_BYTES,validateSnapshot:validate,readBoundedText,loadConfig,commitBackup}=require('./backup-utils.cjs');
 const ROOT=path.join(__dirname,'app'),config=loadConfig(path.join(__dirname,'firebase-config.json'));
+let web;   // created once app paths are ready (see whenReady)
 protocol.registerSchemesAsPrivileged([{scheme:'mesima',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
 app.setName('Mesima');app.setPath('userData',process.env.MESIMA_TEST_DATA||path.join(app.getPath('appData'),'Mesima'));
 const DATA=app.getPath('userData');fs.mkdirSync(DATA,{recursive:true});
@@ -94,9 +95,10 @@ if(!app.requestSingleInstanceLock()){app.quit();}else app.whenReady().then(()=>{
   app.setAppUserModelId('il.mesima.desktop');
   try{if(config&&safeStorage.isEncryptionAvailable())account=JSON.parse(safeStorage.decryptString(fs.readFileSync(path.join(DATA,'account.bin'))));}catch{}
   cloud.email=account?.email||'';
+  web=require('./web-update.cjs').create({bundled:path.join(ROOT,'index.html'),dir:path.join(app.getPath('userData'),'web'),fetch:(u,o)=>net.fetch(u,o)});
   protocol.handle('mesima',req=>{
     const u=new URL(req.url);if(u.host!=='app'||u.pathname!=='/index.html')return new Response('Not found',{status:404});
-    return net.fetch(pathToFileURL(path.join(ROOT,'index.html')).toString());
+    return net.fetch(pathToFileURL(web.pick()).toString());
   });
   win=new BrowserWindow({width:1200,height:850,minWidth:760,minHeight:600,show:!process.env.MESIMA_TEST_DATA,backgroundColor:'#14171c',title:'משימה',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
   win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:\/\//.test(url))shell.openExternal(url);return {action:'deny'};});
@@ -124,6 +126,16 @@ if(!app.requestSingleInstanceLock()){app.quit();}else app.whenReady().then(()=>{
   handle('schedule',(list,state)=>{if(state?.schema===1&&Array.isArray(state.tasks)){reminderState=state;write('reminder-state.json',state);snoozes=snoozes.filter(a=>!blocked(state,a));write('snoozes.json',snoozes);for(const [id,x] of shown)if(blocked(state,x.meta)){x.notification.close();shown.delete(id);}}if(!Array.isArray(list)||list.length>10000||Buffer.byteLength(JSON.stringify(list),'utf8')>MAX_BYTES)throw Error('תזכורות לא תקינות');alarms=reconcileAlarms(list,alarms);write('alarms.json',alarms);});
   handle('snooze',a=>{if(typeof a?.id!=='string'||blocked(reminderState,a))return false;const next=snoozes.filter(x=>x.id!==a.id);next.push({...a,at:Date.now()+900000,fired:false});write('snoozes.json',next);snoozes=next;return true;});
   handle('open-data',()=>shell.openPath(DATA));
+  // עדכון הדף מהאינטרנט: בדיקה דקה אחרי הפעלה ואז כל שלוש שעות.
+  // חלון מוסתר (במגש) נטען מחדש לבד; חלון פתוח מקבל הודעה ונטען בלחיצה.
+  const sendStatus=()=>win?.webContents.send('web-update',web.status());
+  const runUpdate=async()=>{const s=await web.update();if(s.ready&&win&&!win.isVisible()){win.reload();web.applied();}sendStatus();return web.status();};
+  handle('web-update',async op=>{
+    if(op==='check')return runUpdate();
+    if(op==='apply'){win?.reload();web.applied();return web.status();}
+    return {...web.status(),shell:app.getVersion()};
+  });
+  if(!process.env.MESIMA_TEST_DATA){setTimeout(runUpdate,60000);setInterval(runUpdate,3*3600000);}
   // כספת: הסתרת החלון מצילומי מסך ומשיתוף מסך כשהכספת פתוחה.
   handle('secure',on=>{win?.setContentProtection(!!on);return true;});
   win.loadURL('mesima://app/index.html');setInterval(tick,15000);

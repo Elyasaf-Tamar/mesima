@@ -14,5 +14,7 @@ contextBridge.exposeInMainWorld('MesimaDesktop',{
   onList:cb=>ipcRenderer.on('cloud-list',(_e,rows)=>cb(rows)),
   onRestore:cb=>ipcRenderer.on('cloud-restore',(_e,text)=>cb(text)),
   onScheduleRefresh:cb=>ipcRenderer.on('schedule-refresh',()=>cb()),
-  onReminder:cb=>ipcRenderer.on('reminder',(_e,a)=>cb(a))
+  onReminder:cb=>ipcRenderer.on('reminder',(_e,a)=>cb(a)),
+  webUpdate:op=>ipcRenderer.invoke('web-update',op),
+  onWebUpdate:cb=>ipcRenderer.on('web-update',(_e,s)=>cb(s))
 });
