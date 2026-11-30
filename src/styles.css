@@ -912,6 +912,8 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   [data-lab="calm"] .dkids,[data-lab="calm"] .tnotewrap{display:none}
   [data-lab="calm"] main{padding-inline:22px}
 
+  .vrecover{display:flex;flex-direction:column;gap:3px;width:100%;text-align:start;margin:4px 0 14px;padding:12px 14px;border-radius:14px;border:1px solid #7d64a8;background:rgba(125,100,168,.14)}
+  .vrecover b{font-size:14.5px}.vrecover small{font-size:12.5px;color:var(--muted)}
   /* ---------------- 4.9.9: מטרות היום ---------------- */
   .goals{margin:2px 0 14px;padding:12px 14px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(240,179,90,.10),rgba(240,179,90,.03));border:1px solid rgba(240,179,90,.28)}
   .goals.all{background:linear-gradient(180deg,rgba(63,125,95,.18),rgba(63,125,95,.05));border-color:rgba(110,190,150,.35)}

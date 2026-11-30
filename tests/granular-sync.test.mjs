@@ -116,3 +116,25 @@ test('a vault-only restore adds missing encrypted notes and leaves everything el
   assert.deepEqual(plain(S.mergeVault(backup)),{keys:0,secrets:0},'running it twice changes nothing');
   assert.equal(S.all.tasks.length,1);assert.equal(S.secrets()[0].box,'iv.ct');
 });
+
+test('records of a collection this version does not know are never tombstoned; a deleted vault keeps its ciphertext',()=>{
+  const data={...db(),vaultKeys:[{id:'k1',pw:'P',rc:'R',createdAt:1,updatedAt:1}],secrets:[{id:'s1',keyId:'k1',box:'iv.ct',createdAt:1,updatedAt:1}]};
+  let st=M.capture(M.empty(),data,'phone');
+  st.records['futureThing/x']={fields:{_alive:{stamp:[1,'newer'],value:true,deleted:false}}};
+  st=M.capture(st,{...data,secrets:[],vaultKeys:[]},'phone');
+  assert.equal(st.records['futureThing/x'].fields._alive.value,true,'unknown collection survives');
+  assert.equal(st.records['secrets/s1'].fields._alive.value,false);
+  const back=M.buried(st,'secrets');
+  assert.equal(back.length,1);assert.equal(back[0].row.box,'iv.ct','ciphertext kept for recovery');
+  assert.equal(M.buried(st,'vaultKeys')[0].row.pw,'P');
+});
+
+// Guard for future versions: a new synced collection must come with a schema bump,
+// so clients that don't know it are locked out before they can touch it.
+test('changing the synced collections requires bumping the sync schema',()=>{
+  const schema=+source.match(/const SCHEMA=(\d+);/)[1];
+  const list=JSON.parse(source.match(/const collections=(\[[^\]]*\]);/)[1].replace(/'/g,'"'));
+  const frozen={3:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets']};
+  assert.ok(frozen[schema],'new SCHEMA: add its collection list to this test');
+  assert.deepEqual(list,frozen[schema],'collections changed: bump SCHEMA in 14-sync.js and record the new list here');
+});

@@ -149,12 +149,18 @@ const SyncModel=(()=>{
         if(!hidden)set(name,f.value,true);
       }
     }
-    for(const [key,record]of Object.entries(next.records))if(!seen.has(key)&&record.fields._alive?.value!==false){record.fields._alive={stamp:[clock,device],value:false,deleted:false};changed=true;}
+    // Only collections this version knows can be judged "missing locally". A record
+    // of a collection added by a newer version is carried as is — never deleted.
+    // (4.9.3 lacked this check and erased the vault of every synced device.)
+    const known=key=>collections.includes(key.slice(0,key.indexOf('/')));
+    for(const [key,record]of Object.entries(next.records))if(!seen.has(key)&&known(key)&&record.fields._alive?.value!==false){record.fields._alive={stamp:[clock,device],value:false,deleted:false};changed=true;}
     // A deleted record keeps only its tombstone: field values are scrubbed with
     // a newer stamp, so deleted text (e.g. a note moved to the vault) does not
     // linger in the sync file, in localStorage or in an older peer's copy.
     for(const [key,record]of Object.entries(next.records)){
-      if(seen.has(key)||record.fields._alive?.value!==false)continue;
+      if(seen.has(key)||record.fields._alive?.value!==false||!known(key))continue;
+      // Vault records hold ciphertext only; keeping it lets a wrongly deleted vault come back.
+      if(key.startsWith('vaultKeys/')||key.startsWith('secrets/'))continue;
       for(const [name,f]of Object.entries(record.fields)){
         if(name==='_alive')continue;const blank=name.startsWith('order:')?0:{type:'value',value:null};
         if(f.deleted&&stable(f.value)===stable(blank))continue;
@@ -227,7 +233,17 @@ const SyncModel=(()=>{
       }
     }return s;
   }
-  return {empty,capture,merge,materialize,validate,stable};
+  /** Deleted records of a collection whose fields are still intact (vault only
+      keeps its ciphertext after deletion). Used to offer recovery. */
+  function buried(input,type){
+    const state=upgrade(input),out=[];
+    for(const [key,r]of Object.entries(state.records)){
+      if(!key.startsWith(type+'/')||r.fields._alive?.value!==false)continue;
+      const row={id:key.slice(type.length+1),...valueOf(tree(r.fields),true)};
+      out.push({row,at:r.fields._alive.stamp?.[0]||0});
+    }return out;
+  }
+  return {empty,capture,merge,materialize,validate,stable,buried};
 })();
 const CloudSync=(()=>{
   let device=localStorage.getItem('mesima.deviceId');if(!device){device=crypto.randomUUID();localStorage.setItem('mesima.deviceId',device);}

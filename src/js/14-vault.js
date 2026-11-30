@@ -218,8 +218,13 @@ const Vault=(()=>{
       return;}
     box.innerHTML=listView();
   }
+  function recoverBanner(){
+    const n=VaultHistory.offers();if(!n.length)return '';
+    const most=Math.max(...n.map(h=>h.missing));
+    return `<button class="vrecover" data-vact="history"><b>נמצא עותק קודם של הכספת</b><small>${most} פתקים סודיים שחסרים כאן. נגיעה כדי להחזיר אותם</small></button>`;
+  }
   function setupView(){
-    return `<div class="vintro"><div class="vico">🔒</div><h2>כספת לפתקים רגישים</h2>
+    return recoverBanner()+`<div class="vintro"><div class="vico">🔒</div><h2>כספת לפתקים רגישים</h2>
       <p>סיסמאות, מספרים, פרטים אישיים — כל מה שלא צריך להיות גלוי למי שמחזיק את הטלפון או יושב מול המחשב.</p>
       <ul><li>כל פתק מוצפן בסיסמה שלך לפני שהוא נשמר או מסתנכרן.</li><li>הכספת ננעלת לבד אחרי דקה בלי שימוש.</li>
       <li>אחרי יצירת הכספת תקבל קוד שחזור. בלי הסיסמה ובלי הקוד אי אפשר לפתוח אותה — גם לא אנחנו.</li></ul></div>
@@ -231,7 +236,7 @@ const Vault=(()=>{
   }
   function lockedView(){
     const wait=waitLeft();
-    return `<div class="vintro"><div class="vico">🔒</div><h2>הכספת נעולה</h2>
+    return recoverBanner()+`<div class="vintro"><div class="vico">🔒</div><h2>הכספת נעולה</h2>
       <p>${Store.secrets().length?Store.secrets().length+' פתקים מוצפנים':'אין עדיין פתקים'}</p></div>
       <form id="vUnlock" class="vform" autocomplete="off">
         <input type="password" id="vPwMain" autocomplete="current-password" placeholder="סיסמת הכספת" dir="auto">
@@ -245,7 +250,7 @@ const Vault=(()=>{
     const rows=Store.secrets().filter(s=>items.has(s.id)).map(s=>({s,v:items.get(s.id)}))
       .filter(({v})=>!q||String(v.text||'').toLowerCase().includes(q)).sort((a,b)=>b.s.updatedAt-a.s.updatedAt);
     const hidden=Store.secrets().filter(s=>!items.has(s.id)).length;
-    return `<div class="vbar"><input type="search" id="vSearch" placeholder="חיפוש בכספת" value="${esc(query)}" autocomplete="off">
+    return recoverBanner()+`<div class="vbar"><input type="search" id="vSearch" placeholder="חיפוש בכספת" value="${esc(query)}" autocomplete="off">
         <button class="btn" data-vact="lock">נעל</button></div>
       <button class="btn p wide" data-vact="new" style="margin:10px 0 14px">+ פתק סודי</button>
       ${rows.length?rows.map(({s,v})=>`<button class="row vrow" data-vitem="${esc(s.id)}" style="width:100%;text-align:start">
@@ -255,6 +260,7 @@ const Vault=(()=>{
       <h2 class="sh" style="margin-top:26px">אבטחה</h2>
       <button class="row" data-vact="password" style="width:100%;text-align:start"><div class="bd"><div class="t">שינוי סיסמה</div></div><span class="chev">‹</span></button>
       <button class="row" data-vact="recovery" style="width:100%;text-align:start"><div class="bd"><div class="t">קוד שחזור חדש</div><div class="m">הקוד הקודם יפסיק לעבוד</div></div><span class="chev">‹</span></button>
+      <button class="row" data-vact="history" style="width:100%;text-align:start"><div class="bd"><div class="t">שחזור מעותק קודם</div><div class="m">המכשיר שומר עותקים מוצפנים של הכספת</div></div><span class="chev">‹</span></button>
       ${bioCan()?`<div class="set" style="margin-top:6px"><div class="sb"><div class="st">פתיחה בטביעת אצבע</div><div class="sd">במכשיר הזה בלבד. הסיסמה נשמרת במנעול של Android ונפתחת רק בטביעת אצבע</div></div>
         <button class="sw" data-vact="bio-toggle" aria-checked="${bioOn()}"></button></div>`:''}`;
   }
@@ -366,6 +372,7 @@ const Vault=(()=>{
         else if(k==='forgot')forgot();
         else if(k==='password')changePassword();
         else if(k==='recovery')newRecovery();
+        else if(k==='history')VaultHistory.open(()=>{render();if(unlocked())decryptAll().then(render);});
         else if(k==='to-notes')backToNotes(a.dataset.id);
         return;}
       const it=t.closest('[data-vitem]');if(it)view(it.dataset.vitem);

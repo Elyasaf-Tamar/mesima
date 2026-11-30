@@ -1,3 +1,4 @@
+VaultHistory.init();
 Vault.init();
 Lab.init();
 HabitView.init();

@@ -922,6 +922,8 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   [data-lab="calm"] .dkids,[data-lab="calm"] .tnotewrap{display:none}
   [data-lab="calm"] main{padding-inline:22px}
 
+  .vrecover{display:flex;flex-direction:column;gap:3px;width:100%;text-align:start;margin:4px 0 14px;padding:12px 14px;border-radius:14px;border:1px solid #7d64a8;background:rgba(125,100,168,.14)}
+  .vrecover b{font-size:14.5px}.vrecover small{font-size:12.5px;color:var(--muted)}
   /* ---------------- 4.9.9: מטרות היום ---------------- */
   .goals{margin:2px 0 14px;padding:12px 14px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(240,179,90,.10),rgba(240,179,90,.03));border:1px solid rgba(240,179,90,.28)}
   .goals.all{background:linear-gradient(180deg,rgba(63,125,95,.18),rgba(63,125,95,.05));border-color:rgba(110,190,150,.35)}
@@ -1147,7 +1149,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.11 · 2026-11-30';
+const BUILD = '4.9.12 · 2026-11-30';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -9803,12 +9805,18 @@ const SyncModel=(()=>{
         if(!hidden)set(name,f.value,true);
       }
     }
-    for(const [key,record]of Object.entries(next.records))if(!seen.has(key)&&record.fields._alive?.value!==false){record.fields._alive={stamp:[clock,device],value:false,deleted:false};changed=true;}
+    // Only collections this version knows can be judged "missing locally". A record
+    // of a collection added by a newer version is carried as is — never deleted.
+    // (4.9.3 lacked this check and erased the vault of every synced device.)
+    const known=key=>collections.includes(key.slice(0,key.indexOf('/')));
+    for(const [key,record]of Object.entries(next.records))if(!seen.has(key)&&known(key)&&record.fields._alive?.value!==false){record.fields._alive={stamp:[clock,device],value:false,deleted:false};changed=true;}
     // A deleted record keeps only its tombstone: field values are scrubbed with
     // a newer stamp, so deleted text (e.g. a note moved to the vault) does not
     // linger in the sync file, in localStorage or in an older peer's copy.
     for(const [key,record]of Object.entries(next.records)){
-      if(seen.has(key)||record.fields._alive?.value!==false)continue;
+      if(seen.has(key)||record.fields._alive?.value!==false||!known(key))continue;
+      // Vault records hold ciphertext only; keeping it lets a wrongly deleted vault come back.
+      if(key.startsWith('vaultKeys/')||key.startsWith('secrets/'))continue;
       for(const [name,f]of Object.entries(record.fields)){
         if(name==='_alive')continue;const blank=name.startsWith('order:')?0:{type:'value',value:null};
         if(f.deleted&&stable(f.value)===stable(blank))continue;
@@ -9881,7 +9889,17 @@ const SyncModel=(()=>{
       }
     }return s;
   }
-  return {empty,capture,merge,materialize,validate,stable};
+  /** Deleted records of a collection whose fields are still intact (vault only
+      keeps its ciphertext after deletion). Used to offer recovery. */
+  function buried(input,type){
+    const state=upgrade(input),out=[];
+    for(const [key,r]of Object.entries(state.records)){
+      if(!key.startsWith(type+'/')||r.fields._alive?.value!==false)continue;
+      const row={id:key.slice(type.length+1),...valueOf(tree(r.fields),true)};
+      out.push({row,at:r.fields._alive.stamp?.[0]||0});
+    }return out;
+  }
+  return {empty,capture,merge,materialize,validate,stable,buried};
 })();
 const CloudSync=(()=>{
   let device=localStorage.getItem('mesima.deviceId');if(!device){device=crypto.randomUUID();localStorage.setItem('mesima.deviceId',device);}
@@ -10295,6 +10313,56 @@ const VaultCrypto=(()=>{
   return {create,unlock,unlockRecovery,setPassword,newRecovery,seal,open,normCode,ITER};
 })();
 
+/* רשת ביטחון לכספת: עותקים מוצפנים קודמים במכשיר, ושחזור מהם.
+   הכספת נשמרת מוצפנת בלבד, ולכן אפשר להחזיק עותקים בלי לחשוף כלום.
+   מקורות: (1) עותק בכל שינוי בכספת, עד 15 אחרונים; (2) רשומות כספת
+   שנמחקו בסנכרון ועדיין מחזיקות את התוכן המוצפן. */
+const VaultHistory=(()=>{
+  const KEY='mesima.vault.history',MAX=15;
+  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[];}catch{return [];}};
+  const sig=(keys,secrets)=>keys.map(k=>k.id).sort().join(',')+'|'+secrets.map(s=>s.id+':'+s.box.length+':'+(s.updatedAt||0)).sort().join(',');
+  let last='';
+  function remember(){
+    const keys=Store.vaultKeys(),secrets=Store.secrets();
+    if(!keys.length)return;                        // ריק לא נשמר: הוא לא משהו שרוצים לחזור אליו
+    const s=sig(keys,secrets);if(s===last)return;last=s;
+    const list=read();if(list[0]?.sig===s)return;
+    list.unshift({at:Date.now(),sig:s,vaultKeys:keys.map(k=>({...k})),secrets:secrets.map(x=>({...x}))});
+    try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,MAX)));}
+    catch{try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,3)));}catch{}}
+  }
+  function fromSync(){
+    try{
+      const uid=localStorage.getItem('mesima.syncAccount'),raw=uid&&localStorage.getItem('mesima.sync.'+uid);if(!raw)return null;
+      const st=JSON.parse(raw),keys=SyncModel.buried(st,'vaultKeys'),secrets=SyncModel.buried(st,'secrets');
+      const okKeys=keys.map(x=>x.row).filter(k=>typeof k.pw==='string'&&typeof k.rc==='string');
+      const okSecrets=secrets.map(x=>x.row).filter(s=>typeof s.box==='string'&&s.box.includes('.'));
+      return okKeys.length&&okSecrets.length?{at:0,fromSync:true,vaultKeys:okKeys,secrets:okSecrets}:null;
+    }catch{return null;}
+  }
+  /** עותקים שיש בהם פתקים שחסרים עכשיו בכספת */
+  function offers(){
+    const have=new Set(Store.secrets().map(s=>s.id));
+    const rows=[...read(),fromSync()].filter(Boolean).map(h=>({...h,missing:h.secrets.filter(s=>!have.has(s.id)).length})).filter(h=>h.missing>0);
+    // הכי שלם קודם: בזמן מחיקה נשמרים גם עותקים חלקיים בדרך
+    return rows.sort((a,b)=>b.missing-a.missing||b.at-a.at);
+  }
+  function open(after){
+    const rows=offers();
+    if(!rows.length){UI.toast('אין עותק קודם עם פתקים שחסרים כאן');return;}
+    Modal.open({title:'שחזור כספת מעותק קודם',body:`<div data-vault><p class="ex">כל עותק הוא מוצפן, כמו הכספת עצמה. השחזור מוסיף רק פתקים שחסרים כאן ולא נוגע בשום דבר אחר. פותחים אותם עם הסיסמה או קוד השחזור שהיו אז.</p>
+      ${rows.map((h,i)=>`<button class="pick" data-vhist="${i}"><span class="pn">${h.fromSync?'פתקים שנמחקו בסנכרון':esc(new Date(h.at).toLocaleString('he-IL'))}<small style="display:block;color:var(--muted2);font-size:12px">${h.missing} פתקים שחסרים עכשיו · ${h.secrets.length} בעותק</small></span></button>`).join('')}</div>`,
+      buttons:[{label:'סגור',act:()=>Modal.shut()}]});
+    Modal.body.addEventListener('click',e=>{
+      const b=e.target.closest('[data-vhist]');if(!b)return;const h=rows[+b.dataset.vhist];
+      const r=Store.mergeVault(h);Modal.shut();UI.toast(r.secrets?'שוחזרו '+r.secrets+' פתקים סודיים':'לא היה מה להוסיף');after?.();
+    });
+  }
+  const esc=s=>UI.esc(s??'');
+  function init(){remember();Store.onChange(remember);}
+  return {init,offers,open,remember};
+})();
+
 /* כספת — פתקים סודיים מוצפנים בסיסמה. The decrypted text lives only in
    memory while the vault is open; it locks after a minute without activity,
    when leaving the vault screen and when the app goes to the background. */
@@ -10515,8 +10583,13 @@ const Vault=(()=>{
       return;}
     box.innerHTML=listView();
   }
+  function recoverBanner(){
+    const n=VaultHistory.offers();if(!n.length)return '';
+    const most=Math.max(...n.map(h=>h.missing));
+    return `<button class="vrecover" data-vact="history"><b>נמצא עותק קודם של הכספת</b><small>${most} פתקים סודיים שחסרים כאן. נגיעה כדי להחזיר אותם</small></button>`;
+  }
   function setupView(){
-    return `<div class="vintro"><div class="vico">🔒</div><h2>כספת לפתקים רגישים</h2>
+    return recoverBanner()+`<div class="vintro"><div class="vico">🔒</div><h2>כספת לפתקים רגישים</h2>
       <p>סיסמאות, מספרים, פרטים אישיים — כל מה שלא צריך להיות גלוי למי שמחזיק את הטלפון או יושב מול המחשב.</p>
       <ul><li>כל פתק מוצפן בסיסמה שלך לפני שהוא נשמר או מסתנכרן.</li><li>הכספת ננעלת לבד אחרי דקה בלי שימוש.</li>
       <li>אחרי יצירת הכספת תקבל קוד שחזור. בלי הסיסמה ובלי הקוד אי אפשר לפתוח אותה — גם לא אנחנו.</li></ul></div>
@@ -10528,7 +10601,7 @@ const Vault=(()=>{
   }
   function lockedView(){
     const wait=waitLeft();
-    return `<div class="vintro"><div class="vico">🔒</div><h2>הכספת נעולה</h2>
+    return recoverBanner()+`<div class="vintro"><div class="vico">🔒</div><h2>הכספת נעולה</h2>
       <p>${Store.secrets().length?Store.secrets().length+' פתקים מוצפנים':'אין עדיין פתקים'}</p></div>
       <form id="vUnlock" class="vform" autocomplete="off">
         <input type="password" id="vPwMain" autocomplete="current-password" placeholder="סיסמת הכספת" dir="auto">
@@ -10542,7 +10615,7 @@ const Vault=(()=>{
     const rows=Store.secrets().filter(s=>items.has(s.id)).map(s=>({s,v:items.get(s.id)}))
       .filter(({v})=>!q||String(v.text||'').toLowerCase().includes(q)).sort((a,b)=>b.s.updatedAt-a.s.updatedAt);
     const hidden=Store.secrets().filter(s=>!items.has(s.id)).length;
-    return `<div class="vbar"><input type="search" id="vSearch" placeholder="חיפוש בכספת" value="${esc(query)}" autocomplete="off">
+    return recoverBanner()+`<div class="vbar"><input type="search" id="vSearch" placeholder="חיפוש בכספת" value="${esc(query)}" autocomplete="off">
         <button class="btn" data-vact="lock">נעל</button></div>
       <button class="btn p wide" data-vact="new" style="margin:10px 0 14px">+ פתק סודי</button>
       ${rows.length?rows.map(({s,v})=>`<button class="row vrow" data-vitem="${esc(s.id)}" style="width:100%;text-align:start">
@@ -10552,6 +10625,7 @@ const Vault=(()=>{
       <h2 class="sh" style="margin-top:26px">אבטחה</h2>
       <button class="row" data-vact="password" style="width:100%;text-align:start"><div class="bd"><div class="t">שינוי סיסמה</div></div><span class="chev">‹</span></button>
       <button class="row" data-vact="recovery" style="width:100%;text-align:start"><div class="bd"><div class="t">קוד שחזור חדש</div><div class="m">הקוד הקודם יפסיק לעבוד</div></div><span class="chev">‹</span></button>
+      <button class="row" data-vact="history" style="width:100%;text-align:start"><div class="bd"><div class="t">שחזור מעותק קודם</div><div class="m">המכשיר שומר עותקים מוצפנים של הכספת</div></div><span class="chev">‹</span></button>
       ${bioCan()?`<div class="set" style="margin-top:6px"><div class="sb"><div class="st">פתיחה בטביעת אצבע</div><div class="sd">במכשיר הזה בלבד. הסיסמה נשמרת במנעול של Android ונפתחת רק בטביעת אצבע</div></div>
         <button class="sw" data-vact="bio-toggle" aria-checked="${bioOn()}"></button></div>`:''}`;
   }
@@ -10663,6 +10737,7 @@ const Vault=(()=>{
         else if(k==='forgot')forgot();
         else if(k==='password')changePassword();
         else if(k==='recovery')newRecovery();
+        else if(k==='history')VaultHistory.open(()=>{render();if(unlocked())decryptAll().then(render);});
         else if(k==='to-notes')backToNotes(a.dataset.id);
         return;}
       const it=t.closest('[data-vitem]');if(it)view(it.dataset.vitem);
@@ -11563,6 +11638,7 @@ const Goals=(()=>{
   return {render,openPicker,menu,weekLine,init};
 })();
 
+VaultHistory.init();
 Vault.init();
 Lab.init();
 HabitView.init();
