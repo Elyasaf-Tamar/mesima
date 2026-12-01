@@ -30,6 +30,12 @@ const Plan = (() => {
       const now = new Date().toTimeString().slice(0,5);
       /* מוצג בשעת התזכורת הבאה שעוד לא עברה; אחרת בראשונה */
       const slots=Recur.times(t.repeat);
+      /* כמה פעמים ביום: השורה מייצגת את השעה הבאה שעוד לא סומנה */
+      if (Store.isDoses(t)){
+        const dose = Store.nextDose(t, date);
+        if (dose) rows.push({ kind:'habit', at:dose, ref:t, dose });
+        return;
+      }
       const at = (date===today()?slots.find(x => x >= now):null) || slots[0];
       rows.push({ kind:'habit', at, ref:t });
     });

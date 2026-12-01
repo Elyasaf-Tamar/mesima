@@ -212,6 +212,12 @@ const UI = (() => {
 
     if (!past) Store.habitsFor(date).forEach(t => {
       if (Store.habitFull(t, date)) return;              /* נסגר להיום */
+      /* כמה פעמים ביום: שורה לכל שעה שעוד לא סומנה */
+      if (Store.isDoses(t)){
+        const done = Store.dosesDone(t, date);
+        Recur.times(t.repeat).forEach(h => { if (!done.includes(h)) rows.push({ at:h, kind:'dose', ref:t, dose:h }); });
+        return;
+      }
       const next = t.repeat.times.find(x => x >= hm);
       rows.push({ at: isToday ? (next || t.repeat.times[0]) : t.repeat.times[0],
                   kind:'habit', ref:t });
@@ -235,6 +241,7 @@ const UI = (() => {
       }
       body += r.kind === 'event' ? eventRow(r.ref)
             : r.kind === 'cl'      ? clTodayRow(r.ref, r.at)
+            : r.kind === 'dose'    ? doseRow(r.ref, r.dose, date)
             : taskRow(r.ref, r.at, date);
     });
 
@@ -320,6 +327,18 @@ const UI = (() => {
           <span>${x.done} מתוך ${x.total}</span></div>` : ''}
       </div>
       <span class="chev">‹</span>
+    </div>`;
+  }
+
+  /** שעה אחת בהרגל רב-פעמי: ✓ משלה, ומונה של היום */
+  function doseRow(t, dose, date){
+    const all = Recur.times(t.repeat), done = Store.dosesDone(t, date), i = all.indexOf(dose) + 1;
+    return `<div class="row dose" data-id="${t.id}" data-mis="${esc(t.mission || '')}">
+      <div class="when">${esc(dose)}</div>
+      <button class="cb hab" data-act="dose" data-dose="${esc(dose)}" aria-label="סמן את ${esc(dose)}">✓</button>
+      <div class="bd"><div class="t">${esc(t.title)}</div>
+        <div class="m">פעם ${i} מתוך ${all.length}${done.length ? ' · ' + done.length + '/' + all.length + ' בוצעו היום' : ''}</div></div>
+      <span class="chev" data-act="open">‹</span>
     </div>`;
   }
 

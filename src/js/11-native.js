@@ -68,10 +68,12 @@ const Native = (() => {
          יום עם חריג פעיל (סוג אירוע שנבחר) אינו יום חובה — אין תזכורת,
          והרצף לא נשבר. */
       if (Store.isHabit(t)){
+        const doses = Store.isDoses(t), total = Recur.times(t.repeat).length;
         span.forEach(day => {
           if (!Recur.due(t.repeat, day)) return;
           if (Store.habitFull(t, day)) return;      /* סימון סוגר את כל היום */
-          Recur.times(t.repeat).forEach(hm => {
+          Recur.times(t.repeat).forEach((hm, i) => {
+            if (doses && Store.dosesDone(t, day).includes(hm)) return;   /* השעה הזו כבר סומנה */
             const at = ms(day, hm);
             const more = Recur.times(t.repeat).filter(x => x > hm);
             /* התאמה סביב אירועים — מאותו מנוע */
@@ -87,8 +89,8 @@ const Native = (() => {
             }
             if (at < soon) return;
             out.push({ id:'h_'+t.id+'_'+day+'@'+hm, at, title:t.title,
-                       body:'תזכורת יומית ' + hm +
-                            (more.length ? ' · תזכורת נוספת ב-' + more[0] : '') });
+                       body: doses ? 'פעם ' + (i+1) + ' מתוך ' + total + ' היום · ' + hm
+                                   : 'תזכורת יומית ' + hm + (more.length ? ' · תזכורת נוספת ב-' + more[0] : '') });
           });
         });
         return;
@@ -192,9 +194,20 @@ const Native = (() => {
   function alarmList(days,cap=ALARM_CAP){ const list=buildAlarms(days);return cap==null?list:list.slice(0,cap); }
   /** Durable definitions: native upkeep computes future occurrences without
       needing to reopen the WebView. Pictures/editor data are not duplicated. */
+  function doseTasks(t){
+    const rep=Recur.norm(t.repeat),times=rep.times;
+    return times.map((hm,i)=>{
+      const log={};for(const d of Object.keys(t.log||{}))log[d]=1;
+      for(const [d,list] of Object.entries(t.doses||{}))if(Array.isArray(list)&&list.includes(hm))log[d]=1;
+      return {__dose:{id:Store.doseId(t.id,hm),title:t.title,note:'פעם '+(i+1)+' מתוך '+times.length+' ביום'+(t.note?' · '+(t.notificationText??t.note):''),kind:'short',createdAt:t.createdAt,
+        planned:null,reminder:null,repeat:{...rep,times:[hm]},log,resumeAt:t.rt?.resumeAt||0,checklists:[]}};
+    });
+  }
   function alarmPlan(){
     return {schema:1,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-      tasks:Store.all.tasks.filter(t=>!t.archived&&!t.done).map(t=>({
+      // הרגל רב-פעמי נשלח כמשימה וירטואלית לכל שעה (id@HHMM): המעטפת מתזמנת,
+      // משתיקה ומסמנת כל שעה בנפרד בלי לדעת על המנגנון.
+      tasks:Store.all.tasks.filter(t=>!t.archived&&!t.done).flatMap(t=>Store.isDoses(t)?doseTasks(t):[t]).map(t=>t.__dose?t.__dose:({
         id:t.id,title:t.title,note:t.notificationText??t.note??'',kind:t.kind,createdAt:t.createdAt,
         planned:t.planned||null,reminder:t.reminder?.type==='time'?t.reminder:null,
         repeat:Store.isHabit(t)?Recur.norm(t.repeat):null,log:t.log||{},resumeAt:t.rt?.resumeAt||0,

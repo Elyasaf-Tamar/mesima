@@ -1149,7 +1149,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.13 · 2026-11-30';
+const BUILD = '4.9.14 · 2026-12-01';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -1683,6 +1683,43 @@ const Store = (() => {
     /* השעות הן ניסיונות חוזרים על אותה משימה, לא שלבים:
        סימון אחד סוגר את היום ומשתיק את השעות שנותרו. */
     habitFull(t, date){ return !!(t.log && t.log[date]); },
+    /* ---------- כמה פעמים ביום ----------
+       הרגל עם כמה שעות ו־repeat.each: כל שעה מסומנת בנפרד (למשל טיפות 3 פעמים
+       ביום). t.doses[day] שומר אילו שעות בוצעו; כשכולן בוצעו היום נסגר כרגיל
+       (log + השלמה), כך שרצף, סטטיסטיקה ומכשירים ישנים ממשיכים לעבוד. */
+    isDoses(t){ return this.isHabit(t) && !!t.repeat?.each && Recur.times(t.repeat).length > 1; },
+    doseId(id, hm){ return id + '@' + String(hm).replace(':', ''); },
+    doseRef(vid){ const m = /^(.+)@(\d{2})(\d{2})$/.exec(String(vid || '')); return m ? { id:m[1], time:m[2] + ':' + m[3] } : null; },
+    dosesDone(t, date){
+      if (!this.isDoses(t)) return [];
+      const all = Recur.times(t.repeat);
+      if (this.habitFull(t, date)) return all.slice();
+      const x = t.doses && t.doses[date];
+      return Array.isArray(x) ? all.filter(h => x.includes(h)) : [];
+    },
+    tickDose(id, date, hm, at=Date.now()){
+      const t = this.task(id); if (!t) return null;
+      if (!this.isDoses(t)) return this.tickHabit(id, date, at);
+      const all = Recur.times(t.repeat); if (!all.includes(hm) || this.habitFull(t, date)) return null;
+      const done = new Set(this.dosesDone(t, date)); done.add(hm);
+      t.doses = t.doses && typeof t.doses === 'object' ? t.doses : {};
+      const keep = Plan.shift(Plan.today(), -120);
+      for (const k of Object.keys(t.doses)) if (k < keep) delete t.doses[k];
+      t.doses[date] = all.filter(h => done.has(h));
+      if (all.every(h => done.has(h))) return this.tickHabit(id, date, at);
+      save(); return { full:false, done:done.size, total:all.length };
+    },
+    untickDose(id, date, hm){
+      const t = this.task(id); if (!t || !this.isDoses(t)) return;
+      const left = this.dosesDone(t, date).filter(h => h !== hm);
+      if (this.habitFull(t, date)){ delete t.log[date]; this.revokeCompletion('habit:' + id + ':' + date); }
+      t.doses = t.doses && typeof t.doses === 'object' ? t.doses : {};
+      if (left.length) t.doses[date] = left; else delete t.doses[date];
+      t.rt = t.rt || {}; t.rt.resumeAt = Date.now();
+      save();
+    },
+    /** השעה הבאה שעוד לא סומנה (או null כשהיום נסגר) */
+    nextDose(t, date){ const done = this.dosesDone(t, date); return Recur.times(t.repeat).find(h => !done.includes(h)) || null; },
     tickHabit(id, date, at=Date.now()){
       const t = this.task(id); if(!t || !this.isHabit(t)) return null;
       t.log = t.log || {};
@@ -1695,6 +1732,7 @@ const Store = (() => {
     untickHabit(id, date){
       const t = this.task(id); if(!t) return;
       if (t.log) delete t.log[date];
+      if (t.doses) delete t.doses[date];
       this.revokeCompletion('habit:'+id+':'+date);
       t.rt=t.rt||{};t.rt.resumeAt=Date.now();
       save();
@@ -1720,10 +1758,15 @@ const Store = (() => {
     },
 
     /** סימון יומי להרגל, או ביצוע חד-פעמי שנשמר בהיסטוריה. ארכיון הוא פעולה נפרדת. */
-    toggleTask(id, date){
+    toggleTask(id, date, dose){
       const t = this.task(id); if(!t) return;
       if (this.isHabit(t)){
         const d = date || Plan.today();
+        if (this.isDoses(t)){
+          if (dose) return this.dosesDone(t, d).includes(dose) ? this.untickDose(id, d, dose) : this.tickDose(id, d, dose);
+          if (this.habitFull(t, d)) return this.untickHabit(id, d);
+          return this.tickDose(id, d, this.nextDose(t, d));
+        }
         if (this.habitFull(t, d)) this.untickHabit(id, d); else this.tickHabit(id, d);
         return;
       }
@@ -1792,6 +1835,7 @@ const Store = (() => {
     reminderBlocked(meta){
       if(!meta?.taskId)return false;const t=this.task(meta.taskId);if(!t||t.archived||t.done)return true;
       if(this.isHabit(t)&&this.habitFull(t,meta.day||Plan.today()))return true;
+      if(meta.dose&&this.isDoses(t)&&this.dosesDone(t,meta.day||Plan.today()).includes(meta.dose))return true;
       if(meta.checklistId){const c=this.checklistOf(t.id,meta.checklistId);if(!c)return true;
         const occurrence=meta.occurrence||meta.day||this.checklistOccurrence(c);
         if(this.completedChecklistCycles(t.id,c.id).includes(occurrence))return true;
@@ -2525,9 +2569,11 @@ const Store = (() => {
         if(Object.prototype.hasOwnProperty.call(data.nativeApplied,c.id))continue;
         if(c.action==='shopping')this.updateItem(c.listId,c.itemId,{done:!!c.done});
         else if(c.action==='complete'){
-          const t=this.task(c.taskId),at=c.at||Date.now();
+          /* מזהה "מנה" (id@HHMM) מגיע מהתראה או וידג'ט של שעה אחת בהרגל רב-פעמי */
+          const ref=this.doseRef(c.taskId),t=this.task(ref&&this.task(ref.id)?ref.id:c.taskId),at=c.at||Date.now();
           if(t&&at>(t.rt?.resumeAt||0)){
-            if(this.isHabit(t)){if(!this.habitFull(t,c.day))this.tickHabit(t.id,c.day,at);}
+            if(ref&&this.isDoses(t)){if(!this.dosesDone(t,c.day).includes(ref.time))this.tickDose(t.id,c.day,ref.time,at);}
+            else if(this.isHabit(t)){if(!this.habitFull(t,c.day))this.tickHabit(t.id,c.day,at);}
             else if(!t.archived&&!t.done)this.finishTask(t.id,at,c.day);
           }
         }
@@ -3196,6 +3242,12 @@ const Plan = (() => {
       const now = new Date().toTimeString().slice(0,5);
       /* מוצג בשעת התזכורת הבאה שעוד לא עברה; אחרת בראשונה */
       const slots=Recur.times(t.repeat);
+      /* כמה פעמים ביום: השורה מייצגת את השעה הבאה שעוד לא סומנה */
+      if (Store.isDoses(t)){
+        const dose = Store.nextDose(t, date);
+        if (dose) rows.push({ kind:'habit', at:dose, ref:t, dose });
+        return;
+      }
       const at = (date===today()?slots.find(x => x >= now):null) || slots[0];
       rows.push({ kind:'habit', at, ref:t });
     });
@@ -3307,10 +3359,12 @@ const Native = (() => {
          יום עם חריג פעיל (סוג אירוע שנבחר) אינו יום חובה — אין תזכורת,
          והרצף לא נשבר. */
       if (Store.isHabit(t)){
+        const doses = Store.isDoses(t), total = Recur.times(t.repeat).length;
         span.forEach(day => {
           if (!Recur.due(t.repeat, day)) return;
           if (Store.habitFull(t, day)) return;      /* סימון סוגר את כל היום */
-          Recur.times(t.repeat).forEach(hm => {
+          Recur.times(t.repeat).forEach((hm, i) => {
+            if (doses && Store.dosesDone(t, day).includes(hm)) return;   /* השעה הזו כבר סומנה */
             const at = ms(day, hm);
             const more = Recur.times(t.repeat).filter(x => x > hm);
             /* התאמה סביב אירועים — מאותו מנוע */
@@ -3326,8 +3380,8 @@ const Native = (() => {
             }
             if (at < soon) return;
             out.push({ id:'h_'+t.id+'_'+day+'@'+hm, at, title:t.title,
-                       body:'תזכורת יומית ' + hm +
-                            (more.length ? ' · תזכורת נוספת ב-' + more[0] : '') });
+                       body: doses ? 'פעם ' + (i+1) + ' מתוך ' + total + ' היום · ' + hm
+                                   : 'תזכורת יומית ' + hm + (more.length ? ' · תזכורת נוספת ב-' + more[0] : '') });
           });
         });
         return;
@@ -3431,9 +3485,20 @@ const Native = (() => {
   function alarmList(days,cap=ALARM_CAP){ const list=buildAlarms(days);return cap==null?list:list.slice(0,cap); }
   /** Durable definitions: native upkeep computes future occurrences without
       needing to reopen the WebView. Pictures/editor data are not duplicated. */
+  function doseTasks(t){
+    const rep=Recur.norm(t.repeat),times=rep.times;
+    return times.map((hm,i)=>{
+      const log={};for(const d of Object.keys(t.log||{}))log[d]=1;
+      for(const [d,list] of Object.entries(t.doses||{}))if(Array.isArray(list)&&list.includes(hm))log[d]=1;
+      return {__dose:{id:Store.doseId(t.id,hm),title:t.title,note:'פעם '+(i+1)+' מתוך '+times.length+' ביום'+(t.note?' · '+(t.notificationText??t.note):''),kind:'short',createdAt:t.createdAt,
+        planned:null,reminder:null,repeat:{...rep,times:[hm]},log,resumeAt:t.rt?.resumeAt||0,checklists:[]}};
+    });
+  }
   function alarmPlan(){
     return {schema:1,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-      tasks:Store.all.tasks.filter(t=>!t.archived&&!t.done).map(t=>({
+      // הרגל רב-פעמי נשלח כמשימה וירטואלית לכל שעה (id@HHMM): המעטפת מתזמנת,
+      // משתיקה ומסמנת כל שעה בנפרד בלי לדעת על המנגנון.
+      tasks:Store.all.tasks.filter(t=>!t.archived&&!t.done).flatMap(t=>Store.isDoses(t)?doseTasks(t):[t]).map(t=>t.__dose?t.__dose:({
         id:t.id,title:t.title,note:t.notificationText??t.note??'',kind:t.kind,createdAt:t.createdAt,
         planned:t.planned||null,reminder:t.reminder?.type==='time'?t.reminder:null,
         repeat:Store.isHabit(t)?Recur.norm(t.repeat):null,log:t.log||{},resumeAt:t.rt?.resumeAt||0,
@@ -3546,19 +3611,34 @@ const ReminderLink=(()=>{
    if([t.id,'loc_'+t.id,'trip_'+t.id].includes(id))return {kind:'task',taskId:t.id,day:Plan.today(),daily:Store.isHabit(t)};
    for(const c of t.checklists||[])for(const p of ['cl_','co_','c_','cp_','ca_']){const base=p+t.id+'_'+c.id;
     if(id===base||id.startsWith(base+'_'))return {kind:'checklist',taskId:t.id,checklistId:c.id,day:id.slice(base.length+1,base.length+11),occurrence:c.repeat?(id.slice(base.length+1,base.length+11)||Store.checklistCycle(c)):Store.checklistOccurrence(c)};}
-   for(const p of ['h_','hp_','ha_','t_'])if(id.startsWith(p+t.id+'_'))return {kind:'task',taskId:t.id,day:id.slice((p+t.id+'_').length,(p+t.id+'_').length+10),daily:p!=='t_'};
+   for(const p of ['h_','hp_','ha_','t_'])if(id.startsWith(p+t.id+'_')){
+    const day=id.slice((p+t.id+'_').length,(p+t.id+'_').length+10),hm=/@(\d{2}:\d{2})$/.exec(id)?.[1];
+    return {kind:'task',taskId:t.id,day,daily:p!=='t_',...(hm&&Store.isDoses(t)?{dose:hm}:{})};}
+   // התראה מהמעטפת על שעה אחת בהרגל רב-פעמי: h_<id>@HHMM_<day>…
+   for(const p of ['h_','hp_','ha_'])if(id.startsWith(p+t.id+'@')){
+    const m=/^(\d{2})(\d{2})_(\d{4}-\d{2}-\d{2})/.exec(id.slice((p+t.id+'@').length));
+    if(m)return {kind:'task',taskId:t.id,day:m[3],daily:true,dose:m[1]+':'+m[2]};}
   }return null;
  }return {resolve};
 })();
 const NativeState=(()=>{
+ /* משימה וירטואלית לכל שעה בהרגל רב-פעמי, כדי שהמעטפת (וידג'ט, התראה, "בוצע")
+    תטפל בכל שעה בנפרד. log של שעה = הימים שבהם היא סומנה. */
+ function doseRows(t){
+  return Recur.times(t.repeat).map(hm=>{
+   const log={};for(const d of Object.keys(t.log||{}))log[d]=1;
+   for(const [d,list] of Object.entries(t.doses||{}))if(Array.isArray(list)&&list.includes(hm))log[d]=1;
+   return {__dose:{id:Store.doseId(t.id,hm),title:t.title+' · '+hm,note:t.note||'',kind:'short',archived:!!t.archived,done:false,checklists:[],daily:true,manualEligible:false,log,reminder:null,parentNames:Store.parentsOf(t).map(p=>p.title).join(' · ')}};
+  });
+ }
  let busy=false,initialized=false,last='',location=null;
  const available=()=>typeof window.MesimaNative?.syncState==='function';
  function projection(){
-  const tasks=Store.all.tasks.map(t=>({id:t.id,title:t.title,note:t.note||'',kind:t.kind,archived:!!t.archived,done:!!t.done,checklists:(t.checklists||[]).map(c=>({id:c.id,cycle:Store.checklistOccurrence(c),complete:!!c.items.length&&c.items.every(x=>x.checked),completedCycles:Store.completedChecklistCycles(t.id,c.id)})),daily:Store.isHabit(t),manualEligible:Widgets.eligible(t),log:t.log||{},reminder:t.reminder||null,parentNames:Store.parentsOf(t).map(p=>p.title).join(' · ')}));
+  const tasks=Store.all.tasks.flatMap(t=>Store.isDoses(t)?[t,...doseRows(t)]:[t]).map(t=>t.__dose?t.__dose:({id:t.id,title:t.title,note:t.note||'',kind:t.kind,archived:!!t.archived,done:!!t.done,checklists:(t.checklists||[]).map(c=>({id:c.id,cycle:Store.checklistOccurrence(c),complete:!!c.items.length&&c.items.every(x=>x.checked),completedCycles:Store.completedChecklistCycles(t.id,c.id)})),daily:Store.isHabit(t),manualEligible:Widgets.eligible(t),log:t.log||{},reminder:t.reminder||null,parentNames:Store.parentsOf(t).map(p=>p.title).join(' · ')}));
   const days={};
   for(let i=0;i<42;i++){
    const day=Plan.shift(Plan.today(),i),seen=new Set();
-   const rows=Plan.agenda(day).filter(r=>!r.ref.archived&&!r.ref.done).map(r=>({id:r.ref.id,title:r.ref.title,kind:r.kind==='event'?'event':'task',time:r.ref.allDay?'כל היום':r.at||'',detail:r.kind==='event'?r.ref.note||'':Store.parentsOf(r.ref).map(p=>p.title).join(' · '),done:r.kind==='habit'&&Store.habitFull(r.ref,day),check:r.kind!=='event'&&r.ref.kind==='short'}));
+   const rows=Plan.agenda(day).filter(r=>!r.ref.archived&&!r.ref.done).map(r=>({id:r.dose?Store.doseId(r.ref.id,r.dose):r.ref.id,title:r.dose?r.ref.title+' · '+(Store.dosesDone(r.ref,day).length+1)+'/'+Recur.times(r.ref.repeat).length:r.ref.title,kind:r.kind==='event'?'event':'task',time:r.ref.allDay?'כל היום':r.at||'',detail:r.kind==='event'?r.ref.note||'':Store.parentsOf(r.ref).map(p=>p.title).join(' · '),done:r.kind==='habit'&&Store.habitFull(r.ref,day),check:r.kind!=='event'&&r.ref.kind==='short'}));
    for(const x of Store.activeChecklists(day))rows.push({id:'cl_'+x.task.id+'_'+x.cl.id,title:x.cl.name,kind:'checklist',time:x.at||'',check:false});
    days[day]=rows.filter(r=>{const k=r.kind+':'+r.id;if(seen.has(k))return false;seen.add(k);return true;});
   }
@@ -3833,6 +3913,12 @@ const UI = (() => {
 
     if (!past) Store.habitsFor(date).forEach(t => {
       if (Store.habitFull(t, date)) return;              /* נסגר להיום */
+      /* כמה פעמים ביום: שורה לכל שעה שעוד לא סומנה */
+      if (Store.isDoses(t)){
+        const done = Store.dosesDone(t, date);
+        Recur.times(t.repeat).forEach(h => { if (!done.includes(h)) rows.push({ at:h, kind:'dose', ref:t, dose:h }); });
+        return;
+      }
       const next = t.repeat.times.find(x => x >= hm);
       rows.push({ at: isToday ? (next || t.repeat.times[0]) : t.repeat.times[0],
                   kind:'habit', ref:t });
@@ -3856,6 +3942,7 @@ const UI = (() => {
       }
       body += r.kind === 'event' ? eventRow(r.ref)
             : r.kind === 'cl'      ? clTodayRow(r.ref, r.at)
+            : r.kind === 'dose'    ? doseRow(r.ref, r.dose, date)
             : taskRow(r.ref, r.at, date);
     });
 
@@ -3941,6 +4028,18 @@ const UI = (() => {
           <span>${x.done} מתוך ${x.total}</span></div>` : ''}
       </div>
       <span class="chev">‹</span>
+    </div>`;
+  }
+
+  /** שעה אחת בהרגל רב-פעמי: ✓ משלה, ומונה של היום */
+  function doseRow(t, dose, date){
+    const all = Recur.times(t.repeat), done = Store.dosesDone(t, date), i = all.indexOf(dose) + 1;
+    return `<div class="row dose" data-id="${t.id}" data-mis="${esc(t.mission || '')}">
+      <div class="when">${esc(dose)}</div>
+      <button class="cb hab" data-act="dose" data-dose="${esc(dose)}" aria-label="סמן את ${esc(dose)}">✓</button>
+      <div class="bd"><div class="t">${esc(t.title)}</div>
+        <div class="m">פעם ${i} מתוך ${all.length}${done.length ? ' · ' + done.length + '/' + all.length + ' בוצעו היום' : ''}</div></div>
+      <span class="chev" data-act="open">‹</span>
     </div>`;
   }
 
@@ -5114,6 +5213,8 @@ const TaskEditor = (() => {
       let skipScope = d ? (d.skipScope || 'day')
                     : ((initialRepeat && initialRepeat.skipScope) || 'day');
       let around    = d ? !!d.around : !!(initialRepeat && initialRepeat.around);
+      /* כמה פעמים ביום: כל שעה מסומנת בנפרד (נשמר כ־repeat.each) */
+      let each      = d ? !!d.each : !!(initialRepeat && initialRepeat.each);
       /* מצב הצ׳קליסט: חד-פעמי או רב-פעמי. הרב-פעמי נשען על אותו repeat
          של הרגל, ולכן הוא מקבל את כל האפשרויות שלו בלי מנוע שני. */
       const ownCl = (t && t.kind === 'check') ? (t.checklists||[])[0] : null;
@@ -5344,11 +5445,15 @@ const TaskEditor = (() => {
           <div class="times" id="etTimes">
             ${(rep ? rep.times : ['20:00']).map(x => `<input type="time" class="ht" value="${esc(x)}">`).join('')}
             <button class="btn" id="etAddTime" style="padding:8px 11px">+ שעה</button></div>
+          ${kind === 'check' ? '' : `
+          <button class="pick" id="etEach" aria-checked="${each}" style="border-bottom:0;padding:10px 2px 4px">
+            <span class="bx">✓</span>
+            <span class="pn">כל שעה מסומנת בנפרד<div class="dsc">למשל טיפות עיניים 3 פעמים ביום: לכל שעה תזכורת ו־✓ משלה, והיום נסגר כשכולן סומנו. צריך לפחות שתי שעות.</div></span></button>`}
           <div class="ex">${kind === 'check'
             ? 'הצ׳קליסט חוזר בימים קבועים. סימון כל הפריטים סוגר את המחזור, ' +
               'והסימונים מתאפסים שש שעות לפני המופע הבא.'
             : 'חוזר בימים קבועים. למשל "ללמוד Fusion בכל ראשון ושלישי ב-20:00". ' +
-              'סימון אחד ביום סוגר את היום' + (Native.on ? ', ומשתיק את השעות שנשארו' : '') +
+              (each ? 'כל שעה מסומנת בנפרד' : 'סימון אחד ביום סוגר את היום' + (Native.on ? ', ומשתיק את השעות שנשארו' : '')) +
               '. פריט חוזר הוא פעולה אחת בפני עצמה — הוא לא מחזיק תת-משימות או צ׳קליסטים.'}</div>
           ${exceptBlock()}
         </div>`;
@@ -5812,7 +5917,7 @@ const TaskEditor = (() => {
         const times = [...B.querySelectorAll('#etTimes .ht')].map(i => i.value).filter(Boolean).sort();
         rep = (days.length && times.length)
           ? { days, times:[...new Set(times)],
-              skipTypes: skipTypes.slice(), skipScope, around }
+              skipTypes: skipTypes.slice(), skipScope, around, ...(each && kind !== 'check' ? { each:true } : {}) }
           : null;
       }
       /* צילום מצב הטופס — כדי לחזור אליו אחרי שיוצרים תת-משימה */
@@ -5821,8 +5926,8 @@ const TaskEditor = (() => {
         syncRep();
         return { title:g('etTitle').value, note:g('etNote').value, kind, cat, mode, checkMode,
                  rep: rep ? { days:rep.days.slice(), times:rep.times.slice(),
-                              skipTypes:skipTypes.slice(), skipScope, around } : null,
-                 skipTypes:skipTypes.slice(), skipScope, around,
+                              skipTypes:skipTypes.slice(), skipScope, around, ...(rep.each ? { each:true } : {}) } : null,
+                 skipTypes:skipTypes.slice(), skipScope, around, each,
                  date:(g('etDate')||{}).value || '', time:(g('etTime')||{}).value || '',
                  placeId:g('etPlace') ? g('etPlace').value : '',
                  delay:g('etDelay') ? g('etDelay').value : 0,
@@ -5973,6 +6078,11 @@ const TaskEditor = (() => {
           skipScope = scb.dataset.sc;
           B.querySelectorAll('#etSkipScope button').forEach(x =>
             x.setAttribute('aria-selected', x === scb));
+          syncRep(); refreshSummaries(); return;
+        }
+        if (e.target.closest('#etEach')){
+          each = !each;
+          g('etEach').setAttribute('aria-checked', each);
           syncRep(); refreshSummaries(); return;
         }
         if (e.target.closest('#etAround')){
@@ -6870,6 +6980,12 @@ const Wire = (() => {
       /* סימון הרגל שייך ליום שמוצג — לא תמיד להיום */
       if (act === 'done'){ finish(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
       if (act === 'totoday'){ Store.setPlanned(id, Plan.today()); UI.toast('הועבר להיום'); return; }
+      if (act === 'dose'){
+        const dose = e.target.closest('[data-dose]').dataset.dose, day = UI.tview === 'progress' ? Plan.today() : UI.selDate;
+        const r = Store.tickDose(id, day, dose);
+        UI.toast(r && r.full === false ? 'סומן ' + dose + ' · ' + r.done + '/' + r.total : 'סומן · כל הפעמים של היום בוצעו');
+        return;
+      }
       if (act === 'goalmenu'){ Goals.menu(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
       if (act === 'goalundo'){ Store.undoCompletion(id); UI.toast('הסימון בוטל'); return; }
       if (act === 'habit'){ HabitView.open(id); return; }
@@ -8932,8 +9048,9 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
     });
     $('#alComplete').addEventListener('click',()=>{
       const a=UI.alertItem;if(!a||a.meta?.kind==='checklist')return;
-      const id=a.meta?.taskId||a.item.id;
-      if(Store.task(id))Store.finishTask(id,Date.now(),a.meta?.day||Plan.today());
+      const ref=Store.doseRef(a.meta?.taskId),id=ref?.id||a.meta?.taskId||a.item.id,dose=a.meta?.dose||ref?.time;
+      if(dose&&Store.isDoses(Store.task(id)))Store.tickDose(id,a.meta?.day||Plan.today(),dose);
+      else if(Store.task(id))Store.finishTask(id,Date.now(),a.meta?.day||Plan.today());
       if(UI.alertItem===a)UI.closeAlert();
     });
     $('#alOk').addEventListener('click', () => {
@@ -9083,6 +9200,8 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       // A desktop notification keeps its original cycle even when a manual
       // checklist is renewed and the same reminder ID is reused.
       const reminderId=id,target={...ReminderLink.resolve(id),...meta};
+      /* התראה של שעה אחת בהרגל רב-פעמי מגיעה עם id@HHMM */
+      const doseRef=Store.doseRef(target?.taskId);if(doseRef&&Store.task(doseRef.id)){target.taskId=doseRef.id;target.dose=doseRef.time;}
       if(target?.kind==='checklist')return openReminderTarget({...target,reminderId},id);
       if(target?.kind==='event')id=target.eventId;
       else if(target?.taskId)id=target.taskId;

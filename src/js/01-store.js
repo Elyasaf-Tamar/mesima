@@ -526,6 +526,43 @@ const Store = (() => {
     /* השעות הן ניסיונות חוזרים על אותה משימה, לא שלבים:
        סימון אחד סוגר את היום ומשתיק את השעות שנותרו. */
     habitFull(t, date){ return !!(t.log && t.log[date]); },
+    /* ---------- כמה פעמים ביום ----------
+       הרגל עם כמה שעות ו־repeat.each: כל שעה מסומנת בנפרד (למשל טיפות 3 פעמים
+       ביום). t.doses[day] שומר אילו שעות בוצעו; כשכולן בוצעו היום נסגר כרגיל
+       (log + השלמה), כך שרצף, סטטיסטיקה ומכשירים ישנים ממשיכים לעבוד. */
+    isDoses(t){ return this.isHabit(t) && !!t.repeat?.each && Recur.times(t.repeat).length > 1; },
+    doseId(id, hm){ return id + '@' + String(hm).replace(':', ''); },
+    doseRef(vid){ const m = /^(.+)@(\d{2})(\d{2})$/.exec(String(vid || '')); return m ? { id:m[1], time:m[2] + ':' + m[3] } : null; },
+    dosesDone(t, date){
+      if (!this.isDoses(t)) return [];
+      const all = Recur.times(t.repeat);
+      if (this.habitFull(t, date)) return all.slice();
+      const x = t.doses && t.doses[date];
+      return Array.isArray(x) ? all.filter(h => x.includes(h)) : [];
+    },
+    tickDose(id, date, hm, at=Date.now()){
+      const t = this.task(id); if (!t) return null;
+      if (!this.isDoses(t)) return this.tickHabit(id, date, at);
+      const all = Recur.times(t.repeat); if (!all.includes(hm) || this.habitFull(t, date)) return null;
+      const done = new Set(this.dosesDone(t, date)); done.add(hm);
+      t.doses = t.doses && typeof t.doses === 'object' ? t.doses : {};
+      const keep = Plan.shift(Plan.today(), -120);
+      for (const k of Object.keys(t.doses)) if (k < keep) delete t.doses[k];
+      t.doses[date] = all.filter(h => done.has(h));
+      if (all.every(h => done.has(h))) return this.tickHabit(id, date, at);
+      save(); return { full:false, done:done.size, total:all.length };
+    },
+    untickDose(id, date, hm){
+      const t = this.task(id); if (!t || !this.isDoses(t)) return;
+      const left = this.dosesDone(t, date).filter(h => h !== hm);
+      if (this.habitFull(t, date)){ delete t.log[date]; this.revokeCompletion('habit:' + id + ':' + date); }
+      t.doses = t.doses && typeof t.doses === 'object' ? t.doses : {};
+      if (left.length) t.doses[date] = left; else delete t.doses[date];
+      t.rt = t.rt || {}; t.rt.resumeAt = Date.now();
+      save();
+    },
+    /** השעה הבאה שעוד לא סומנה (או null כשהיום נסגר) */
+    nextDose(t, date){ const done = this.dosesDone(t, date); return Recur.times(t.repeat).find(h => !done.includes(h)) || null; },
     tickHabit(id, date, at=Date.now()){
       const t = this.task(id); if(!t || !this.isHabit(t)) return null;
       t.log = t.log || {};
@@ -538,6 +575,7 @@ const Store = (() => {
     untickHabit(id, date){
       const t = this.task(id); if(!t) return;
       if (t.log) delete t.log[date];
+      if (t.doses) delete t.doses[date];
       this.revokeCompletion('habit:'+id+':'+date);
       t.rt=t.rt||{};t.rt.resumeAt=Date.now();
       save();
@@ -563,10 +601,15 @@ const Store = (() => {
     },
 
     /** סימון יומי להרגל, או ביצוע חד-פעמי שנשמר בהיסטוריה. ארכיון הוא פעולה נפרדת. */
-    toggleTask(id, date){
+    toggleTask(id, date, dose){
       const t = this.task(id); if(!t) return;
       if (this.isHabit(t)){
         const d = date || Plan.today();
+        if (this.isDoses(t)){
+          if (dose) return this.dosesDone(t, d).includes(dose) ? this.untickDose(id, d, dose) : this.tickDose(id, d, dose);
+          if (this.habitFull(t, d)) return this.untickHabit(id, d);
+          return this.tickDose(id, d, this.nextDose(t, d));
+        }
         if (this.habitFull(t, d)) this.untickHabit(id, d); else this.tickHabit(id, d);
         return;
       }
@@ -635,6 +678,7 @@ const Store = (() => {
     reminderBlocked(meta){
       if(!meta?.taskId)return false;const t=this.task(meta.taskId);if(!t||t.archived||t.done)return true;
       if(this.isHabit(t)&&this.habitFull(t,meta.day||Plan.today()))return true;
+      if(meta.dose&&this.isDoses(t)&&this.dosesDone(t,meta.day||Plan.today()).includes(meta.dose))return true;
       if(meta.checklistId){const c=this.checklistOf(t.id,meta.checklistId);if(!c)return true;
         const occurrence=meta.occurrence||meta.day||this.checklistOccurrence(c);
         if(this.completedChecklistCycles(t.id,c.id).includes(occurrence))return true;
@@ -1368,9 +1412,11 @@ const Store = (() => {
         if(Object.prototype.hasOwnProperty.call(data.nativeApplied,c.id))continue;
         if(c.action==='shopping')this.updateItem(c.listId,c.itemId,{done:!!c.done});
         else if(c.action==='complete'){
-          const t=this.task(c.taskId),at=c.at||Date.now();
+          /* מזהה "מנה" (id@HHMM) מגיע מהתראה או וידג'ט של שעה אחת בהרגל רב-פעמי */
+          const ref=this.doseRef(c.taskId),t=this.task(ref&&this.task(ref.id)?ref.id:c.taskId),at=c.at||Date.now();
           if(t&&at>(t.rt?.resumeAt||0)){
-            if(this.isHabit(t)){if(!this.habitFull(t,c.day))this.tickHabit(t.id,c.day,at);}
+            if(ref&&this.isDoses(t)){if(!this.dosesDone(t,c.day).includes(ref.time))this.tickDose(t.id,c.day,ref.time,at);}
+            else if(this.isHabit(t)){if(!this.habitFull(t,c.day))this.tickHabit(t.id,c.day,at);}
             else if(!t.archived&&!t.done)this.finishTask(t.id,at,c.day);
           }
         }

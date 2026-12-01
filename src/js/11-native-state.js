@@ -7,19 +7,34 @@ const ReminderLink=(()=>{
    if([t.id,'loc_'+t.id,'trip_'+t.id].includes(id))return {kind:'task',taskId:t.id,day:Plan.today(),daily:Store.isHabit(t)};
    for(const c of t.checklists||[])for(const p of ['cl_','co_','c_','cp_','ca_']){const base=p+t.id+'_'+c.id;
     if(id===base||id.startsWith(base+'_'))return {kind:'checklist',taskId:t.id,checklistId:c.id,day:id.slice(base.length+1,base.length+11),occurrence:c.repeat?(id.slice(base.length+1,base.length+11)||Store.checklistCycle(c)):Store.checklistOccurrence(c)};}
-   for(const p of ['h_','hp_','ha_','t_'])if(id.startsWith(p+t.id+'_'))return {kind:'task',taskId:t.id,day:id.slice((p+t.id+'_').length,(p+t.id+'_').length+10),daily:p!=='t_'};
+   for(const p of ['h_','hp_','ha_','t_'])if(id.startsWith(p+t.id+'_')){
+    const day=id.slice((p+t.id+'_').length,(p+t.id+'_').length+10),hm=/@(\d{2}:\d{2})$/.exec(id)?.[1];
+    return {kind:'task',taskId:t.id,day,daily:p!=='t_',...(hm&&Store.isDoses(t)?{dose:hm}:{})};}
+   // התראה מהמעטפת על שעה אחת בהרגל רב-פעמי: h_<id>@HHMM_<day>…
+   for(const p of ['h_','hp_','ha_'])if(id.startsWith(p+t.id+'@')){
+    const m=/^(\d{2})(\d{2})_(\d{4}-\d{2}-\d{2})/.exec(id.slice((p+t.id+'@').length));
+    if(m)return {kind:'task',taskId:t.id,day:m[3],daily:true,dose:m[1]+':'+m[2]};}
   }return null;
  }return {resolve};
 })();
 const NativeState=(()=>{
+ /* משימה וירטואלית לכל שעה בהרגל רב-פעמי, כדי שהמעטפת (וידג'ט, התראה, "בוצע")
+    תטפל בכל שעה בנפרד. log של שעה = הימים שבהם היא סומנה. */
+ function doseRows(t){
+  return Recur.times(t.repeat).map(hm=>{
+   const log={};for(const d of Object.keys(t.log||{}))log[d]=1;
+   for(const [d,list] of Object.entries(t.doses||{}))if(Array.isArray(list)&&list.includes(hm))log[d]=1;
+   return {__dose:{id:Store.doseId(t.id,hm),title:t.title+' · '+hm,note:t.note||'',kind:'short',archived:!!t.archived,done:false,checklists:[],daily:true,manualEligible:false,log,reminder:null,parentNames:Store.parentsOf(t).map(p=>p.title).join(' · ')}};
+  });
+ }
  let busy=false,initialized=false,last='',location=null;
  const available=()=>typeof window.MesimaNative?.syncState==='function';
  function projection(){
-  const tasks=Store.all.tasks.map(t=>({id:t.id,title:t.title,note:t.note||'',kind:t.kind,archived:!!t.archived,done:!!t.done,checklists:(t.checklists||[]).map(c=>({id:c.id,cycle:Store.checklistOccurrence(c),complete:!!c.items.length&&c.items.every(x=>x.checked),completedCycles:Store.completedChecklistCycles(t.id,c.id)})),daily:Store.isHabit(t),manualEligible:Widgets.eligible(t),log:t.log||{},reminder:t.reminder||null,parentNames:Store.parentsOf(t).map(p=>p.title).join(' · ')}));
+  const tasks=Store.all.tasks.flatMap(t=>Store.isDoses(t)?[t,...doseRows(t)]:[t]).map(t=>t.__dose?t.__dose:({id:t.id,title:t.title,note:t.note||'',kind:t.kind,archived:!!t.archived,done:!!t.done,checklists:(t.checklists||[]).map(c=>({id:c.id,cycle:Store.checklistOccurrence(c),complete:!!c.items.length&&c.items.every(x=>x.checked),completedCycles:Store.completedChecklistCycles(t.id,c.id)})),daily:Store.isHabit(t),manualEligible:Widgets.eligible(t),log:t.log||{},reminder:t.reminder||null,parentNames:Store.parentsOf(t).map(p=>p.title).join(' · ')}));
   const days={};
   for(let i=0;i<42;i++){
    const day=Plan.shift(Plan.today(),i),seen=new Set();
-   const rows=Plan.agenda(day).filter(r=>!r.ref.archived&&!r.ref.done).map(r=>({id:r.ref.id,title:r.ref.title,kind:r.kind==='event'?'event':'task',time:r.ref.allDay?'כל היום':r.at||'',detail:r.kind==='event'?r.ref.note||'':Store.parentsOf(r.ref).map(p=>p.title).join(' · '),done:r.kind==='habit'&&Store.habitFull(r.ref,day),check:r.kind!=='event'&&r.ref.kind==='short'}));
+   const rows=Plan.agenda(day).filter(r=>!r.ref.archived&&!r.ref.done).map(r=>({id:r.dose?Store.doseId(r.ref.id,r.dose):r.ref.id,title:r.dose?r.ref.title+' · '+(Store.dosesDone(r.ref,day).length+1)+'/'+Recur.times(r.ref.repeat).length:r.ref.title,kind:r.kind==='event'?'event':'task',time:r.ref.allDay?'כל היום':r.at||'',detail:r.kind==='event'?r.ref.note||'':Store.parentsOf(r.ref).map(p=>p.title).join(' · '),done:r.kind==='habit'&&Store.habitFull(r.ref,day),check:r.kind!=='event'&&r.ref.kind==='short'}));
    for(const x of Store.activeChecklists(day))rows.push({id:'cl_'+x.task.id+'_'+x.cl.id,title:x.cl.name,kind:'checklist',time:x.at||'',check:false});
    days[day]=rows.filter(r=>{const k=r.kind+':'+r.id;if(seen.has(k))return false;seen.add(k);return true;});
   }

@@ -373,6 +373,12 @@ const Wire = (() => {
       /* סימון הרגל שייך ליום שמוצג — לא תמיד להיום */
       if (act === 'done'){ finish(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
       if (act === 'totoday'){ Store.setPlanned(id, Plan.today()); UI.toast('הועבר להיום'); return; }
+      if (act === 'dose'){
+        const dose = e.target.closest('[data-dose]').dataset.dose, day = UI.tview === 'progress' ? Plan.today() : UI.selDate;
+        const r = Store.tickDose(id, day, dose);
+        UI.toast(r && r.full === false ? 'סומן ' + dose + ' · ' + r.done + '/' + r.total : 'סומן · כל הפעמים של היום בוצעו');
+        return;
+      }
       if (act === 'goalmenu'){ Goals.menu(id, UI.tview === 'progress' ? Plan.today() : UI.selDate); return; }
       if (act === 'goalundo'){ Store.undoCompletion(id); UI.toast('הסימון בוטל'); return; }
       if (act === 'habit'){ HabitView.open(id); return; }
@@ -2435,8 +2441,9 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
     });
     $('#alComplete').addEventListener('click',()=>{
       const a=UI.alertItem;if(!a||a.meta?.kind==='checklist')return;
-      const id=a.meta?.taskId||a.item.id;
-      if(Store.task(id))Store.finishTask(id,Date.now(),a.meta?.day||Plan.today());
+      const ref=Store.doseRef(a.meta?.taskId),id=ref?.id||a.meta?.taskId||a.item.id,dose=a.meta?.dose||ref?.time;
+      if(dose&&Store.isDoses(Store.task(id)))Store.tickDose(id,a.meta?.day||Plan.today(),dose);
+      else if(Store.task(id))Store.finishTask(id,Date.now(),a.meta?.day||Plan.today());
       if(UI.alertItem===a)UI.closeAlert();
     });
     $('#alOk').addEventListener('click', () => {
@@ -2586,6 +2593,8 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       // A desktop notification keeps its original cycle even when a manual
       // checklist is renewed and the same reminder ID is reused.
       const reminderId=id,target={...ReminderLink.resolve(id),...meta};
+      /* התראה של שעה אחת בהרגל רב-פעמי מגיעה עם id@HHMM */
+      const doseRef=Store.doseRef(target?.taskId);if(doseRef&&Store.task(doseRef.id)){target.taskId=doseRef.id;target.dose=doseRef.time;}
       if(target?.kind==='checklist')return openReminderTarget({...target,reminderId},id);
       if(target?.kind==='event')id=target.eventId;
       else if(target?.taskId)id=target.taskId;

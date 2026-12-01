@@ -33,6 +33,8 @@ const TaskEditor = (() => {
       let skipScope = d ? (d.skipScope || 'day')
                     : ((initialRepeat && initialRepeat.skipScope) || 'day');
       let around    = d ? !!d.around : !!(initialRepeat && initialRepeat.around);
+      /* כמה פעמים ביום: כל שעה מסומנת בנפרד (נשמר כ־repeat.each) */
+      let each      = d ? !!d.each : !!(initialRepeat && initialRepeat.each);
       /* מצב הצ׳קליסט: חד-פעמי או רב-פעמי. הרב-פעמי נשען על אותו repeat
          של הרגל, ולכן הוא מקבל את כל האפשרויות שלו בלי מנוע שני. */
       const ownCl = (t && t.kind === 'check') ? (t.checklists||[])[0] : null;
@@ -263,11 +265,15 @@ const TaskEditor = (() => {
           <div class="times" id="etTimes">
             ${(rep ? rep.times : ['20:00']).map(x => `<input type="time" class="ht" value="${esc(x)}">`).join('')}
             <button class="btn" id="etAddTime" style="padding:8px 11px">+ שעה</button></div>
+          ${kind === 'check' ? '' : `
+          <button class="pick" id="etEach" aria-checked="${each}" style="border-bottom:0;padding:10px 2px 4px">
+            <span class="bx">✓</span>
+            <span class="pn">כל שעה מסומנת בנפרד<div class="dsc">למשל טיפות עיניים 3 פעמים ביום: לכל שעה תזכורת ו־✓ משלה, והיום נסגר כשכולן סומנו. צריך לפחות שתי שעות.</div></span></button>`}
           <div class="ex">${kind === 'check'
             ? 'הצ׳קליסט חוזר בימים קבועים. סימון כל הפריטים סוגר את המחזור, ' +
               'והסימונים מתאפסים שש שעות לפני המופע הבא.'
             : 'חוזר בימים קבועים. למשל "ללמוד Fusion בכל ראשון ושלישי ב-20:00". ' +
-              'סימון אחד ביום סוגר את היום' + (Native.on ? ', ומשתיק את השעות שנשארו' : '') +
+              (each ? 'כל שעה מסומנת בנפרד' : 'סימון אחד ביום סוגר את היום' + (Native.on ? ', ומשתיק את השעות שנשארו' : '')) +
               '. פריט חוזר הוא פעולה אחת בפני עצמה — הוא לא מחזיק תת-משימות או צ׳קליסטים.'}</div>
           ${exceptBlock()}
         </div>`;
@@ -731,7 +737,7 @@ const TaskEditor = (() => {
         const times = [...B.querySelectorAll('#etTimes .ht')].map(i => i.value).filter(Boolean).sort();
         rep = (days.length && times.length)
           ? { days, times:[...new Set(times)],
-              skipTypes: skipTypes.slice(), skipScope, around }
+              skipTypes: skipTypes.slice(), skipScope, around, ...(each && kind !== 'check' ? { each:true } : {}) }
           : null;
       }
       /* צילום מצב הטופס — כדי לחזור אליו אחרי שיוצרים תת-משימה */
@@ -740,8 +746,8 @@ const TaskEditor = (() => {
         syncRep();
         return { title:g('etTitle').value, note:g('etNote').value, kind, cat, mode, checkMode,
                  rep: rep ? { days:rep.days.slice(), times:rep.times.slice(),
-                              skipTypes:skipTypes.slice(), skipScope, around } : null,
-                 skipTypes:skipTypes.slice(), skipScope, around,
+                              skipTypes:skipTypes.slice(), skipScope, around, ...(rep.each ? { each:true } : {}) } : null,
+                 skipTypes:skipTypes.slice(), skipScope, around, each,
                  date:(g('etDate')||{}).value || '', time:(g('etTime')||{}).value || '',
                  placeId:g('etPlace') ? g('etPlace').value : '',
                  delay:g('etDelay') ? g('etDelay').value : 0,
@@ -892,6 +898,11 @@ const TaskEditor = (() => {
           skipScope = scb.dataset.sc;
           B.querySelectorAll('#etSkipScope button').forEach(x =>
             x.setAttribute('aria-selected', x === scb));
+          syncRep(); refreshSummaries(); return;
+        }
+        if (e.target.closest('#etEach')){
+          each = !each;
+          g('etEach').setAttribute('aria-checked', each);
           syncRep(); refreshSummaries(); return;
         }
         if (e.target.closest('#etAround')){
