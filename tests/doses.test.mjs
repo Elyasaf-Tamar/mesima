@@ -32,3 +32,24 @@ test('a phone notification for one time maps back to that time',()=>{
  const {Store:S2}=setup();S2.import(S.export());
  assert.equal(S2.dosesDone(S2.task(t.id),day).join(),'14:00','progress survives export');
 });
+test('a day closed before "each" was turned on reopens today from the tick time',()=>{
+ const {Store:S,Plan:P}=setup(),day=P.today();
+ const t=S.addTask({title:'טיפות',repeat:{days:ALL,times:['09:00','14:00','20:00']}});
+ const at=new Date(day+'T09:05:00').getTime();
+ S.tickHabit(t.id,day,at);                                  /* closed as an ordinary habit */
+ const y=P.shift(day,-1);S.tickHabit(t.id,y,new Date(y+'T09:05:00').getTime());
+ S.updateTask(t.id,{repeat:{days:ALL,times:['09:00','14:00','20:00'],each:true}});
+ const x=()=>S.task(t.id);
+ assert.equal(S.habitFull(x(),day),false,'today reopens');
+ assert.equal(S.dosesDone(x(),day).join(),'09:00','the tick counts for the times up to it');
+ assert.equal(S.habitsFor(day).some(h=>h.id===t.id),true,'back in Today');
+ assert.equal(S.habitFull(x(),y),true,'past days stay closed');
+ S.tickDose(t.id,day,'14:00');
+ assert.equal(S.habitFull(x(),day),false);assert.equal(S.dosesDone(x(),day).join(),'09:00,14:00');
+ S.untickDose(t.id,day,'14:00');
+ assert.equal(S.habitFull(x(),day),false,'unticking keeps it open');assert.equal(S.dosesDone(x(),day).join(),'09:00');
+ S.tickDose(t.id,day,'14:00');S.tickDose(t.id,day,'20:00');
+ assert.equal(S.habitFull(x(),day),true,'closes when all are done');
+ S.untickHabit(t.id,day);S.tickHabit(t.id,day);
+ assert.equal(S.habitFull(x(),day),true,'a whole-day tick on a doses habit stays a whole day');
+});

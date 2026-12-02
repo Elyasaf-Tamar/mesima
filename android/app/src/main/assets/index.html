@@ -1151,7 +1151,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.15 · 2026-12-02';
+const BUILD = '4.9.16 · 2026-12-02';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -1708,7 +1708,18 @@ const Store = (() => {
     canHoldContent(t){ return !!t && !this.isHabit(t) && t.kind !== 'check'; },
     /* השעות הן ניסיונות חוזרים על אותה משימה, לא שלבים:
        סימון אחד סוגר את היום ומשתיק את השעות שנותרו. */
-    habitFull(t, date){ return !!(t.log && t.log[date]); },
+    habitFull(t, date){ return !!(t.log && t.log[date]) && !this.legacyDoses(t, date); },
+    /* סימון של היום שנעשה לפני ש"כל שעה בנפרד" הופעל (או ממכשיר ישן) סוגר
+       את כל היום בלי לדעת אילו שעות. היום — רק היום — מתפרש לפי שעת הסימון:
+       השעות שעד אז נחשבות בוצעו, והשאר עדיין פתוחות. ימים קודמים נשארים סגורים. */
+    legacyDoses(t, date){
+      if (!this.isDoses(t) || !(t.log && t.log[date]) || date !== Plan.today()) return null;
+      if (t.doses && Array.isArray(t.doses[date])) return null;
+      const all = Recur.times(t.repeat), c = data.completions.find(r => r.id === 'habit:' + t.id + ':' + date && r.active);
+      const hm = c && c.at ? new Date(c.at).toTimeString().slice(0, 5) : all[0];
+      const done = all.filter(h => h <= hm); if (!done.length) done.push(all[0]);
+      return done.length < all.length ? done : null;
+    },
     /* ---------- כמה פעמים ביום ----------
        הרגל עם כמה שעות ו־repeat.each: כל שעה מסומנת בנפרד (למשל טיפות 3 פעמים
        ביום). t.doses[day] שומר אילו שעות בוצעו; כשכולן בוצעו היום נסגר כרגיל
@@ -1720,7 +1731,7 @@ const Store = (() => {
       if (!this.isDoses(t)) return [];
       const all = Recur.times(t.repeat);
       if (this.habitFull(t, date)) return all.slice();
-      const x = t.doses && t.doses[date];
+      const x = (t.doses && t.doses[date]) || this.legacyDoses(t, date);
       return Array.isArray(x) ? all.filter(h => x.includes(h)) : [];
     },
     tickDose(id, date, hm, at=Date.now()){
@@ -1731,14 +1742,16 @@ const Store = (() => {
       t.doses = t.doses && typeof t.doses === 'object' ? t.doses : {};
       const keep = Plan.shift(Plan.today(), -120);
       for (const k of Object.keys(t.doses)) if (k < keep) delete t.doses[k];
+      const stale = !!(t.log && t.log[date]);            /* סגירה ישנה שנפתחה מחדש */
       t.doses[date] = all.filter(h => done.has(h));
       if (all.every(h => done.has(h))) return this.tickHabit(id, date, at);
+      if (stale){ delete t.log[date]; this.revokeCompletion('habit:' + id + ':' + date); }
       save(); return { full:false, done:done.size, total:all.length };
     },
     untickDose(id, date, hm){
       const t = this.task(id); if (!t || !this.isDoses(t)) return;
       const left = this.dosesDone(t, date).filter(h => h !== hm);
-      if (this.habitFull(t, date)){ delete t.log[date]; this.revokeCompletion('habit:' + id + ':' + date); }
+      if (t.log && t.log[date]){ delete t.log[date]; this.revokeCompletion('habit:' + id + ':' + date); }
       t.doses = t.doses && typeof t.doses === 'object' ? t.doses : {};
       if (left.length) t.doses[date] = left; else delete t.doses[date];
       t.rt = t.rt || {}; t.rt.resumeAt = Date.now();
@@ -1751,6 +1764,7 @@ const Store = (() => {
       t.log = t.log || {};
       this.recordCompletion(t,'habit',date,date,at);
       t.log[date] = 1;
+      if (this.isDoses(t)){ t.doses = t.doses && typeof t.doses === 'object' ? t.doses : {}; t.doses[date] = Recur.times(t.repeat); }
       t.rt = t.rt || {};
       save();
       return { full:true, streak:this.streak(id) };
