@@ -104,7 +104,7 @@ const UI = (() => {
     if (r && r.type === 'time' && !opts.noTime) out.push('עד ' + r.at);
     if (r && r.type === 'place') out.push(whereLabel(r));
     if (r && r.type === 'trip')  out.push('אחרי ' + r.km + ' ק״מ נסיעה');
-    if (Store.isHabit(t) && !opts.noRepeat) out.push(repeatLabel(t.repeat));
+    if (Store.isHabit(t) && !opts.noRepeat) out.push(Store.isPaused(t) ? '⏸ מושהה' : repeatLabel(t.repeat) + (Store.isDoses(t) ? ' · כל שעה בנפרד' : ''));
     if (t.planned && !opts.noPlan && t.planned !== selDate) out.push(Plan.label(t.planned));
     const kids = Store.children(t.id).length;
     if (kids && !opts.noKids) out.push(kids + (kids === 1 ? ' תת-משימה' : ' תת-משימות'));

@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const {chromium}=await import(pathToFileURL(process.env.MESIMA_PLAYWRIGHT).href);
+const server=http.createServer((q,r)=>{r.setHeader('Content-Type','text/html; charset=utf-8');r.end(fs.readFileSync('index.html'));});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true,executablePath:process.env.MESIMA_CHROME});
+const context=await browser.newContext({viewport:{width:412,height:915},timezoneId:'Asia/Jerusalem'});
+const page=await context.newPage(),errors=[];
+page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(6000);
+fs.mkdirSync('test-results',{recursive:true});
+const foot=n=>page.locator('#mFoot').getByRole('button',{name:n,exact:true});
+const shot=async n=>{await page.waitForTimeout(350);await page.screenshot({path:`test-results/4915-${n}.png`});};
+const doses=()=>page.locator('#todayBody .row.dose');
+try{
+  await page.clock.setFixedTime(new Date('2026-12-02T12:00:00+02:00'));
+  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  const id=await page.evaluate(()=>{Engine.stop();Store.setPref('syncEnabled',false);
+    const h=Store.addTask({title:'ללמוד Fusion',repeat:{days:[0,1,2,3,4,5,6],times:['20:00']}});
+    for(const k of [-2,-1])Store.tickHabit(h.id,Plan.shift(Plan.today(),k));
+    UI.section='tasks';UI.screen=null;UI.render();return h.id;});
+  await page.locator('#tasksBody .tcard').filter({hasText:'ללמוד Fusion'}).first().locator('[data-act="detail"]').first().click();
+  await page.locator('#mBody [data-d="pause"]').click();
+  await page.locator('#mBody .hpause').waitFor();
+  await shot('detail-paused');
+  assert.equal(await page.evaluate(id=>Store.isPaused(Store.task(id)),id),true);
+  await page.evaluate(()=>Modal.shut());
+  assert.match(await page.locator('#tasksBody .tcard',{hasText:'ללמוד Fusion'}).first().innerText(),/מושהה/);
+  const st=await page.evaluate(id=>({today:Store.habitsFor(Plan.today()).some(t=>t.id===id),
+    alarms:Native.alarmList().filter(a=>String(a.id).includes(id)).length,plan:Native.alarmPlan().tasks.some(t=>t.id===id),streak:Store.streak(id)}),id);
+  assert.deepEqual(st,{today:false,alarms:0,plan:false,streak:2});
+  await page.evaluate(()=>{UI.section='today';UI.tview='day';UI.render();});
+  assert.equal(await page.locator('#todayBody .row',{hasText:'ללמוד Fusion'}).count(),0);
+  console.log('PASS pausing a habit from its page: out of Today, no reminders, streak kept, still listed as paused');
+  await page.evaluate(id=>HabitView.open(id),id);
+  assert.match(await page.locator('.hview .hpause').innerText(),/מושהה/);
+  await foot('חזור להרגל').click();
+  const back=await page.evaluate(id=>({p:Store.isPaused(Store.task(id)),today:Store.habitsFor(Plan.today()).some(t=>t.id===id),alarms:Native.alarmList().filter(a=>String(a.id).includes(id)).length}),id);
+  assert.equal(back.p,false);assert.equal(back.today,true);assert.ok(back.alarms>0);
+  console.log('PASS resuming from the habit calendar brings it back with reminders');
+  assert.deepEqual(errors,[]);
+}finally{await browser.close();server.close();}

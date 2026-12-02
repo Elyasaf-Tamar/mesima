@@ -14,6 +14,7 @@ const HabitStats=(()=>{
     if(t.log&&t.log[k])return 'done';
     if(k>today)return 'future';
     if(k<first)return 'before';
+    if(Store.pausedOn(t,k))return 'pause';
     if(!Recur.active(t.repeat,k))return 'off';
     if(Recur.skipped(t.repeat,k))return 'skip';
     return k===today?'today':'miss';
@@ -47,7 +48,7 @@ const HabitStats=(()=>{
 const HabitView=(()=>{
   let openId=null,y=0,m=0;
   const esc=s=>UI.esc(s??'');
-  const LABEL={done:'בוצע',miss:'פוספס',today:'היום',skip:'דולג (אירוע)',off:'לא יום חובה',future:'',before:''};
+  const LABEL={done:'בוצע',miss:'פוספס',today:'היום',skip:'דולג (אירוע)',pause:'מושהה',off:'לא יום חובה',future:'',before:''};
   const days=n=>n===1?'יום אחד':n+' ימים';
   function grid(t){
     const today=Plan.today(),first=HabitStats.start(t);
@@ -59,7 +60,7 @@ const HabitView=(()=>{
         const s=HabitStats.state(t,c.key,today,first),can=s!=='future'&&s!=='before';
         return `<button class="hd s-${s}" ${can?`data-hday="${c.key}"`:'disabled'} aria-label="${esc(UI.longDate(c.key))}${LABEL[s]?' · '+LABEL[s]:''}" title="${esc(LABEL[s])}"><span>${c.date.getDate()}</span></button>`;
       }).join('')}</div>
-      <div class="hlegend"><span><i class="s-done"></i>בוצע</span><span><i class="s-miss"></i>פוספס</span><span><i class="s-skip"></i>דולג</span><span><i class="s-off"></i>לא נדרש</span></div>`;
+      <div class="hlegend"><span><i class="s-done"></i>בוצע</span><span><i class="s-miss"></i>פוספס</span><span><i class="s-skip"></i>דולג</span><span><i class="s-pause"></i>מושהה</span><span><i class="s-off"></i>לא נדרש</span></div>`;
   }
   function body(t){
     const s=HabitStats.summary(t);
@@ -71,6 +72,7 @@ const HabitView=(()=>{
         <div class="hstat"><b>${pct(s.rate30)}</b><small>30 ימים</small></div>
         <div class="hstat"><b>${s.done}</b><small>פעמים</small></div>
       </div>
+      ${Store.isPaused(t)?`<div class="hpause">⏸ ${esc(Store.pauseLabel(t))}. אין תזכורות, וההרגל לא מופיע ב"היום". הרצף נשמר.</div>`:''}
       <div class="ex hmsg">${s.todayState==='done'?'היום כבר סומן. ':s.todayState==='today'?'היום עוד פתוח. ':''}${
         s.current?'שמור על הרצף: '+days(s.current)+'.':s.missed.length?'הרצף יתחיל מחדש בסימון הבא.':'עוד לא התחלת רצף.'}</div>
       <div id="hCal">${grid(t)}</div>
@@ -85,7 +87,10 @@ const HabitView=(()=>{
   function open(id){
     const t=Store.task(id);if(!t||!Store.isHabit(t))return;
     openId=id;const [yy,mm]=Plan.today().split('-').map(Number);y=yy;m=mm-1;
-    Modal.open({title:t.title,body:body(t),buttons:[{label:'עריכה',act:()=>{Modal.shut();window.__taskModal?.({id});}},{label:'סגור',kind:'p',act:()=>Modal.shut()}]});
+    Modal.open({title:t.title,body:body(t),buttons:[
+      {label:Store.isPaused(t)?'חזור להרגל':'השהה',act:()=>{const p=Store.isPaused(Store.task(id));
+        if(p)Store.resumeHabit(id);else Store.pauseHabit(id);UI.toast(p?'ההרגל חזר לפעול':'ההרגל הושהה · אפשר להחזיר מתי שתרצה');Modal.shut();}},
+      {label:'עריכה',act:()=>{Modal.shut();window.__taskModal?.({id});}},{label:'סגור',kind:'p',act:()=>Modal.shut()}]});
   }
   function init(){
     document.addEventListener('click',e=>{
@@ -94,7 +99,7 @@ const HabitView=(()=>{
       if(mo){m+=+mo.dataset.hmo;if(m<0){m=11;y--;}if(m>11){m=0;y++;}document.getElementById('hCal').innerHTML=grid(Store.task(openId));return;}
       const d=e.target.closest('[data-hday]');if(!d)return;
       const t=Store.task(openId),k=d.dataset.hday;if(!t||k>Plan.today())return;
-      const was=Store.habitFull(t,k);Store.toggleTask(openId,k);
+      const was=Store.habitFull(t,k);if(was)Store.untickHabit(openId,k);else Store.tickHabit(openId,k);  /* בלוח: יום שלם, גם בהרגל רב-פעמי */
       UI.toast(was?'הסימון בוטל · '+Plan.label(k):'סומן · '+Plan.label(k));paint();
     });
     Store.onChange(()=>{if(openId)paint();});

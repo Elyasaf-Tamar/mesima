@@ -491,7 +491,10 @@ const Wire = (() => {
         const d = day && day <= Plan.today() ? day : Plan.today();
         const was = Store.habitFull(t, d);
         Store.toggleTask(id, d);
-        UI.toast(was ? 'הסימון בוטל' : d === Plan.today() ? 'סומן להיום' : 'סומן ל' + Plan.label(d));
+        /* כמה שעות בלי "כל שעה בנפרד": סימון אחד סוגר את כל היום — אומרים את זה */
+        const many = !was && !Store.isDoses(t) && Recur.times(t.repeat).length > 1;
+        UI.toast(was ? 'הסימון בוטל' : many ? 'סומן ליום כולו, ושאר השעות הושתקו. ל־✓ בכל שעה: עריכה ← "כל שעה מסומנת בנפרד"'
+                 : d === Plan.today() ? 'סומן להיום' : 'סומן ל' + Plan.label(d));
         return;
       }
       if (t.kind === 'long'){ UI.toast('פריט ארוך-טווח נסגר מהתפריט'); return; }
@@ -652,7 +655,11 @@ const Wire = (() => {
           out += `<div class="sechead"><span class="secname">רצף</span></div>
             <div class="strip">${cells.join('')}</div>
             <div class="ex">${n ? n + (n===1?' יום':' ימים') + ' ברצף' : 'עוד לא התחלת רצף'}</div>
-            <button class="txtbtn" data-d="habitview" style="margin:6px 0 4px">לוח חודשי, שיא וימים שפוספסו ‹</button>`;
+            <button class="txtbtn" data-d="habitview" style="margin:6px 0 4px">לוח חודשי, שיא וימים שפוספסו ‹</button>
+            ${Store.isPaused(t) ? `<div class="hpause">⏸ ${esc(Store.pauseLabel(t))}. אין תזכורות, והוא לא מופיע ב"היום".</div>
+              <button class="btn" data-d="resume" style="width:100%;margin:4px 0 8px">חזור להרגל</button>`
+            : `<button class="btn" data-d="pause" style="width:100%;margin:4px 0 8px">⏸ השהה את ההרגל</button>
+              <div class="ex" style="margin-top:-2px">בלי למחוק: לא יופיע ב"היום" ולא יזכיר, והרצף נשמר עד שתחזיר אותו.</div>`}`;
         }
         /* מיכל פתוח: הפעולות שלו הן הוספת תוכן, ולכן הן יושבות מיד לפני
            התוכן ובגודל שמתאים לתפקיד שלהן. */
@@ -773,6 +780,8 @@ const Wire = (() => {
         if (cmd === 'listmenu'){ checklistMenu(id, d.dataset.cl, paint); return; }
         if (cmd === 'addkid'){ taskModal({ parentId:id, mission:t.mission }); return; }
         if (cmd === 'habitview'){ HabitView.open(id); return; }
+        if (cmd === 'pause'){ Store.pauseHabit(id); UI.toast('ההרגל הושהה · אפשר להחזיר מתי שתרצה'); paint(); return; }
+        if (cmd === 'resume'){ Store.resumeHabit(id); UI.toast('ההרגל חזר לפעול'); paint(); return; }
         if (cmd === 'addlist'){ newChecklistModal(id); return; }
         if (cmd === 'evopen'){ const ev = Store.event(t.eventId);
                                if (ev){ Modal.shut(); eventMenu(ev); } return; }

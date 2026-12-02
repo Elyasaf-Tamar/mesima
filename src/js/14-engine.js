@@ -5,7 +5,7 @@ const Engine = (() => {
     const days=new Set([Plan.shift(today,-1),today,Plan.shift(today,1),cycle].filter(Boolean)),ready=[];
     const completed=c?new Set(Store.completedChecklistCycles(t.id,c.id)):null;
     for(const day of days){
-      if(!Recur.due(rep,day)||(c?(completed.has(day)||(Store.checklistCycleDone(c)&&day===cycle)):Store.habitFull(t,day)))continue;
+      if(!Recur.due(rep,day)||(!c&&Store.pausedOn(t,day))||(c?(completed.has(day)||(Store.checklistCycleDone(c)&&day===cycle)):Store.habitFull(t,day)))continue;
       for(const hm of Recur.times(rep)){
         const ar=Recur.around(rep,day,hm),base=day+'@';
         const add=(stage,at,body)=>{const key=base+(stage==='normal'?'':stage+'@')+hm;

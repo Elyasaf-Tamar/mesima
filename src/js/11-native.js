@@ -70,7 +70,7 @@ const Native = (() => {
       if (Store.isHabit(t)){
         const doses = Store.isDoses(t), total = Recur.times(t.repeat).length;
         span.forEach(day => {
-          if (!Recur.due(t.repeat, day)) return;
+          if (!Recur.due(t.repeat, day) || Store.pausedOn(t, day)) return;
           if (Store.habitFull(t, day)) return;      /* סימון סוגר את כל היום */
           Recur.times(t.repeat).forEach((hm, i) => {
             if (doses && Store.dosesDone(t, day).includes(hm)) return;   /* השעה הזו כבר סומנה */
@@ -207,7 +207,8 @@ const Native = (() => {
     return {schema:1,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
       // הרגל רב-פעמי נשלח כמשימה וירטואלית לכל שעה (id@HHMM): המעטפת מתזמנת,
       // משתיקה ומסמנת כל שעה בנפרד בלי לדעת על המנגנון.
-      tasks:Store.all.tasks.filter(t=>!t.archived&&!t.done).flatMap(t=>Store.isDoses(t)?doseTasks(t):[t]).map(t=>t.__dose?t.__dose:({
+      // הרגל מושהה לא נשלח בכלל: אין לו תזכורות ואין לו שורה בווידג'ט
+      tasks:Store.all.tasks.filter(t=>!t.archived&&!t.done&&!Store.isPaused(t)).flatMap(t=>Store.isDoses(t)?doseTasks(t):[t]).map(t=>t.__dose?t.__dose:({
         id:t.id,title:t.title,note:t.notificationText??t.note??'',kind:t.kind,createdAt:t.createdAt,
         planned:t.planned||null,reminder:t.reminder?.type==='time'?t.reminder:null,
         repeat:Store.isHabit(t)?Recur.norm(t.repeat):null,log:t.log||{},resumeAt:t.rt?.resumeAt||0,

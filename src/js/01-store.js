@@ -515,7 +515,31 @@ const Store = (() => {
     skipDates(cfg, date){ return Recur.skipped(cfg, date); },
     /** האם ההרגל נדרש בתאריך הזה: יום פעיל, ובלי חריג */
     habitRequired(t, date){
-      return this.isHabit(t) && Recur.due(t.repeat, date);
+      return this.isHabit(t) && !this.pausedOn(t, date) && Recur.due(t.repeat, date);
+    },
+    /* ---------- השהיית הרגל ----------
+       הרגל מושהה נשאר במקום עם כל ההיסטוריה, אבל לא מופיע ביום, לא מזכיר
+       ולא שובר רצף. t.pause = {from} כל עוד הוא מושהה; ביציאה הטווח נשמר
+       ב־t.pauses כדי שגם בדיעבד הימים האלה לא ייספרו כפספוס. */
+    isPaused(t){ return !!(t && t.pause && t.pause.from); },
+    pauseLabel(t){ const f = t?.pause?.from; if (!f) return ''; const l = Plan.label(f);
+      return f === Plan.today() ? 'מושהה מהיום' : l === 'אתמול' ? 'מושהה מאתמול' : 'מושהה מאז ' + l; },
+    pausedOn(t, date){
+      if (!t) return false;
+      if (t.pause && t.pause.from && date >= t.pause.from) return true;
+      return Array.isArray(t.pauses) && t.pauses.some(p => Array.isArray(p) && date >= p[0] && date <= p[1]);
+    },
+    pauseHabit(id, day=Plan.today()){
+      const t = this.task(id); if (!t || !this.isHabit(t) || this.isPaused(t)) return false;
+      t.pause = { from:day, at:Date.now() }; save(); return true;
+    },
+    resumeHabit(id, day=Plan.today()){
+      const t = this.task(id); if (!t || !this.isPaused(t)) return false;
+      const from = t.pause.from, to = Plan.shift(day, -1);
+      if (from <= to){ t.pauses = Array.isArray(t.pauses) ? t.pauses : []; t.pauses.push([from, to]); }
+      delete t.pause;
+      t.rt = t.rt || {}; t.rt.resumeAt = Date.now();
+      save(); return true;
     },
     /** האם קיים חריג פעיל היום — כדי שה-UI יסביר למה ההרגל שקט */
     habitSkipped(t, date){
@@ -695,6 +719,8 @@ const Store = (() => {
     },
     finishTask(id,at=Date.now(),day=localDay(new Date(at))){
       const t=this.task(id);if(!t)return;
+      /* בהרגל רב-פעמי "בוצע" כללי מסמן את השעה הבאה, לא את כל היום */
+      if(this.isDoses(t)){const next=this.nextDose(t,day);if(next)this.tickDose(id,day,next,at);return;}
       if(this.isHabit(t)){this.tickHabit(id,day,at);return;}
       if(t.kind==='long'){this.closeProject(id);return;}
       if(t.done)return;
