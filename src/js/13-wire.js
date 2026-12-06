@@ -2599,6 +2599,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       if (!id) return false;
       if (typeof id==='string'&&id.startsWith('cap_')){ window.__captureReview?.(); return true; }
       if (typeof id==='string'&&id.startsWith('d_')){ CheckIn.open(); return true; }
+      if (typeof id==='string'&&(id.startsWith('tm_')||id.startsWith('timer_'))){ Timers.check(); Modal.shut?.(); UI.closeAlert?.(); UI.screen='timers'; UI.render(); return true; }
       // A desktop notification keeps its original cycle even when a manual
       // checklist is renewed and the same reminder ID is reused.
       const reminderId=id,target={...ReminderLink.resolve(id),...meta};

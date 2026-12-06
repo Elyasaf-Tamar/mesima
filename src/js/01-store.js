@@ -1442,6 +1442,8 @@ const Store = (() => {
           if(!id(c.taskId)||typeof c.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(c.day)||localDay(new Date(c.day+'T12:00:00'))!==c.day)throw Error('תאריך ביצוע פגום בגיבוי');
         }else if(c.action==='shopping'){
           if(!id(c.listId)||!id(c.itemId)||typeof c.done!=='boolean')throw Error('פריט קנייה פגום בגיבוי');
+        }else if(c.action==='timerStart'){
+          if(!id(c.timerId))throw Error('טיימר פגום בגיבוי');
         }else throw Error('הגיבוי מכיל פעולת מכשיר שאינה נתמכת. עדכן את משימה לפני השחזור.');
       }
       return envelope.commands;
@@ -1451,6 +1453,8 @@ const Store = (() => {
       for(const c of commands){
         if(Object.prototype.hasOwnProperty.call(data.nativeApplied,c.id))continue;
         if(c.action==='shopping')this.updateItem(c.listId,c.itemId,{done:!!c.done});
+        /* טיימר שהתחיל מהווידג'ט: אותה שעת התחלה, כדי שהספירה תתאים לשל המעטפת */
+        else if(c.action==='timerStart'){if(typeof Timers!=='undefined')Timers.start(c.timerId,c.at,{quiet:true});}
         else if(c.action==='complete'){
           /* מזהה "מנה" (id@HHMM) מגיע מהתראה או וידג'ט של שעה אחת בהרגל רב-פעמי */
           const ref=this.doseRef(c.taskId),t=this.task(ref&&this.task(ref.id)?ref.id:c.taskId),at=c.at||Date.now();

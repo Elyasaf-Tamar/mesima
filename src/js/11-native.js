@@ -219,7 +219,9 @@ const Native = (() => {
       events:Store.all.events.map(e=>({id:e.id,title:e.title,note:e.note||'',date:e.date,time:e.time,end:e.end,endDate:e.endDate||'',
         allDay:!!e.allDay,typeId:e.typeId,remindMin:e.remindMin,firedAt:e.rt?.firedAt||0})),
       // Old shells ignore this field; 1.8.4 schedules one reminder a day from it.
-      daily:typeof CheckIn!=='undefined'&&CheckIn.config().on?{time:CheckIn.config().time,title:CheckIn.TITLE,body:CheckIn.GENERIC}:null};
+      daily:typeof CheckIn!=='undefined'&&CheckIn.config().on?{time:CheckIn.config().time,title:CheckIn.TITLE,body:CheckIn.GENERIC}:null,
+      // טיימרים: 1.8.6 מתזמן את סוף הזמן ומציג וידג'ט שמתחיל את הראשון בנגיעה
+      timers:typeof Timers!=='undefined'?Timers.plan():null};
   }
   function publishAlarms(){return typeof A()?.syncAlarmPlan==='function'?A().syncAlarmPlan(JSON.stringify(alarmPlan())):A().syncAlarms(JSON.stringify(alarmList()));}
   /** כמה מופעים חושבו באמת לפני החיתוך. רק זה יודע אם נגענו בתקרה. */

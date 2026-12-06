@@ -182,6 +182,27 @@ class AlarmPlanTest {
         assertFalse(after.getJSONArray("widgetChecklists").getJSONObject(0).getBoolean("complete"))
     }
 
+    @Test fun aRunningTimerRingsOnceWhenItEndsAndAWidgetStartRingsBeforeThePageKnows() {
+        val start = at("2026-12-06", "13:00"); val end = start + 6 * 3600000L
+        val timers = JSONObject().put("presets", JSONArray().put(JSONObject().put("id", "meat").put("label", "בשרי לחלבי").put("min", 360)))
+            .put("running", JSONArray().put(JSONObject().put("id", "meat").put("label", "בשרי לחלבי").put("startAt", start).put("endAt", end)))
+        val saved = AlarmPlan.validate(plan().put("timers", timers).toString())
+        val rows = rows(AlarmPlan.build(saved, start + 60000, utc)).filter { it.optString("kind") == "timer" }
+        assertEquals(1, rows.size); assertEquals(end, rows[0].getLong("at"))
+        assertEquals("⏱ בשרי לחלבי הסתיים", rows[0].getString("title")); assertTrue(rows[0].getString("body").contains("שעות"))
+        assertTrue(rows(AlarmPlan.build(saved, end + 1, utc)).none { it.optString("kind") == "timer" })
+        // A widget start is queued; until the page applies it the local copy rings.
+        val page = plan().put("timers", JSONObject().put("presets", timers.getJSONArray("presets")).put("running", JSONArray()))
+        val local = JSONArray().put(JSONObject().put("id", "meat").put("label", "בשרי לחלבי").put("startAt", start).put("endAt", end).put("cmd", "c1"))
+        val queued = JSONArray().put(JSONObject().put("id", "c1").put("action", "timerStart").put("timerId", "meat").put("at", start))
+        assertEquals(1, TimerStore.running(page, local, queued, start + 1).size)
+        assertEquals(0, TimerStore.running(page, local, JSONArray(), start + 1).size)   // acknowledged: the page owns it now
+        val merged = TimerStore.withRunning(page, TimerStore.running(page, local, queued, start + 1))
+        assertEquals(1, rows(AlarmPlan.build(merged, start + 1, utc)).count { it.optString("kind") == "timer" })
+        assertEquals("meat", TimerStore.presets(JSONObject()).first().getString("id"))
+        assertThrows(Exception::class.java) { AlarmPlan.validate(plan().put("timers", JSONObject().put("presets", JSONArray().put(JSONObject().put("id", "x").put("min", 0)))).toString()) }
+    }
+
     @Test fun dailyCheckInRepeatsEveryDayAtTheChosenTimeAndIsNotATask() {
         val saved = AlarmPlan.validate(plan().put("daily", JSONObject().put("time", "21:30").put("title", "סיכום יום").put("body", "גוף")).toString())
         val list = rows(AlarmPlan.build(saved, at("2026-11-28", "22:00"), utc))

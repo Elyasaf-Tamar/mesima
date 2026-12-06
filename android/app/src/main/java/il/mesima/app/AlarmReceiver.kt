@@ -43,5 +43,6 @@ class AlarmReceiver : BroadcastReceiver() {
         Sched.fire(ctx,id,title,body,link)
         /* הפריט שירה כבר בעבר; רישום מחדש מנקה אותו ומשאיר את השאר */
         Sched.reapply(ctx)
+        TimerWidget.updateAll(ctx)   // טיימר שהסתיים חוזר למצב "לחיצה מתחילה"
     }
 }

@@ -84,6 +84,7 @@ const NativeState=(()=>{
    else if(action==='shopping'){if(Store.list(id)){UI.screen='lists';UI.openList=id;UI.render();}}
    else if(action==='notes'){UI.screen='notes';UI.openNote=null;UI.render();}
    else if(action==='lists'){UI.screen='lists';UI.openList=null;UI.render();}
+   else if(action==='timers'){UI.screen='timers';UI.render();}
    else if(action==='newEvent')window.__newEvent?.();else if(action==='new')window.__newTask?.();else if(action==='task')window.__openTask?.(id);else if(action==='event')window.__openEvent?.(id);else if(action==='checklist')window.__alarm?.(id);
    else{UI.section='today';UI.screen=null;UI.selDate=Plan.today();UI.tview='day';UI.render();}
   };

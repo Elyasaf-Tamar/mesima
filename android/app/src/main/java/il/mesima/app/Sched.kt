@@ -41,6 +41,7 @@ object Sched {
         check(prefs(ctx).edit().putString(KEY,json).remove(PLAN).remove("error").commit())
     }
 
+    fun rules(ctx:Context):JSONObject? = plan(ctx)
     private fun plan(ctx:Context):JSONObject? = runCatching {
         prefs(ctx).getString(PLAN,null)?.let { JSONObject(it) }
     }.getOrNull()
@@ -119,7 +120,8 @@ object Sched {
         val arr = if(rules!=null) {
             try {
                 val snapshot=NativeRepo.snapshot(ctx);val pending=NativeRepo.pending(ctx)
-                val generated=AlarmPlan.build(rules,now,java.time.ZoneId.systemDefault(),CAP){NativeRepo.blocked(snapshot,pending,it)}
+                val timed=TimerStore.withRunning(rules,TimerStore.running(rules,TimerStore.local(ctx),pending,now))
+                val generated=AlarmPlan.build(timed,now,java.time.ZoneId.systemDefault(),CAP){NativeRepo.blocked(snapshot,pending,it)}
                 val text=generated.toString();Payloads.bytes(text)
                 check(prefs(ctx).edit().putString(KEY,text).remove("error").commit())
                 generated

@@ -34,6 +34,7 @@
   "src/js/14-progress.js",
   "src/js/14-checkin.js",
   "src/js/14-lab.js",
+  "src/js/14-timers.js",
   "src/js/14-goals.js",
   "src/js/15-boot.js"
 ]

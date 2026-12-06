@@ -45,7 +45,7 @@ const UI = (() => {
   let openNote = null, noteQ = '';
   let addKind = 'search';      /* טופס הוספת מקום */
 
-  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון',
+  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון', timers:'טיימרים',
                          places:'מקומות', settings:'הגדרות', vault:'כספת', lab:'מעבדת עיצוב' };
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
@@ -767,6 +767,9 @@ const UI = (() => {
      ספרייה
      ==================================================================== */
   function renderLibrary(){
+    { const r = Timers.running()[0], p = Timers.presets()[0];
+      $('#libTimers').textContent = r ? '⏱ ' + r.label + ' · נותרו ' + Timers.left(r.endAt - Date.now())
+        : p ? p.label + ' · ' + Timers.dur(p.min) + ' · נגיעה אחת מתחילה' : 'ספירה לאחור בנגיעה אחת'; }
     $('#libNotes').textContent = Store.notes().length
       ? Store.notes().length + ' הערות' : 'אין עדיין';
     const items = Store.openItems().length;
@@ -1329,6 +1332,7 @@ const UI = (() => {
     if (screen === 'settings') return renderSettings();
     if (screen === 'vault')    return Vault.render();
     if (screen === 'lab')      return Lab.render();
+    if (screen === 'timers')   return Timers.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
     if (section === 'tasks')   return renderTasks();

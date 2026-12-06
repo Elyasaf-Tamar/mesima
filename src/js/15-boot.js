@@ -1,6 +1,7 @@
 VaultHistory.init();
 Vault.init();
 Lab.init();
+Timers.init();
 HabitView.init();
 CheckIn.init();
 Goals.init();

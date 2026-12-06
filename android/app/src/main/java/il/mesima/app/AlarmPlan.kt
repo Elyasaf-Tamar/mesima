@@ -67,6 +67,13 @@ object AlarmPlan {
             if (!e.optBoolean("allDay")) { time(string(e, "time", "00:00")); time(string(e, "end").ifBlank { string(e, "time", "00:00") }) }
         }
         plan.optJSONObject("daily")?.let { time(it.getString("time")) }
+        plan.optJSONObject("timers")?.let { t ->
+            val presets = t.optJSONArray("presets"); val running = t.optJSONArray("running")
+            require(objects(presets).size == (presets?.length() ?: 0) && (presets?.length() ?: 0) <= 100)
+            require(objects(running).size == (running?.length() ?: 0) && (running?.length() ?: 0) <= 100)
+            for (p in objects(presets)) require(p.getString("id").isNotBlank() && p.getInt("min") in 1..(7 * 24 * 60))
+            for (r in objects(running)) require(r.getString("id").isNotBlank() && r.getLong("endAt") > r.getLong("startAt"))
+        }
         return plan
     }
 
@@ -318,6 +325,14 @@ object AlarmPlan {
                     JSONObject().put("kind", "checkin").put("day", key))
                 day = day.plusDays(1)
             }
+        }
+        // Countdown timers: one reminder when the time is up.
+        for (r in objects(plan.optJSONObject("timers")?.optJSONArray("running"))) {
+            val start = r.optLong("startAt"); val end = r.optLong("endAt"); val mins = (end - start) / 60000
+            val span = if (mins % 60 == 0L) (mins / 60).let { if (it == 1L) "שעה" else if (it == 2L) "שעתיים" else "$it שעות" } else "$mins דקות"
+            val from = Instant.ofEpochMilli(start).atZone(zone).toLocalTime().toString().take(5)
+            add("tm_${r.getString("id")}_$end", end, "⏱ ${r.optString("label", "טיימר")} הסתיים", "עברו $span · התחיל ב־$from",
+                JSONObject().put("kind", "timer").put("timerId", r.getString("id")))
         }
         for (ev in events) {
             val e = ev.value

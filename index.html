@@ -958,6 +958,27 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   .gchosen span{font-size:12.5px;background:rgba(240,179,90,.14);color:#f0c27a;border-radius:999px;padding:4px 10px}
   .ci-goals{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(240,179,90,.35);color:#f0c27a;font-size:13.5px;text-align:start}
 
+  /* ---------- טיימרים ---------- */
+  .tchip{display:inline-flex;align-items:center;gap:4px;margin-inline-end:8px;padding:5px 10px;border-radius:999px;
+    background:var(--surface2);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+  .tchip b{font-weight:600;color:var(--accent)}.tchip i{font-style:normal;color:var(--muted2);font-size:11px}
+  .tchip[hidden]{display:none}
+  #s-timers .trun{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:16px;padding:14px 16px;margin-bottom:10px}
+  #s-timers .tbig{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);min-width:110px;direction:ltr;text-align:center}
+  #s-timers .trun .bd{flex:1;min-width:140px}#s-timers .trun .t{font-weight:600}#s-timers .trun .m{color:var(--muted2);font-size:13px;margin-top:3px}
+  #s-timers .tacts{display:flex;gap:8px;width:100%}#s-timers .tacts .btn{flex:1}
+  #s-timers .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  #s-timers .tpre{position:relative;display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:16px;min-height:104px}
+  #s-timers .tpre.on{border-color:var(--accent)}
+  #s-timers .tgo{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:14px;background:none;border:0;color:inherit;text-align:start;font:inherit;cursor:pointer}
+  #s-timers .tgo:active{transform:scale(.98)}
+  #s-timers .tl{font-weight:600;font-size:15px}#s-timers .td{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  #s-timers .ts{font-size:12px;color:var(--accent)}#s-timers .tpre.on .ts{color:var(--muted2)}
+  #s-timers .tpre .hbtn{position:absolute;top:6px;inset-inline-end:6px}
+  #s-timers .tpre.add{align-items:center;justify-content:center;border-style:dashed;color:var(--muted2);font:inherit;cursor:pointer}
+  #s-timers .ex.warn{color:#e0b46a}
+
 </style>
 </head>
 <body>
@@ -1026,6 +1047,10 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
           <div class="bd"><div class="t">קניות</div><div class="m" id="libLists">—</div></div>
           <span class="chev">‹</span>
         </button>
+        <button class="row" data-lib="timers" style="width:100%;text-align:start">
+          <div class="bd"><div class="t">טיימרים</div><div class="m" id="libTimers">—</div></div>
+          <span class="chev">‹</span>
+        </button>
         <button class="row" data-lib="vault" style="width:100%;text-align:start">
           <div class="bd"><div class="t">כספת</div><div class="m">פתקים רגישים, מוצפנים בסיסמה</div></div>
           <span class="chev">‹</span>
@@ -1046,6 +1071,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
 
     <!-- ======================= מעבדת עיצוב ======================= -->
     <section class="sec" id="s-lab"><div id="labBody"></div></section>
+    <section class="sec" id="s-timers"><div id="timersBody"></div></section>
 
     <!-- ======================= הערות ======================= -->
     <section class="sec" id="s-notes">
@@ -1151,7 +1177,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.16 · 2026-12-02';
+const BUILD = '4.9.17 · 2026-12-06';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -2601,6 +2627,8 @@ const Store = (() => {
           if(!id(c.taskId)||typeof c.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(c.day)||localDay(new Date(c.day+'T12:00:00'))!==c.day)throw Error('תאריך ביצוע פגום בגיבוי');
         }else if(c.action==='shopping'){
           if(!id(c.listId)||!id(c.itemId)||typeof c.done!=='boolean')throw Error('פריט קנייה פגום בגיבוי');
+        }else if(c.action==='timerStart'){
+          if(!id(c.timerId))throw Error('טיימר פגום בגיבוי');
         }else throw Error('הגיבוי מכיל פעולת מכשיר שאינה נתמכת. עדכן את משימה לפני השחזור.');
       }
       return envelope.commands;
@@ -2610,6 +2638,8 @@ const Store = (() => {
       for(const c of commands){
         if(Object.prototype.hasOwnProperty.call(data.nativeApplied,c.id))continue;
         if(c.action==='shopping')this.updateItem(c.listId,c.itemId,{done:!!c.done});
+        /* טיימר שהתחיל מהווידג'ט: אותה שעת התחלה, כדי שהספירה תתאים לשל המעטפת */
+        else if(c.action==='timerStart'){if(typeof Timers!=='undefined')Timers.start(c.timerId,c.at,{quiet:true});}
         else if(c.action==='complete'){
           /* מזהה "מנה" (id@HHMM) מגיע מהתראה או וידג'ט של שעה אחת בהרגל רב-פעמי */
           const ref=this.doseRef(c.taskId),t=this.task(ref&&this.task(ref.id)?ref.id:c.taskId),at=c.at||Date.now();
@@ -3552,7 +3582,9 @@ const Native = (() => {
       events:Store.all.events.map(e=>({id:e.id,title:e.title,note:e.note||'',date:e.date,time:e.time,end:e.end,endDate:e.endDate||'',
         allDay:!!e.allDay,typeId:e.typeId,remindMin:e.remindMin,firedAt:e.rt?.firedAt||0})),
       // Old shells ignore this field; 1.8.4 schedules one reminder a day from it.
-      daily:typeof CheckIn!=='undefined'&&CheckIn.config().on?{time:CheckIn.config().time,title:CheckIn.TITLE,body:CheckIn.GENERIC}:null};
+      daily:typeof CheckIn!=='undefined'&&CheckIn.config().on?{time:CheckIn.config().time,title:CheckIn.TITLE,body:CheckIn.GENERIC}:null,
+      // טיימרים: 1.8.6 מתזמן את סוף הזמן ומציג וידג'ט שמתחיל את הראשון בנגיעה
+      timers:typeof Timers!=='undefined'?Timers.plan():null};
   }
   function publishAlarms(){return typeof A()?.syncAlarmPlan==='function'?A().syncAlarmPlan(JSON.stringify(alarmPlan())):A().syncAlarms(JSON.stringify(alarmList()));}
   /** כמה מופעים חושבו באמת לפני החיתוך. רק זה יודע אם נגענו בתקרה. */
@@ -3731,6 +3763,7 @@ const NativeState=(()=>{
    else if(action==='shopping'){if(Store.list(id)){UI.screen='lists';UI.openList=id;UI.render();}}
    else if(action==='notes'){UI.screen='notes';UI.openNote=null;UI.render();}
    else if(action==='lists'){UI.screen='lists';UI.openList=null;UI.render();}
+   else if(action==='timers'){UI.screen='timers';UI.render();}
    else if(action==='newEvent')window.__newEvent?.();else if(action==='new')window.__newTask?.();else if(action==='task')window.__openTask?.(id);else if(action==='event')window.__openEvent?.(id);else if(action==='checklist')window.__alarm?.(id);
    else{UI.section='today';UI.screen=null;UI.selDate=Plan.today();UI.tview='day';UI.render();}
   };
@@ -3789,7 +3822,7 @@ const UI = (() => {
   let openNote = null, noteQ = '';
   let addKind = 'search';      /* טופס הוספת מקום */
 
-  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון',
+  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון', timers:'טיימרים',
                          places:'מקומות', settings:'הגדרות', vault:'כספת', lab:'מעבדת עיצוב' };
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
@@ -4511,6 +4544,9 @@ const UI = (() => {
      ספרייה
      ==================================================================== */
   function renderLibrary(){
+    { const r = Timers.running()[0], p = Timers.presets()[0];
+      $('#libTimers').textContent = r ? '⏱ ' + r.label + ' · נותרו ' + Timers.left(r.endAt - Date.now())
+        : p ? p.label + ' · ' + Timers.dur(p.min) + ' · נגיעה אחת מתחילה' : 'ספירה לאחור בנגיעה אחת'; }
     $('#libNotes').textContent = Store.notes().length
       ? Store.notes().length + ' הערות' : 'אין עדיין';
     const items = Store.openItems().length;
@@ -5073,6 +5109,7 @@ const UI = (() => {
     if (screen === 'settings') return renderSettings();
     if (screen === 'vault')    return Vault.render();
     if (screen === 'lab')      return Lab.render();
+    if (screen === 'timers')   return Timers.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
     if (section === 'tasks')   return renderTasks();
@@ -9249,6 +9286,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       if (!id) return false;
       if (typeof id==='string'&&id.startsWith('cap_')){ window.__captureReview?.(); return true; }
       if (typeof id==='string'&&id.startsWith('d_')){ CheckIn.open(); return true; }
+      if (typeof id==='string'&&(id.startsWith('tm_')||id.startsWith('timer_'))){ Timers.check(); Modal.shut?.(); UI.closeAlert?.(); UI.screen='timers'; UI.render(); return true; }
       // A desktop notification keeps its original cycle even when a manual
       // checklist is renewed and the same reminder ID is reused.
       const reminderId=id,target={...ReminderLink.resolve(id),...meta};
@@ -11697,6 +11735,150 @@ const Lab=(()=>{
   return {init,render,current,set,LIST};
 })();
 
+/* טיימרים: ספירה לאחור שמתחילה בנגיעה אחת, בלי שאלות (למשל "בשרי לחלבי" — 6 שעות).
+   - מונה קטן בכותרת כל עוד טיימר רץ, שלא מסתיר את המסך.
+   - בסוף: התראה. ב־Android המעטפת (1.8.6+) מתזמנת אותה מתוך alarmPlan.timers,
+     כך שהיא מגיעה גם כשהאפליקציה סגורה; וידג'ט במסך הבית מתחיל טיימר בנגיעה.
+   - המצב נשמר במכשיר (כמו מעבדת העיצוב) ולא מסונכרן בין מכשירים. */
+const Timers=(()=>{
+  const KEY='mesima.timers',MAX_MIN=7*24*60;
+  const DEF=[{id:'meat',label:'בשרי לחלבי',min:360},{id:'h3',label:'3 שעות',min:180}];
+  const esc=s=>UI.esc(s??'');
+  const okP=p=>p&&typeof p.id==='string'&&p.id&&typeof p.label==='string'&&Number.isFinite(p.min)&&p.min>0&&p.min<=MAX_MIN;
+  const okR=r=>r&&typeof r.id==='string'&&Number.isFinite(r.startAt)&&Number.isFinite(r.endAt)&&r.endAt>r.startAt;
+  function load(){
+    try{const x=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(x&&Array.isArray(x.presets))return {presets:x.presets.filter(okP),running:(Array.isArray(x.running)?x.running:[]).filter(okR)};}catch{}
+    return {presets:DEF.map(p=>({...p})),running:[]};
+  }
+  let st=load();
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}try{if(typeof Native!=='undefined'&&Native.on)Native.sync();}catch{}paint();}
+  const presets=()=>st.presets.slice();
+  const preset=id=>st.presets.find(p=>p.id===id)||null;
+  const running=(now=Date.now())=>st.running.filter(r=>r.endAt>now).sort((a,b)=>a.endAt-b.endAt);
+  const isRunning=id=>running().some(r=>r.id===id);
+  function dur(min){const h=Math.floor(min/60),m=min%60;return h&&m?h+':'+String(m).padStart(2,'0')+' שעות':h?(h===1?'שעה':h===2?'שעתיים':h+' שעות'):m+' דקות';}
+  /** זמן שנותר: 5:42 (שעות:דקות), ובשעה האחרונה 42:10 (דקות:שניות) */
+  function left(ms){
+    const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+    return h?h+':'+String(m).padStart(2,'0'):m+':'+String(x).padStart(2,'0');
+  }
+  const hm=ms=>new Date(ms).toTimeString().slice(0,5);
+  /** מתחיל מיד. טיימר שכבר רץ לא מתאפס בטעות — מחזיר את הקיים. */
+  function start(id,at=Date.now(),{quiet=false}={}){
+    const p=preset(id);if(!p)return null;
+    const cur=running().find(r=>r.id===id);if(cur)return cur;
+    const r={id,label:p.label,min:p.min,startAt:at,endAt:at+p.min*60000};
+    if(r.endAt<=Date.now())return null;                 // פקודה ישנה מהווידג'ט שכבר עברה
+    st.running=st.running.filter(x=>x.id!==id&&x.endAt>Date.now()).concat(r);persist();
+    if(!quiet)UI.toast('⏱ '+p.label+' התחיל · נגמר ב־'+hm(r.endAt));
+    return r;
+  }
+  function stop(id){st.running=st.running.filter(r=>r.id!==id);persist();}
+  function restart(id){st.running=st.running.filter(r=>r.id!==id);return start(id);}
+  function savePreset(id,label,min){
+    label=String(label||'').trim().slice(0,40);min=Math.round(Number(min));
+    if(!label||!(min>0)||min>MAX_MIN)return null;
+    if(id&&preset(id)){Object.assign(preset(id),{label,min});}
+    else{id='t'+Date.now().toString(36);st.presets.push({id,label,min});}
+    persist();return id;
+  }
+  function removePreset(id){st.presets=st.presets.filter(p=>p.id!==id);st.running=st.running.filter(r=>r.id!==id);persist();}
+  function move(id,dir){const i=st.presets.findIndex(p=>p.id===id),j=i+dir;if(i<0||j<0||j>=st.presets.length)return;[st.presets[i],st.presets[j]]=[st.presets[j],st.presets[i]];persist();}
+  /** מה שהמעטפת צריכה: הראשון ברשימה הוא הטיימר של הווידג'ט */
+  function plan(){return {presets:st.presets.map(p=>({id:p.id,label:p.label,min:p.min})),running:running().map(r=>({id:r.id,label:r.label,startAt:r.startAt,endAt:r.endAt}))};}
+
+  /* ---------- מונה בכותרת ---------- */
+  function chip(){
+    let el=document.getElementById('timerChip');
+    if(!el){const gps=document.getElementById('gps');if(!gps)return null;
+      el=document.createElement('button');el.id='timerChip';el.className='tchip';el.type='button';el.hidden=true;
+      gps.parentNode.insertBefore(el,gps);}
+    return el;
+  }
+  function paint(){
+    const el=chip();if(!el)return;const list=running(),r=list[0];
+    el.hidden=!r;if(!r)return;
+    el.innerHTML=`<span aria-hidden="true">⏱</span> <b>${esc(left(r.endAt-Date.now()))}</b>${list.length>1?` <i>+${list.length-1}</i>`:''}`;
+    el.setAttribute('aria-label',r.label+' · נותרו '+left(r.endAt-Date.now()));
+    el.title=r.label+' · נגמר ב־'+hm(r.endAt);
+    if(UI.screen==='timers')renderLive();
+  }
+  /* ---------- סיום ---------- */
+  function check(){
+    const now=Date.now(),ended=st.running.filter(r=>r.endAt<=now);
+    if(!ended.length)return paint();
+    st.running=st.running.filter(r=>r.endAt>now);persist();
+    for(const r of ended){
+      // ב־Android המעטפת כבר הציגה התראה בזמן; כאן רק מסמנים שזה נגמר
+      if(typeof NativeState!=='undefined'&&NativeState.available()){if(now-r.endAt<5*60000)UI.toast('⏱ '+r.label+' הסתיים');}
+      else if(now-r.endAt<12*3600000)Alerts.fire({id:'timer_'+r.id,title:'⏱ '+r.label+' הסתיים',note:'',rt:{}},'עברו '+dur(r.min||Math.round((r.endAt-r.startAt)/60000))+' · התחיל ב־'+hm(r.startAt),'timer',{kind:'timer'});
+    }
+  }
+
+  /* ---------- מסך ---------- */
+  function renderLive(){
+    for(const el of document.querySelectorAll('[data-tleft]')){const r=running().find(x=>x.id===el.dataset.tleft);if(r)el.textContent=left(r.endAt-Date.now());}
+  }
+  function render(){
+    const box=document.getElementById('timersBody');if(!box)return;
+    const run=running(),old=nativeOld();
+    box.innerHTML=`
+      ${run.length?`<h2 class="sh">רץ עכשיו</h2>${run.map(r=>`<div class="trun" data-tid="${esc(r.id)}">
+          <div class="tbig" data-tleft="${esc(r.id)}">${esc(left(r.endAt-Date.now()))}</div>
+          <div class="bd"><div class="t">${esc(r.label)}</div><div class="m">התחיל ב־${hm(r.startAt)} · נגמר ב־${hm(r.endAt)}</div></div>
+          <div class="tacts"><button class="btn" data-tact="restart">מההתחלה</button><button class="btn" data-tact="stop">עצור</button></div>
+        </div>`).join('')}`:''}
+      <h2 class="sh">${run.length?'טיימרים':'נגיעה אחת מתחילה'}</h2>
+      <div class="tgrid">${st.presets.map((p,i)=>{const on=run.some(r=>r.id===p.id);return `<div class="tpre${on?' on':''}" data-tid="${esc(p.id)}">
+          <button class="tgo" data-tact="go" aria-label="${on?'רץ':'התחל'} ${esc(p.label)}"><span class="tl">${esc(p.label)}</span><span class="td">${esc(dur(p.min))}</span><span class="ts">${on?'רץ עכשיו':i===0?'▶ התחל · גם בווידג׳ט':'▶ התחל'}</span></button>
+          <button class="hbtn sm" data-tact="menu" aria-label="עוד">⋯</button></div>`;}).join('')}
+        <button class="tpre add" data-tact="new"><span class="tl">+ טיימר חדש</span></button></div>
+      <div class="ex" style="margin-top:14px">בסוף הזמן תגיע התראה. הטיימר הראשון ברשימה הוא זה שמתחיל מהווידג'ט במסך הבית (משימה · טיימר).</div>
+      ${old?'<div class="ex warn">להתראה כשהאפליקציה סגורה ולווידג\'ט צריך את גרסת Android 1.8.6 ומעלה.</div>':''}`;
+  }
+  /** מעטפת Android שלא מכירה טיימרים (לפני 1.8.6): אין התראה כשהאפליקציה סגורה */
+  function nativeOld(){
+    if(typeof Native==='undefined'||!Native.on)return false;
+    const v=Native.version();if(!v)return true;
+    const a=v.split('.').map(Number),b=[1,8,6];
+    for(let i=0;i<3;i++){if((a[i]||0)!==b[i])return (a[i]||0)<b[i];}return false;
+  }
+  function editor(p){
+    const h=p?Math.floor(p.min/60):6,m=p?p.min%60:0;
+    Modal.open({title:p?'עריכת טיימר':'טיימר חדש',body:`
+      <div style="margin-bottom:14px"><label>שם</label><input type="text" id="tmName" value="${p?esc(p.label):''}" placeholder="למשל: בשרי לחלבי" autocomplete="off" maxlength="40"></div>
+      <div style="display:flex;gap:10px"><div style="flex:1"><label>שעות</label><input type="number" id="tmH" min="0" max="168" value="${h}" inputmode="numeric"></div>
+      <div style="flex:1"><label>דקות</label><input type="number" id="tmM" min="0" max="59" value="${m}" inputmode="numeric"></div></div>`,
+      buttons:[{label:'ביטול',act:()=>Modal.shut()},{label:'שמור',kind:'p',act:()=>{
+        const name=document.getElementById('tmName').value,min=(+document.getElementById('tmH').value||0)*60+(+document.getElementById('tmM').value||0);
+        if(!String(name).trim()){UI.toast('צריך שם');return;}if(!(min>0)){UI.toast('צריך זמן');return;}
+        savePreset(p?.id,name,min);Modal.shut();UI.render();}}]});
+  }
+  function menu(p){
+    const i=st.presets.indexOf(p);
+    Modal.open({title:p.label,body:`<div class="ex">${esc(dur(p.min))}</div>`,buttons:[
+      ...(i>0?[{label:'הפוך לראשון (לווידג׳ט)',act:()=>{while(st.presets.indexOf(p)>0)move(p.id,-1);Modal.shut();UI.render();}}]:[]),
+      {label:'ערוך',act:()=>{Modal.shut();editor(p);}},
+      {label:'מחק',act:()=>{removePreset(p.id);Modal.shut();UI.render();UI.toast('הטיימר נמחק');}}]});
+  }
+  function init(){
+    paint();setInterval(check,5000);
+    document.addEventListener('visibilitychange',check);
+    document.addEventListener('click',e=>{
+      if(e.target.closest('#timerChip')){Modal.shut?.();UI.screen='timers';UI.render();return;}
+      const a=e.target.closest('[data-tact]');if(!a||!a.closest('#timersBody'))return;
+      const id=a.closest('[data-tid]')?.dataset.tid,act=a.dataset.tact,p=id&&preset(id);
+      if(act==='new')return editor(null);
+      if(act==='go'){if(isRunning(id)){UI.toast('כבר רץ · נגמר ב־'+hm(running().find(r=>r.id===id).endAt));return;}start(id);UI.render();return;}
+      if(act==='stop'){stop(id);UI.toast('הטיימר נעצר');UI.render();return;}
+      if(act==='restart'){restart(id);UI.render();return;}
+      if(act==='menu'&&p)return menu(p);
+    });
+  }
+  return {init,render,nativeOld,paint,check,start,stop,restart,presets,preset,running,isRunning,savePreset,removePreset,plan,left,dur};
+})();
+
 /* מטרות היום: עד 3 מטרות על, ורשימת "גם היום" למשימות פחות חשובות.
    הנתונים יושבים על המשימה עצמה (planned + focus), ולכן מסתנכרנים,
    נראים בוידג'ט ונספרים בסיכום היום כמו כל משימה אחרת. */
@@ -11844,6 +12026,7 @@ const Goals=(()=>{
 VaultHistory.init();
 Vault.init();
 Lab.init();
+Timers.init();
 HabitView.init();
 CheckIn.init();
 Goals.init();

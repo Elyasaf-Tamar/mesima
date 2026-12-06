@@ -22,6 +22,7 @@ open class MesimaWidget:AppWidgetProvider(){
   fun date(day:String)=runCatching{LocalDate.parse(day).format(dateFormat)}.getOrDefault(day)
   fun updateAll(c:Context){
    val m=AppWidgetManager.getInstance(c)
+   runCatching{TimerWidget.updateAll(c)}
    WidgetPrefs.providers.forEach{(cls,kind)->val ids=m.getAppWidgetIds(ComponentName(c,cls));ids.forEach{render(c,m,it,kind)};if(ids.isNotEmpty())m.notifyAppWidgetViewDataChanged(ids,R.id.widget_list)}
   }
   fun render(c:Context,m:AppWidgetManager,id:Int,kind:String){

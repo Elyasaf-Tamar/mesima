@@ -28,6 +28,8 @@ object NativeRepo {
   android.os.Handler(android.os.Looper.getMainLooper()).post{android.widget.Toast.makeText(c,message,android.widget.Toast.LENGTH_LONG).show()}
   false
  }
+ /** Queue one command for the page (used by widget timers). */
+ @Synchronized fun enqueue(c:Context,command:JSONObject):Boolean{val commands=pending(c);commands.put(command);return savePending(c,commands)}
  fun task(c:Context,id:String)=objects(snapshot(c).optJSONArray("tasks")?:JSONArray()).find{it.optString("id")==id}
  @Synchronized fun save(c:Context,text:String){
   Payloads.bytes(text);val o=JSONObject(text);require(o.optInt("schema")==1&&o.optJSONArray("tasks")!=null)
