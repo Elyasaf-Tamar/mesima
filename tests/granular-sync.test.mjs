@@ -59,7 +59,7 @@ test('schema-1 migration preserves deletions inside arrays, logs, parts and enti
   edited.lists[0].items.splice(0,1);edited.tasks[0].parentIds=[];edited.tasks[0].parentId=null;
   delete edited.notes[0].parts.p;edited.events=[];
   const removed=L.capture(old,edited,'phone'),upgraded=M.merge(removed,old),out=M.materialize(upgraded,initial);
-  assert.equal(upgraded.schema,3);assert.deepEqual(plain(out.lists[0].items.map(x=>x.id)),['b','d']);
+  assert.equal(upgraded.schema,4);assert.deepEqual(plain(out.lists[0].items.map(x=>x.id)),['b','d']);
   assert.deepEqual(plain(out.tasks[0].parentIds),[]);assert.deepEqual(plain(out.notes[0].parts),{});
   const recaptured=M.capture(upgraded,out,'new-client');assert.deepEqual(plain(M.materialize(M.merge(recaptured,old),initial)),plain(out));
   const gone=plain(edited);gone.tasks=[];const deleted=L.capture(removed,gone,'phone');
@@ -90,7 +90,7 @@ test('old client refuses schema 2 after a conflicting upload and never overwrite
   vm.runInContext(legacySource+';this.cloud=CloudSync',context);
   await context.cloud.run();assert.equal(uploads,1);assert.equal(patches,1);
   await context.cloud.run();assert.equal(uploads,1);assert.equal(patches,1);assert.match(context.cloud.info().message,/סנכרון לא תקינים/);
-  assert.throws(()=>M.validate({schema:4,clock:0,records:{}}),/עדכן.*בכל המכשירים/);
+  assert.throws(()=>M.validate({schema:5,clock:0,records:{}}),/עדכן.*בכל המכשירים/);
 });
 
 // Frozen 4.9.3 client (d3628fd). It marks records of collections it does not
@@ -100,7 +100,7 @@ test('4.9.3 cannot read schema 3 sync, so it can no longer tombstone the vault',
   const old=model(fs.readFileSync(new URL('./fixtures/sync-4.9.3.js',import.meta.url),'utf8'));
   const data={...db(),vaultKeys:[{id:'k1',pw:'{"v":1}',rc:'{"v":1}',createdAt:1,updatedAt:1}],secrets:[{id:'s1',keyId:'k1',box:'iv.ct',createdAt:1,updatedAt:1}]};
   const state=M.capture(M.empty(),data,'phone');
-  assert.equal(state.schema,3);
+  assert.equal(state.schema,4);
   assert.throws(()=>old.validate(plain(state)),/גרסה חדשה יותר/);
   // The hazard itself, kept as documentation: a 4.9.3 capture over schema-2 data kills unknown records.
   const killed=old.capture(plain({...state,schema:2}),db(),'pc');
@@ -134,7 +134,39 @@ test('records of a collection this version does not know are never tombstoned; a
 test('changing the synced collections requires bumping the sync schema',()=>{
   const schema=+source.match(/const SCHEMA=(\d+);/)[1];
   const list=JSON.parse(source.match(/const collections=(\[[^\]]*\]);/)[1].replace(/'/g,'"'));
-  const frozen={3:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets']};
+  const frozen={3:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets'],
+    4:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers']};
   assert.ok(frozen[schema],'new SCHEMA: add its collection list to this test');
   assert.deepEqual(list,frozen[schema],'collections changed: bump SCHEMA in 14-sync.js and record the new list here');
+});
+
+// 4.9.18 adds the synced "timers" collection with schema 4. 4.9.11 still marked
+// records of unknown collections as deleted, which would stop a running timer.
+test('timers sync between devices, and pre-4.9.18 clients cannot read schema 4',()=>{
+  const at=Date.UTC(2026,11,6,18,28),end=at+6*3600000;
+  const phone={...db(),timers:[{id:'meat',label:'בשרי לחלבי',min:360,order:0,startAt:at,endAt:end},{id:'h3',label:'3 שעות',min:180,order:1}]};
+  const base=M.capture(M.empty(),phone,'phone');
+  for(const name of ['sync-4.9.11.js','sync-4.9.16.js']){
+    const old=model(fs.readFileSync(new URL('./fixtures/'+name,import.meta.url),'utf8'));
+    assert.throws(()=>old.validate(plain(base)),/גרסה חדשה יותר/,name+' is locked out');
+  }
+  // The hazard the bump prevents: a 4.9.11 capture over the same data as schema 3 kills the timer.
+  const v11=model(fs.readFileSync(new URL('./fixtures/sync-4.9.11.js',import.meta.url),'utf8'));
+  assert.equal(v11.capture(plain({...base,schema:3}),db(),'pc').records['timers/meat'].fields._alive.value,false);
+  // PC receives the running timer.
+  const pc=M.materialize(base,db());
+  assert.equal(pc.timers.find(t=>t.id==='meat').endAt,end);
+  // PC renames it while the phone stops nothing: the start survives.
+  const pcEdit=plain(pc);pcEdit.timers.find(t=>t.id==='meat').label='בשר→חלב';
+  const merged=M.merge(base,M.capture(base,pcEdit,'pc')),out=M.materialize(merged,db());
+  const meat=out.timers.find(t=>t.id==='meat');
+  assert.equal(meat.label,'בשר→חלב');assert.equal(meat.startAt,at);assert.equal(meat.endAt,end);
+  // A device that writes the default presets before its first sync cannot stop it.
+  const fresh={...db(),timers:[{id:'meat',label:'בשרי לחלבי',min:360,order:0},{id:'h3',label:'3 שעות',min:180,order:1}]};
+  const late=M.materialize(M.merge(base,M.capture(M.empty(),fresh,'laptop')),db());
+  assert.equal(late.timers.find(t=>t.id==='meat').endAt,end,'defaults written offline do not erase a running start');
+  // A stop on one device reaches the other.
+  const stopped=plain(pc);stopped.timers.find(t=>t.id==='meat').stoppedAt=at+60000;
+  const after=M.materialize(M.merge(base,M.capture(base,stopped,'pc')),db());
+  assert.equal(after.timers.find(t=>t.id==='meat').stoppedAt,at+60000);
 });

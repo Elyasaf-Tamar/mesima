@@ -2,24 +2,22 @@
    - מונה קטן בכותרת כל עוד טיימר רץ, שלא מסתיר את המסך.
    - בסוף: התראה. ב־Android המעטפת (1.8.6+) מתזמנת אותה מתוך alarmPlan.timers,
      כך שהיא מגיעה גם כשהאפליקציה סגורה; וידג'ט במסך הבית מתחיל טיימר בנגיעה.
-   - המצב נשמר במכשיר (כמו מעבדת העיצוב) ולא מסונכרן בין מכשירים. */
+   - מסונכרן בין הטלפון למחשב (אוסף timers בסנכרון, סכמה 4). */
 const Timers=(()=>{
-  const KEY='mesima.timers',MAX_MIN=7*24*60;
-  const DEF=[{id:'meat',label:'בשרי לחלבי',min:360},{id:'h3',label:'3 שעות',min:180}];
+  const OLD='mesima.timers',FIRED='mesima.timers.fired',MAX_MIN=7*24*60;
+  const DEF=[{id:'meat',label:'בשרי לחלבי',min:360,order:0},{id:'h3',label:'3 שעות',min:180,order:1}];
   const esc=s=>UI.esc(s??'');
-  const okP=p=>p&&typeof p.id==='string'&&p.id&&typeof p.label==='string'&&Number.isFinite(p.min)&&p.min>0&&p.min<=MAX_MIN;
-  const okR=r=>r&&typeof r.id==='string'&&Number.isFinite(r.startAt)&&Number.isFinite(r.endAt)&&r.endAt>r.startAt;
-  function load(){
-    try{const x=JSON.parse(localStorage.getItem(KEY)||'null');
-      if(x&&Array.isArray(x.presets))return {presets:x.presets.filter(okP),running:(Array.isArray(x.running)?x.running:[]).filter(okR)};}catch{}
-    return {presets:DEF.map(p=>({...p})),running:[]};
-  }
-  let st=load();
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}try{if(typeof Native!=='undefined'&&Native.on)Native.sync();}catch{}paint();}
-  const presets=()=>st.presets.slice();
-  const preset=id=>st.presets.find(p=>p.id===id)||null;
-  const running=(now=Date.now())=>st.running.filter(r=>r.endAt>now).sort((a,b)=>a.endAt-b.endAt);
+  /* מסונכרן בין המכשירים (אוסף timers). טיימר "רץ" כשיש לו התחלה, הסוף בעתיד,
+     והוא לא נעצר אחרי שהתחיל. שום דבר לא מוחק התחלה כשהזמן עובר — רק עצירה
+     מפורשת של המשתמש — כך ששעון לא מדויק במכשיר אחר לא יכול לעצור טיימר. */
+  const rows=()=>Store.timers().slice().sort((a,b)=>(a.order-b.order)||a.id.localeCompare(b.id));
+  const presets=()=>Store.timers().length?rows():DEF.map(p=>({...p}));
+  const preset=id=>presets().find(p=>p.id===id)||null;
+  const on=(t,now)=>Number.isFinite(t.startAt)&&t.endAt>now&&!(t.stoppedAt>=t.startAt);
+  const running=(now=Date.now())=>Store.timers().filter(t=>on(t,now)).map(t=>({id:t.id,label:t.label,min:Math.round((t.endAt-t.startAt)/60000),startAt:t.startAt,endAt:t.endAt})).sort((a,b)=>a.endAt-b.endAt);
   const isRunning=id=>running().some(r=>r.id===id);
+  /** ברירות המחדל נכתבות רק כשמשנים משהו, עם מזהים קבועים — שני מכשירים שיוצרים אותן מקבלים אותה רשומה */
+  function materialize(){if(!Store.timers().length)Store.putTimers(DEF.map(p=>({...p})));}
   function dur(min){const h=Math.floor(min/60),m=min%60;return h&&m?h+':'+String(m).padStart(2,'0')+' שעות':h?(h===1?'שעה':h===2?'שעתיים':h+' שעות'):m+' דקות';}
   /** זמן שנותר: 5:42 (שעות:דקות), ובשעה האחרונה 42:10 (דקות:שניות) */
   function left(ms){
@@ -31,25 +29,36 @@ const Timers=(()=>{
   function start(id,at=Date.now(),{quiet=false}={}){
     const p=preset(id);if(!p)return null;
     const cur=running().find(r=>r.id===id);if(cur)return cur;
-    const r={id,label:p.label,min:p.min,startAt:at,endAt:at+p.min*60000};
-    if(r.endAt<=Date.now())return null;                 // פקודה ישנה מהווידג'ט שכבר עברה
-    st.running=st.running.filter(x=>x.id!==id&&x.endAt>Date.now()).concat(r);persist();
-    if(!quiet)UI.toast('⏱ '+p.label+' התחיל · נגמר ב־'+hm(r.endAt));
-    return r;
+    const endAt=at+p.min*60000;if(endAt<=Date.now())return null;   // פקודה ישנה מהווידג'ט שכבר עברה
+    materialize();Store.putTimer(id,{startAt:at,endAt});paint();
+    if(!quiet)UI.toast('⏱ '+p.label+' התחיל · נגמר ב־'+hm(endAt));
+    return running().find(r=>r.id===id)||null;
   }
-  function stop(id){st.running=st.running.filter(r=>r.id!==id);persist();}
-  function restart(id){st.running=st.running.filter(r=>r.id!==id);return start(id);}
+  function stop(id){if(!isRunning(id))return;Store.putTimer(id,{stoppedAt:Date.now()});paint();}
+  function restart(id){const p=preset(id);if(!p)return null;materialize();const at=Date.now();Store.putTimer(id,{startAt:at,endAt:at+p.min*60000});paint();UI.toast('⏱ '+p.label+' התחיל מחדש · נגמר ב־'+hm(at+p.min*60000));return running().find(r=>r.id===id);}
   function savePreset(id,label,min){
     label=String(label||'').trim().slice(0,40);min=Math.round(Number(min));
-    if(!label||!(min>0)||min>MAX_MIN)return null;
-    if(id&&preset(id)){Object.assign(preset(id),{label,min});}
-    else{id='t'+Date.now().toString(36);st.presets.push({id,label,min});}
-    persist();return id;
+    if(!label||!(min>0)||min>MAX_MIN)return null;materialize();
+    if(id&&preset(id))Store.putTimer(id,{label,min});
+    else{id='t'+Date.now().toString(36);Store.putTimer(id,{label,min,order:Math.max(-1,...Store.timers().map(t=>t.order))+1});}
+    return id;
   }
-  function removePreset(id){st.presets=st.presets.filter(p=>p.id!==id);st.running=st.running.filter(r=>r.id!==id);persist();}
-  function move(id,dir){const i=st.presets.findIndex(p=>p.id===id),j=i+dir;if(i<0||j<0||j>=st.presets.length)return;[st.presets[i],st.presets[j]]=[st.presets[j],st.presets[i]];persist();}
+  function removePreset(id){materialize();Store.removeTimer(id);paint();}
+  function makeFirst(id){materialize();const list=rows();Store.putTimers(list.map(t=>({id:t.id,order:t.id===id?0:list.indexOf(t)+1})));}
   /** מה שהמעטפת צריכה: הראשון ברשימה הוא הטיימר של הווידג'ט */
-  function plan(){return {presets:st.presets.map(p=>({id:p.id,label:p.label,min:p.min})),running:running().map(r=>({id:r.id,label:r.label,startAt:r.startAt,endAt:r.endAt}))};}
+  function plan(){return {presets:presets().map(p=>({id:p.id,label:p.label,min:p.min})),running:running().map(r=>({id:r.id,label:r.label,startAt:r.startAt,endAt:r.endAt}))};}
+  /** 4.9.17 שמר טיימרים רק במכשיר: עוברים לאוסף המסונכרן בלי לעצור טיימר שרץ */
+  function migrate(){
+    let old;try{old=JSON.parse(localStorage.getItem(OLD)||'null');}catch{old=null;}
+    if(!old||!Array.isArray(old.presets))return;
+    const now=Date.now(),have=new Set(Store.timers().map(t=>t.id)),add=[];
+    if(!Store.timers().length)for(const p of DEF)if(!old.presets.some(x=>x.id===p.id))add.push({...p});
+    old.presets.forEach((p,i)=>{if(p&&typeof p.id==='string'&&!have.has(p.id)&&p.min>0)add.push({id:p.id,label:String(p.label||'טיימר'),min:p.min,order:i});});
+    if(add.length)Store.putTimers(add);
+    for(const r of Array.isArray(old.running)?old.running:[])
+      if(r&&r.endAt>now&&Number.isFinite(r.startAt)&&!isRunning(r.id)&&Store.timers().some(t=>t.id===r.id))Store.putTimer(r.id,{startAt:r.startAt,endAt:r.endAt});
+    try{localStorage.removeItem(OLD);}catch{}
+  }
 
   /* ---------- מונה בכותרת ---------- */
   function chip(){
@@ -68,15 +77,19 @@ const Timers=(()=>{
     if(UI.screen==='timers')renderLive();
   }
   /* ---------- סיום ---------- */
+  function fired(){try{return JSON.parse(localStorage.getItem(FIRED)||'{}')||{};}catch{return {};}}
   function check(){
-    const now=Date.now(),ended=st.running.filter(r=>r.endAt<=now);
-    if(!ended.length)return paint();
-    st.running=st.running.filter(r=>r.endAt>now);persist();
-    for(const r of ended){
-      // ב־Android המעטפת כבר הציגה התראה בזמן; כאן רק מסמנים שזה נגמר
-      if(typeof NativeState!=='undefined'&&NativeState.available()){if(now-r.endAt<5*60000)UI.toast('⏱ '+r.label+' הסתיים');}
-      else if(now-r.endAt<12*3600000)Alerts.fire({id:'timer_'+r.id,title:'⏱ '+r.label+' הסתיים',note:'',rt:{}},'עברו '+dur(r.min||Math.round((r.endAt-r.startAt)/60000))+' · התחיל ב־'+hm(r.startAt),'timer',{kind:'timer'});
+    paint();const now=Date.now(),seen=fired();let dirty=false;
+    for(const t of Store.timers()){
+      if(!Number.isFinite(t.startAt)||t.endAt>now||t.stoppedAt>=t.startAt||seen[t.id]===t.endAt)continue;
+      seen[t.id]=t.endAt;dirty=true;
+      if(now-t.endAt>12*3600000)continue;                  // נגמר מזמן — לא מתריעים באיחור
+      const min=Math.round((t.endAt-t.startAt)/60000);
+      // ב־Android המעטפת כבר התריעה בזמן; כאן רק מראים שזה נגמר
+      if(typeof NativeState!=='undefined'&&NativeState.available()){if(now-t.endAt<5*60000)UI.toast('⏱ '+t.label+' הסתיים');}
+      else Alerts.fire({id:'timer_'+t.id,title:'⏱ '+t.label+' הסתיים',note:'',rt:{}},'עברו '+dur(min)+' · התחיל ב־'+hm(t.startAt),'timer',{kind:'timer'});
     }
+    if(dirty)try{localStorage.setItem(FIRED,JSON.stringify(seen));}catch{}
   }
 
   /* ---------- מסך ---------- */
@@ -93,7 +106,7 @@ const Timers=(()=>{
           <div class="tacts"><button class="btn" data-tact="restart">מההתחלה</button><button class="btn" data-tact="stop">עצור</button></div>
         </div>`).join('')}`:''}
       <h2 class="sh">${run.length?'טיימרים':'נגיעה אחת מתחילה'}</h2>
-      <div class="tgrid">${st.presets.map((p,i)=>{const on=run.some(r=>r.id===p.id);return `<div class="tpre${on?' on':''}" data-tid="${esc(p.id)}">
+      <div class="tgrid">${presets().map((p,i)=>{const on=run.some(r=>r.id===p.id);return `<div class="tpre${on?' on':''}" data-tid="${esc(p.id)}">
           <button class="tgo" data-tact="go" aria-label="${on?'רץ':'התחל'} ${esc(p.label)}"><span class="tl">${esc(p.label)}</span><span class="td">${esc(dur(p.min))}</span><span class="ts">${on?'רץ עכשיו':i===0?'▶ התחל · גם בווידג׳ט':'▶ התחל'}</span></button>
           <button class="hbtn sm" data-tact="menu" aria-label="עוד">⋯</button></div>`;}).join('')}
         <button class="tpre add" data-tact="new"><span class="tl">+ טיימר חדש</span></button></div>
@@ -119,14 +132,14 @@ const Timers=(()=>{
         savePreset(p?.id,name,min);Modal.shut();UI.render();}}]});
   }
   function menu(p){
-    const i=st.presets.indexOf(p);
+    const i=presets().findIndex(x=>x.id===p.id);
     Modal.open({title:p.label,body:`<div class="ex">${esc(dur(p.min))}</div>`,buttons:[
-      ...(i>0?[{label:'הפוך לראשון (לווידג׳ט)',act:()=>{while(st.presets.indexOf(p)>0)move(p.id,-1);Modal.shut();UI.render();}}]:[]),
+      ...(i>0?[{label:'הפוך לראשון (לווידג׳ט)',act:()=>{makeFirst(p.id);Modal.shut();UI.render();}}]:[]),
       {label:'ערוך',act:()=>{Modal.shut();editor(p);}},
       {label:'מחק',act:()=>{removePreset(p.id);Modal.shut();UI.render();UI.toast('הטיימר נמחק');}}]});
   }
   function init(){
-    paint();setInterval(check,5000);
+    migrate();paint();setInterval(check,5000);Store.onChange?.(()=>paint());
     document.addEventListener('visibilitychange',check);
     document.addEventListener('click',e=>{
       if(e.target.closest('#timerChip')){Modal.shut?.();UI.screen='timers';UI.render();return;}

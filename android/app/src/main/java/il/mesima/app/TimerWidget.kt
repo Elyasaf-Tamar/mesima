@@ -23,8 +23,15 @@ class TimerWidget:AppWidgetProvider(){
    val m=AppWidgetManager.getInstance(c);m.getAppWidgetIds(ComponentName(c,TimerWidget::class.java)).forEach{render(c,m,it)}
   }
   fun span(min:Int)=if(min%60==0)"${min/60}:00" else "${min/60}:${(min%60).toString().padStart(2,'0')}"
+  /** 2×1 (between other widgets) gets the compact layout; 2×2 and up the large one.
+   * Android 12+ picks by the actual size; older versions by the reported height. */
   fun render(c:Context,m:AppWidgetManager,id:Int){
-   val v=RemoteViews(c.packageName,R.layout.timer_widget);val now=System.currentTimeMillis()
+   val small=views(c,id,R.layout.timer_widget_small);val large=views(c,id,R.layout.timer_widget)
+   if(android.os.Build.VERSION.SDK_INT>=31)m.updateAppWidget(id,RemoteViews(mapOf(android.util.SizeF(60f,30f) to small,android.util.SizeF(60f,110f) to large)))
+   else m.updateAppWidget(id,if(m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,40)<100)small else large)
+  }
+  private fun views(c:Context,id:Int,layout:Int):RemoteViews{
+   val v=RemoteViews(c.packageName,layout);val now=System.currentTimeMillis();val compact=layout==R.layout.timer_widget_small
    val preset=TimerStore.presets(Sched.rules(c)).first();val run=TimerStore.running(c,now)
    val r=run.find{it.optString("id")==preset.optString("id")}?:run.firstOrNull()
    if(r==null){
@@ -41,14 +48,15 @@ class TimerWidget:AppWidgetProvider(){
     v.setChronometer(R.id.timer_clock,SystemClock.elapsedRealtime()+(end-now),null,true)
     v.setChronometerCountDown(R.id.timer_clock,true)
     val hm=Instant.ofEpochMilli(end).atZone(ZoneId.systemDefault()).toLocalTime().toString().take(5)
-    v.setTextViewText(R.id.timer_sub,"נגמר ב־$hm"+if(run.size>1)" · ועוד ${run.size-1}" else "")
+    v.setTextViewText(R.id.timer_sub,(if(compact)"עד " else "נגמר ב־")+hm+if(run.size>1)" · ועוד ${run.size-1}" else "")
     val open=Intent(c,MainActivity::class.java).setData(Uri.parse("mesima-timer://open/$id")).putExtra("widgetAction","timers").putExtra("widgetId","").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     v.setOnClickPendingIntent(R.id.timer_root,PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,MesimaWidget.launchOptions()))
    }
-   m.updateAppWidget(id,v)
+   return v
   }
  }
  override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){ids.forEach{render(c,m,it)}}
+ override fun onAppWidgetOptionsChanged(c:Context,m:AppWidgetManager,id:Int,b:android.os.Bundle){render(c,m,id)}
 }
 
 class TimerActionReceiver:BroadcastReceiver(){

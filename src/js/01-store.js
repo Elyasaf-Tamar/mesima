@@ -1,7 +1,7 @@
 const Store = (() => {
   const KEY = 'mesima.v1';
   const seed = () => ({ v:5, tasks:[], places:[], lists:[], events:[], notes:[],
-                        eventTypes:[], links:[], completions:[], reflections:[], captures:[], vaultKeys:[], secrets:[],
+                        eventTypes:[], links:[], completions:[], reflections:[], captures:[], vaultKeys:[], secrets:[], timers:[],
                         prefs:{ vib:true, snd:true, geo:false, notif:false, noteZoom:1, captureReview:'20:30', captureStart:true } });
 
   function localDay(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -16,7 +16,7 @@ const Store = (() => {
   } catch(e){ data = seed(); }
   function normalize(input){
     const data = Object.assign(seed(), input);
-    for(const key of ['tasks','places','lists','events','notes','eventTypes','links','completions','reflections','captures','vaultKeys','secrets']){
+    for(const key of ['tasks','places','lists','events','notes','eventTypes','links','completions','reflections','captures','vaultKeys','secrets','timers']){
       if(input[key] !== undefined && !Array.isArray(input[key])) throw new Error('מבנה גיבוי לא תקין');
       if(!Array.isArray(data[key])) data[key]=[];
       if(data[key].some(x=>!x || typeof x!=='object' || Array.isArray(x))) throw new Error('פריט פגום בגיבוי');
@@ -26,6 +26,11 @@ const Store = (() => {
     data.captures = data.captures.filter(c=>typeof c.id==='string'&&c.id&&typeof c.text==='string').map(c=>({...c,
       state:['inbox','info','task','note','done'].includes(c.state)?c.state:'inbox',
       createdAt:Number.isFinite(c.createdAt)?c.createdAt:Date.now(),updatedAt:Number.isFinite(c.updatedAt)?c.updatedAt:(Number.isFinite(c.createdAt)?c.createdAt:Date.now())}));
+    // Timers: a preset plus its last start. "Running" is derived (endAt in the future
+    // and not stopped after it started), so an expired timer never has to be cleared.
+    data.timers = data.timers.filter(x=>typeof x.id==='string'&&x.id&&typeof x.label==='string'&&Number.isFinite(x.min)&&x.min>0&&x.min<=10080)
+      .map(x=>{const o={id:x.id,label:x.label.slice(0,40),min:Math.round(x.min),order:Number.isFinite(x.order)?x.order:0};
+        for(const k of ['startAt','endAt','stoppedAt'])if(Number.isFinite(x[k])&&x[k]>0)o[k]=x[k];return o;});
     data.vaultKeys = data.vaultKeys.filter(k=>typeof k.id==='string'&&k.id&&typeof k.pw==='string'&&typeof k.rc==='string');
     data.secrets = data.secrets.filter(x=>typeof x.id==='string'&&x.id&&typeof x.keyId==='string'&&typeof x.box==='string').map(x=>({...x,createdAt:Number.isFinite(x.createdAt)?x.createdAt:Date.now()}));
   /* מיגרציות */
@@ -724,6 +729,14 @@ const Store = (() => {
       }return false;
     },
     completionsFor(day){return data.completions.filter(x=>x.active&&x.day===day).sort((a,b)=>(a.at||0)-(b.at||0)||a.id.localeCompare(b.id));},
+    timers(){ return data.timers; },
+    putTimer(id,patch){
+      if(typeof id!=='string'||!id)return null;let t=data.timers.find(x=>x.id===id);
+      if(!t){t={id,label:'',min:60,order:data.timers.length};data.timers.push(t);}
+      Object.assign(t,patch);save();return t;
+    },
+    putTimers(rows){for(const r of rows){const t=data.timers.find(x=>x.id===r.id);if(t)Object.assign(t,r);else data.timers.push({...r});}save();},
+    removeTimer(id){data.timers=data.timers.filter(x=>x.id!==id);save();},
     reflection(kind,key){return data.reflections.find(x=>x.id===kind+':'+key)?.text||'';},
     setReflection(kind,key,text){
       if(!['day','week'].includes(kind)||!/^\d{4}-\d{2}-\d{2}$/.test(key))throw Error('תאריך סיכום לא תקין');
