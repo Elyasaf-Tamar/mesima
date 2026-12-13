@@ -72,7 +72,7 @@ const HabitView=(()=>{
         <div class="hstat"><b>${pct(s.rate30)}</b><small>30 ימים</small></div>
         <div class="hstat"><b>${s.done}</b><small>פעמים</small></div>
       </div>
-      ${Store.isPaused(t)?`<div class="hpause">⏸ ${esc(Store.pauseLabel(t))}. אין תזכורות, וההרגל לא מופיע ב"היום". הרצף נשמר.</div>`:''}
+      ${Store.isPaused(t)?`<div class="hpause">${esc(Store.pauseLabel(t))}. אין תזכורות, וההרגל לא מופיע ב"היום". הרצף נשמר.</div>`:''}
       <div class="ex hmsg">${s.todayState==='done'?'היום כבר סומן. ':s.todayState==='today'?'היום עוד פתוח. ':''}${
         s.current?'שמור על הרצף: '+days(s.current)+'.':s.missed.length?'הרצף יתחיל מחדש בסימון הבא.':'עוד לא התחלת רצף.'}</div>
       <div id="hCal">${grid(t)}</div>

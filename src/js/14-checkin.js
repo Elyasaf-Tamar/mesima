@@ -60,7 +60,7 @@ const CheckIn=(()=>{
   function goalsLine(day){
     if(typeof Goals==='undefined')return '';
     const {top}=Store.dayGoals(day);
-    return `<button class="ci-goals" data-ci-goals>${top.length?'🎯 מטרות למחר: '+top.map(t=>esc(t.title)).join(' · '):'🎯 בחר עד 3 מטרות למחר'}<span class="chev">‹</span></button>`;
+    return `<button class="ci-goals" data-ci-goals>${top.length?'מטרות למחר: '+top.map(t=>esc(t.title)).join(' · '):'בחר עד 3 מטרות למחר'}<span class="chev">‹</span></button>`;
   }
   let added=[];
   function openModal(day=Plan.today()){

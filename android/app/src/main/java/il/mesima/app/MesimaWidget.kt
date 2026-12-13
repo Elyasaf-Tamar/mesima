@@ -29,7 +29,7 @@ open class MesimaWidget:AppWidgetProvider(){
    val v=RemoteViews(c.packageName,R.layout.mesima_widget);val day=NativeRepo.today();val snap=Sched.widgetSnapshot(c,day)
    val config=WidgetPrefs.get(c,id,kind);val content=WidgetModel.content(snap,config)
    val rows=WidgetModel.rows(snap,NativeRepo.pending(c),config,day)
-   val title=when(kind){"goals"->"🎯 מטרות היום";"calendar"->"יומן";"shopping"->content.optString("title").ifBlank{"קניות"};"notes"->content.optString("title").ifBlank{"הערות"};else->"היום והמשימות שלי"}
+   val title=when(kind){"goals"->"מטרות היום";"calendar"->"יומן";"shopping"->content.optString("title").ifBlank{"קניות"};"notes"->content.optString("title").ifBlank{"הערות"};else->"היום והמשימות שלי"}
    v.setTextViewText(R.id.widget_title,title)
    v.setTextViewText(R.id.widget_date,if(kind=="calendar")date(day)+" — "+date(LocalDate.parse(day).plusDays(6).toString()) else date(day))
    val count=rows.count{it.optString("kind") !in listOf("header","empty","configure")&&!it.optBoolean("done")}

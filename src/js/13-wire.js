@@ -656,9 +656,9 @@ const Wire = (() => {
             <div class="strip">${cells.join('')}</div>
             <div class="ex">${n ? n + (n===1?' יום':' ימים') + ' ברצף' : 'עוד לא התחלת רצף'}</div>
             <button class="txtbtn" data-d="habitview" style="margin:6px 0 4px">לוח חודשי, שיא וימים שפוספסו ‹</button>
-            ${Store.isPaused(t) ? `<div class="hpause">⏸ ${esc(Store.pauseLabel(t))}. אין תזכורות, והוא לא מופיע ב"היום".</div>
+            ${Store.isPaused(t) ? `<div class="hpause">${esc(Store.pauseLabel(t))}. אין תזכורות, והוא לא מופיע ב"היום".</div>
               <button class="btn" data-d="resume" style="width:100%;margin:4px 0 8px">חזור להרגל</button>`
-            : `<button class="btn" data-d="pause" style="width:100%;margin:4px 0 8px">⏸ השהה את ההרגל</button>
+            : `<button class="btn" data-d="pause" style="width:100%;margin:4px 0 8px">השהה את ההרגל</button>
               <div class="ex" style="margin-top:-2px">בלי למחוק: לא יופיע ב"היום" ולא יזכיר, והרצף נשמר עד שתחזיר אותו.</div>`}`;
         }
         /* מיכל פתוח: הפעולות שלו הן הוספת תוכן, ולכן הן יושבות מיד לפני
@@ -2349,6 +2349,8 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
         if(Native.on) Native.askLocation(); Store.setPref('geo', true); Geo.start(); UI.render(); return;
       }
       if (e.target.closest('#swVib')){ Store.setPref('vib', !Store.all.prefs.vib); return; }
+      if (e.target.closest('#swTasksTab')){ const on = Store.all.prefs.showTasksTab === false;
+        Store.setPref('showTasksTab', on); UI.toast(on ? 'הלשונית "משימות" מוצגת' : 'הלשונית "משימות" הוסתרה'); return; }
       if (e.target.closest('#swSnd')){ Store.setPref('snd', !Store.all.prefs.snd); return; }
       if (e.target.closest('#swNotif')){
         if (Store.all.prefs.notif){ Store.setPref('notif', false); UI.render(); return; }

@@ -1,6 +1,6 @@
 {
   "name": "mesima-desktop",
-  "version": "4.9.18",
+  "version": "4.9.19",
   "private": true,
   "main": "main.cjs",
   "description": "Mesima desktop",

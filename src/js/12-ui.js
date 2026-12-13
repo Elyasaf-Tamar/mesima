@@ -104,7 +104,7 @@ const UI = (() => {
     if (r && r.type === 'time' && !opts.noTime) out.push('עד ' + r.at);
     if (r && r.type === 'place') out.push(whereLabel(r));
     if (r && r.type === 'trip')  out.push('אחרי ' + r.km + ' ק״מ נסיעה');
-    if (Store.isHabit(t) && !opts.noRepeat) out.push(Store.isPaused(t) ? '⏸ מושהה' : repeatLabel(t.repeat) + (Store.isDoses(t) ? ' · כל שעה בנפרד' : ''));
+    if (Store.isHabit(t) && !opts.noRepeat) out.push(Store.isPaused(t) ? 'מושהה' : repeatLabel(t.repeat) + (Store.isDoses(t) ? ' · כל שעה בנפרד' : ''));
     if (t.planned && !opts.noPlan && t.planned !== selDate) out.push(Plan.label(t.planned));
     const kids = Store.children(t.id).length;
     if (kids && !opts.noKids) out.push(kids + (kids === 1 ? ' תת-משימה' : ' תת-משימות'));
@@ -126,6 +126,9 @@ const UI = (() => {
      ==================================================================== */
   function renderToday(){
     $$('#tvModes button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === tview));
+    /* לשונית "משימות" אופציונלית (הגדרות ← עוד הגדרות ← תצוגה). כשהיא כבויה
+       היא מופיעה רק כשנכנסים אליה מהכרטיס "משימות מימים קודמים". */
+    { const b = $('#tvModes [data-v="progress"]'); if (b) b.hidden = Store.all.prefs.showTasksTab === false && tview !== 'progress'; }
     const box = $('#todayBody');
     if (tview === 'day')      return void (box.innerHTML = dayView(selDate));
     if (tview === 'progress') return void (box.innerHTML = Progress.render());
@@ -1182,6 +1185,8 @@ const UI = (() => {
 
     /* ---------- 4. עוד הגדרות — נדיר, הרסני, וטכני ---------- */
     const moreBody = `
+      <h2 class="sh">תצוגה</h2>
+      ${sw('swTasksTab','לשונית "משימות" במסך היום','מוצגת ליד "חודש" ו"היום"', d.prefs.showTasksTab !== false)}
       <h2 class="sh">התראות באפליקציה</h2>
       ${window.MesimaDesktop ? '<div class="notice">מעקב מיקום ונסיעה זמין באפליקציית Android.</div>' : sw('swGeo','מעקב מיקום','נדרש לתזכורות לפי מקום ולפי מרחק נסיעה', Geo.on)}
       ${sw('swVib','רטט','', d.prefs.vib)}

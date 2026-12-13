@@ -226,6 +226,7 @@
     flex:1;padding:8px 4px;font-size:13px;color:var(--muted2);
     border-bottom:1.5px solid transparent;transition:.15s;
   }
+  .modes button[hidden]{display:none}
   .modes button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
 
   /* ---------------- אירועים ---------------- */
@@ -816,8 +817,9 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   .dhead .dh{flex:1;min-width:0;text-align:center}
   .dhead .big{margin-top:4px}.dhead .sub{margin-bottom:14px}
   .dhead .txtbtn{font-size:13px}
-  .lateline{margin:0 0 6px;padding:11px 12px!important;border:1px solid var(--line2)!important;border-radius:var(--r);background:var(--surface)}
-  .lateline .t{font-size:14px}
+  .lateline,.goals-empty{margin:0 0 6px;padding:11px 12px!important;border:1px solid var(--line2)!important;border-radius:var(--r);background:var(--surface)}
+  .goals-empty{margin-bottom:14px}
+  .lateline .t,.goals-empty .t{font-size:14px}
   .row .m.late{color:#d9a066}
   .row.miss .t{color:var(--muted)}
   .pchip{flex:0 0 auto;align-self:center;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--line2);border-radius:999px;padding:4px 10px}
@@ -927,30 +929,25 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   .vrecover{display:flex;flex-direction:column;gap:3px;width:100%;text-align:start;margin:4px 0 14px;padding:12px 14px;border-radius:14px;border:1px solid #7d64a8;background:rgba(125,100,168,.14)}
   .vrecover b{font-size:14.5px}.vrecover small{font-size:12.5px;color:var(--muted)}
   /* ---------------- 4.9.9: מטרות היום ---------------- */
-  .goals{margin:2px 0 14px;padding:12px 14px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(240,179,90,.10),rgba(240,179,90,.03));border:1px solid rgba(240,179,90,.28)}
-  .goals.all{background:linear-gradient(180deg,rgba(63,125,95,.18),rgba(63,125,95,.05));border-color:rgba(110,190,150,.35)}
-  .goals .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-  .goals .gh b{font-size:15px}
-  .goals .gh2{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-  .goals .gh2 b{font-size:13px;color:var(--muted)}
-  .gcount{font-size:12.5px;font-weight:700;color:#f0b35a;font-variant-numeric:tabular-nums}
-  .goals.all .gcount{color:#8bcaa8}
-  .goals .row.goal{border-bottom:0;padding:9px 0}
-  .goals .g-top .t{font-size:16px;font-weight:600}
+  /* 4.9.19: באותה שפה כמו שאר המסך — כרטיס שקט, תיבות סימון רגילות, בלי זהב ובלי מסגרות מקווקוות */
+  .goals{margin:2px 0 14px;padding:12px 14px 6px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line2)}
+  .goals .gh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+  .goals .gh b{font-size:14px;font-weight:600;color:var(--muted)}
+  .goals .gh2{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+  .goals .gh2 b{font-size:13px;color:var(--muted2)}
+  .gcount{font-size:12.5px;color:var(--muted2);font-variant-numeric:tabular-nums}
+  .goals.all .gcount{color:var(--accent)}
+  .goals .row.goal{border-bottom:0;padding:9px 0;align-items:center}
+  .goals .g-top .t{font-size:15.5px;font-weight:600}
   .goals .g-also .t{font-size:14px}
-  .goals .g-top .gcb{width:28px;height:28px;border-radius:50%;border-color:#f0b35a}
-  .goals .gcb.on{background:#3f7d5f;border-color:#3f7d5f;color:#0d1117}
   .goals .gdone .t{text-decoration:line-through;color:var(--muted2)}
-  .goals .gmiss .gcb{border-color:#b5646a;color:#e0a0a2}
+  .goals .gmiss .gcb{color:var(--muted2)}
   .goals .gmiss .t{color:var(--muted)}
   .gmenu{flex:0 0 auto;align-self:center;width:32px;height:32px;border-radius:50%;color:var(--muted2);font-size:18px}
   .gmenu:active{background:var(--surface2)}
-  .gslot{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:4px 0;border:1.5px dashed rgba(240,179,90,.45);border-radius:12px;color:#f0b35a;font-weight:600;font-size:14px;text-align:start}
-  .gslot small{font-weight:400;color:var(--muted2);font-size:12px}
-  .gslot.sm{border-color:var(--line2);color:var(--muted);padding:7px 12px;font-size:13px}
-  .goals-empty{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 14px;padding:14px;border-radius:16px;border:1.5px dashed rgba(240,179,90,.45);background:rgba(240,179,90,.05);text-align:start}
-  .goals-empty .ge-i{font-size:24px}.goals-empty .ge-b{flex:1;display:flex;flex-direction:column;gap:2px}
-  .goals-empty b{font-size:15px}.goals-empty small{font-size:12.5px;color:var(--muted)}
+  .gslot{display:flex;align-items:baseline;gap:8px;width:100%;padding:8px 0 10px;color:var(--accent);font-size:14px;text-align:start}
+  .gslot small{color:var(--muted2);font-size:12px}
+  .gslot:active{opacity:.7}
   .gpicker .gpick-h{font-size:12px;font-weight:700;color:var(--muted2);margin:14px 0 2px}
   .gpicker .pick .pn small{display:block;font-size:11.5px;color:var(--muted2);margin-top:2px}
   .gpicker .gnew{color:var(--accent)}
@@ -1177,7 +1174,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.18 · 2026-12-06';
+const BUILD = '4.9.19 · 2026-12-13';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -3894,7 +3891,7 @@ const UI = (() => {
     if (r && r.type === 'time' && !opts.noTime) out.push('עד ' + r.at);
     if (r && r.type === 'place') out.push(whereLabel(r));
     if (r && r.type === 'trip')  out.push('אחרי ' + r.km + ' ק״מ נסיעה');
-    if (Store.isHabit(t) && !opts.noRepeat) out.push(Store.isPaused(t) ? '⏸ מושהה' : repeatLabel(t.repeat) + (Store.isDoses(t) ? ' · כל שעה בנפרד' : ''));
+    if (Store.isHabit(t) && !opts.noRepeat) out.push(Store.isPaused(t) ? 'מושהה' : repeatLabel(t.repeat) + (Store.isDoses(t) ? ' · כל שעה בנפרד' : ''));
     if (t.planned && !opts.noPlan && t.planned !== selDate) out.push(Plan.label(t.planned));
     const kids = Store.children(t.id).length;
     if (kids && !opts.noKids) out.push(kids + (kids === 1 ? ' תת-משימה' : ' תת-משימות'));
@@ -3916,6 +3913,9 @@ const UI = (() => {
      ==================================================================== */
   function renderToday(){
     $$('#tvModes button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === tview));
+    /* לשונית "משימות" אופציונלית (הגדרות ← עוד הגדרות ← תצוגה). כשהיא כבויה
+       היא מופיעה רק כשנכנסים אליה מהכרטיס "משימות מימים קודמים". */
+    { const b = $('#tvModes [data-v="progress"]'); if (b) b.hidden = Store.all.prefs.showTasksTab === false && tview !== 'progress'; }
     const box = $('#todayBody');
     if (tview === 'day')      return void (box.innerHTML = dayView(selDate));
     if (tview === 'progress') return void (box.innerHTML = Progress.render());
@@ -4972,6 +4972,8 @@ const UI = (() => {
 
     /* ---------- 4. עוד הגדרות — נדיר, הרסני, וטכני ---------- */
     const moreBody = `
+      <h2 class="sh">תצוגה</h2>
+      ${sw('swTasksTab','לשונית "משימות" במסך היום','מוצגת ליד "חודש" ו"היום"', d.prefs.showTasksTab !== false)}
       <h2 class="sh">התראות באפליקציה</h2>
       ${window.MesimaDesktop ? '<div class="notice">מעקב מיקום ונסיעה זמין באפליקציית Android.</div>' : sw('swGeo','מעקב מיקום','נדרש לתזכורות לפי מקום ולפי מרחק נסיעה', Geo.on)}
       ${sw('swVib','רטט','', d.prefs.vib)}
@@ -7356,9 +7358,9 @@ const Wire = (() => {
             <div class="strip">${cells.join('')}</div>
             <div class="ex">${n ? n + (n===1?' יום':' ימים') + ' ברצף' : 'עוד לא התחלת רצף'}</div>
             <button class="txtbtn" data-d="habitview" style="margin:6px 0 4px">לוח חודשי, שיא וימים שפוספסו ‹</button>
-            ${Store.isPaused(t) ? `<div class="hpause">⏸ ${esc(Store.pauseLabel(t))}. אין תזכורות, והוא לא מופיע ב"היום".</div>
+            ${Store.isPaused(t) ? `<div class="hpause">${esc(Store.pauseLabel(t))}. אין תזכורות, והוא לא מופיע ב"היום".</div>
               <button class="btn" data-d="resume" style="width:100%;margin:4px 0 8px">חזור להרגל</button>`
-            : `<button class="btn" data-d="pause" style="width:100%;margin:4px 0 8px">⏸ השהה את ההרגל</button>
+            : `<button class="btn" data-d="pause" style="width:100%;margin:4px 0 8px">השהה את ההרגל</button>
               <div class="ex" style="margin-top:-2px">בלי למחוק: לא יופיע ב"היום" ולא יזכיר, והרצף נשמר עד שתחזיר אותו.</div>`}`;
         }
         /* מיכל פתוח: הפעולות שלו הן הוספת תוכן, ולכן הן יושבות מיד לפני
@@ -9049,6 +9051,8 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
         if(Native.on) Native.askLocation(); Store.setPref('geo', true); Geo.start(); UI.render(); return;
       }
       if (e.target.closest('#swVib')){ Store.setPref('vib', !Store.all.prefs.vib); return; }
+      if (e.target.closest('#swTasksTab')){ const on = Store.all.prefs.showTasksTab === false;
+        Store.setPref('showTasksTab', on); UI.toast(on ? 'הלשונית "משימות" מוצגת' : 'הלשונית "משימות" הוסתרה'); return; }
       if (e.target.closest('#swSnd')){ Store.setPref('snd', !Store.all.prefs.snd); return; }
       if (e.target.closest('#swNotif')){
         if (Store.all.prefs.notif){ Store.setPref('notif', false); UI.render(); return; }
@@ -9754,8 +9758,8 @@ const Permissions = (() => {
 })();
 const Settings = (() => {
   let page='home';
-  const titles={home:'הגדרות',update:'עדכון האפליקציה',data:'גיבוי ונתונים',advanced:'מתקדם',notifications:'התראות',auto:'גיבוי אוטומטי',cloud:'גיבוי בענן',archive:'מחיקה מהארכיון',behavior:'התנהגות האפליקציה',perms:'הרשאות מערכת',fix:'נדרשת פעולה',diag:'אבחון',restore:'ייבוא / שחזור',source:'מקור עדכונים',wipe:'מחיקת כל הנתונים',checkin:'סיכום יום',capture:'פתקים מהירים'};
-  const parent={checkin:'home',capture:'home',update:'home',data:'home',advanced:'home',auto:'data',cloud:'data',archive:'data',fix:'home'};
+  const titles={home:'הגדרות',update:'עדכון האפליקציה',data:'גיבוי ונתונים',advanced:'מתקדם',notifications:'התראות',auto:'גיבוי אוטומטי',cloud:'גיבוי בענן',archive:'מחיקה מהארכיון',behavior:'התנהגות האפליקציה',perms:'הרשאות מערכת',fix:'נדרשת פעולה',diag:'אבחון',restore:'ייבוא / שחזור',source:'מקור עדכונים',wipe:'מחיקת כל הנתונים',checkin:'סיכום יום',capture:'פתקים מהירים',display:'תצוגה'};
+  const parent={display:'home',checkin:'home',capture:'home',update:'home',data:'home',advanced:'home',auto:'data',cloud:'data',archive:'data',fix:'home'};
   const row=(key,note='')=>`<button class="settings-row" data-settings-page="${key}"><span><b>${titles[key]}</b>${note?`<small>${UI.esc(note)}</small>`:''}</span><span aria-hidden="true">‹</span></button>`;
   function section(html,title){
     const box=document.createElement('div');box.innerHTML=html;
@@ -9776,7 +9780,7 @@ const Settings = (() => {
       if(!Store.canPersist)html+='<div class="notice warn">לא ניתן לשמור נתונים במכשיר הזה.</div>';
       if(s.error)html+='<div class="notice warn">הגיבוי דורש טיפול <button class="btn" data-settings-page="auto">בדוק</button></div>';
       if(c.email&&Store.all.prefs.syncEnabled!==false&&/שגיאת|כללי|לא תקין|השתנה|גדול/.test(CloudSync.info().message))html+='<div class="notice warn">הסנכרון דורש טיפול <button class="btn" data-settings-page="cloud">בדוק</button></div>';
-      html+=row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)+row('data',`גיבוי אוטומטי: ${auto} · ענן: ${cloud}`)+row('checkin',CheckIn.settingsNote())+row('capture',Capture.settingsNote())+row('advanced');
+      html+=row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)+row('data',`גיבוי אוטומטי: ${auto} · ענן: ${cloud}`)+row('display',Store.all.prefs.showTasksTab===false?'לשונית "משימות" מוסתרת':'לשונית "משימות" מוצגת')+row('checkin',CheckIn.settingsNote())+row('capture',Capture.settingsNote())+row('advanced');
     }else if(page==='data'){
       html=row('auto',auto)+row('cloud',cloud)+row('archive',Store.all.prefs.archiveDays?`אחרי ${Store.all.prefs.archiveDays} יום`:'לעולם לא')+'<button class="btn p wide" data-care="now">גבה עכשיו</button>';
       if(c.busy)html+='<div role="status" class="notice">הגיבוי לענן מתבצע…</div>';
@@ -9793,6 +9797,7 @@ const Settings = (() => {
     }
     else if(page==='capture')html=Capture.settingsHTML();
     else if(page==='checkin')html=CheckIn.settingsHTML();
+    else if(page==='display')html=section(moreBody,'תצוגה');
     else if(page==='behavior')html=section(moreBody,'התראות באפליקציה');
     else if(page==='restore')html=section(moreBody,'גיבוי ידני').replace(/<div class="set">[\s\S]*?<\/div><\/div>/g,'')+(localStorage.getItem('mesima.before-import')?'<button class="btn wide" data-care="recover-import">ייצא עותק מלפני השחזור / הסנכרון האחרון</button>':'');
     else if(page==='source')html=section(moreBody,'מקור העדכונים');
@@ -11506,7 +11511,7 @@ const HabitView=(()=>{
         <div class="hstat"><b>${pct(s.rate30)}</b><small>30 ימים</small></div>
         <div class="hstat"><b>${s.done}</b><small>פעמים</small></div>
       </div>
-      ${Store.isPaused(t)?`<div class="hpause">⏸ ${esc(Store.pauseLabel(t))}. אין תזכורות, וההרגל לא מופיע ב"היום". הרצף נשמר.</div>`:''}
+      ${Store.isPaused(t)?`<div class="hpause">${esc(Store.pauseLabel(t))}. אין תזכורות, וההרגל לא מופיע ב"היום". הרצף נשמר.</div>`:''}
       <div class="ex hmsg">${s.todayState==='done'?'היום כבר סומן. ':s.todayState==='today'?'היום עוד פתוח. ':''}${
         s.current?'שמור על הרצף: '+days(s.current)+'.':s.missed.length?'הרצף יתחיל מחדש בסימון הבא.':'עוד לא התחלת רצף.'}</div>
       <div id="hCal">${grid(t)}</div>
@@ -11665,7 +11670,7 @@ const CheckIn=(()=>{
   function goalsLine(day){
     if(typeof Goals==='undefined')return '';
     const {top}=Store.dayGoals(day);
-    return `<button class="ci-goals" data-ci-goals>${top.length?'🎯 מטרות למחר: '+top.map(t=>esc(t.title)).join(' · '):'🎯 בחר עד 3 מטרות למחר'}<span class="chev">‹</span></button>`;
+    return `<button class="ci-goals" data-ci-goals>${top.length?'מטרות למחר: '+top.map(t=>esc(t.title)).join(' · '):'בחר עד 3 מטרות למחר'}<span class="chev">‹</span></button>`;
   }
   let added=[];
   function openModal(day=Plan.today()){
@@ -11934,18 +11939,18 @@ const Goals=(()=>{
     if(past&&!top.length&&!also.length)return '';
     const doneTop=top.filter(t=>t.done).length,doneAlso=also.filter(t=>t.done).length;
     if(!past&&!top.length&&!also.length){
-      return `<button class="goals-empty" data-goal-add="top" data-goal-day="${day}">
-        <span class="ge-i">🎯</span><span class="ge-b"><b>${day===Plan.today()?'מה הכי חשוב היום?':'מה הכי חשוב '+esc(dayWord(day))+'?'}</b><small>בחר עד 3 מטרות, ואחר כך דברים קטנים ל״גם היום״</small></span><span class="chev">‹</span></button>`;
+      return `<button class="row goals-empty" data-goal-add="top" data-goal-day="${day}" style="width:100%;text-align:start">
+        <div class="bd"><div class="t">${day===Plan.today()?'מה הכי חשוב היום?':'מה הכי חשוב '+esc(dayWord(day))+'?'}</div><div class="m">בחר עד 3 מטרות, ואחר כך דברים קטנים ל״גם היום״</div></div><span class="chev">‹</span></button>`;
     }
     const free=Store.GOAL_MAX-top.length;
     let out=`<section class="goals${top.length&&doneTop===top.length?' all':''}">
-      <div class="gh"><b>🎯 מטרות ${esc(dayWord(day))}</b><span class="gcount">${doneTop}/${top.length||Store.GOAL_MAX}</span></div>
+      <div class="gh"><b>מטרות ${esc(dayWord(day))}</b><span class="gcount">${doneTop}/${top.length||Store.GOAL_MAX}</span></div>
       ${top.map(t=>row(t,'top',day,past)).join('')}
-      ${!past&&free>0?`<button class="gslot" data-goal-add="top" data-goal-day="${day}">+ ${top.length?'עוד מטרה':'מטרה'}<small>${free===1?'נשארה אחת':'עד '+free+' נוספות'}</small></button>`:''}`;
+      ${!past&&free>0?`<button class="gslot" data-goal-add="top" data-goal-day="${day}">+ ${top.length?'מטרה נוספת':'מטרה'}<small>${free===1?'נשארה אחת':'עד '+free}</small></button>`:''}`;
     if(also.length||!past){
       out+=`<div class="gh gh2"><b>גם ${esc(dayWord(day))}</b>${also.length?`<span class="gcount">${doneAlso}/${also.length}</span>`:''}</div>
         ${also.map(t=>row(t,'also',day,past)).join('')}
-        ${past?'':`<button class="gslot sm" data-goal-add="also" data-goal-day="${day}">+ הוסף${also.length>=ALSO_SOFT?' (כבר רשימה ארוכה)':''}</button>`}`;
+        ${past?'':`<button class="gslot" data-goal-add="also" data-goal-day="${day}">+ הוסף${also.length>=ALSO_SOFT?' (כבר רשימה ארוכה)':''}</button>`}`;
     }
     return out+'</section>';
   }
@@ -12036,7 +12041,7 @@ const Goals=(()=>{
   function weekLine(){
     let total=0,done=0;const today=Plan.today();
     for(let i=0;i<7;i++){const d=Plan.shift(today,-i),{top}=Store.dayGoals(d);total+=top.length;done+=top.filter(t=>t.done).length;}
-    return total?`<div class="ex">🎯 מטרות על ב־7 הימים האחרונים: ${done} מתוך ${total} הושלמו</div>`:'';
+    return total?`<div class="ex">מטרות על ב־7 הימים האחרונים: ${done} מתוך ${total} הושלמו</div>`:'';
   }
   function init(){
     document.addEventListener('click',e=>{

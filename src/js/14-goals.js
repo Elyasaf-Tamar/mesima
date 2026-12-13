@@ -24,18 +24,18 @@ const Goals=(()=>{
     if(past&&!top.length&&!also.length)return '';
     const doneTop=top.filter(t=>t.done).length,doneAlso=also.filter(t=>t.done).length;
     if(!past&&!top.length&&!also.length){
-      return `<button class="goals-empty" data-goal-add="top" data-goal-day="${day}">
-        <span class="ge-i">🎯</span><span class="ge-b"><b>${day===Plan.today()?'מה הכי חשוב היום?':'מה הכי חשוב '+esc(dayWord(day))+'?'}</b><small>בחר עד 3 מטרות, ואחר כך דברים קטנים ל״גם היום״</small></span><span class="chev">‹</span></button>`;
+      return `<button class="row goals-empty" data-goal-add="top" data-goal-day="${day}" style="width:100%;text-align:start">
+        <div class="bd"><div class="t">${day===Plan.today()?'מה הכי חשוב היום?':'מה הכי חשוב '+esc(dayWord(day))+'?'}</div><div class="m">בחר עד 3 מטרות, ואחר כך דברים קטנים ל״גם היום״</div></div><span class="chev">‹</span></button>`;
     }
     const free=Store.GOAL_MAX-top.length;
     let out=`<section class="goals${top.length&&doneTop===top.length?' all':''}">
-      <div class="gh"><b>🎯 מטרות ${esc(dayWord(day))}</b><span class="gcount">${doneTop}/${top.length||Store.GOAL_MAX}</span></div>
+      <div class="gh"><b>מטרות ${esc(dayWord(day))}</b><span class="gcount">${doneTop}/${top.length||Store.GOAL_MAX}</span></div>
       ${top.map(t=>row(t,'top',day,past)).join('')}
-      ${!past&&free>0?`<button class="gslot" data-goal-add="top" data-goal-day="${day}">+ ${top.length?'עוד מטרה':'מטרה'}<small>${free===1?'נשארה אחת':'עד '+free+' נוספות'}</small></button>`:''}`;
+      ${!past&&free>0?`<button class="gslot" data-goal-add="top" data-goal-day="${day}">+ ${top.length?'מטרה נוספת':'מטרה'}<small>${free===1?'נשארה אחת':'עד '+free}</small></button>`:''}`;
     if(also.length||!past){
       out+=`<div class="gh gh2"><b>גם ${esc(dayWord(day))}</b>${also.length?`<span class="gcount">${doneAlso}/${also.length}</span>`:''}</div>
         ${also.map(t=>row(t,'also',day,past)).join('')}
-        ${past?'':`<button class="gslot sm" data-goal-add="also" data-goal-day="${day}">+ הוסף${also.length>=ALSO_SOFT?' (כבר רשימה ארוכה)':''}</button>`}`;
+        ${past?'':`<button class="gslot" data-goal-add="also" data-goal-day="${day}">+ הוסף${also.length>=ALSO_SOFT?' (כבר רשימה ארוכה)':''}</button>`}`;
     }
     return out+'</section>';
   }
@@ -126,7 +126,7 @@ const Goals=(()=>{
   function weekLine(){
     let total=0,done=0;const today=Plan.today();
     for(let i=0;i<7;i++){const d=Plan.shift(today,-i),{top}=Store.dayGoals(d);total+=top.length;done+=top.filter(t=>t.done).length;}
-    return total?`<div class="ex">🎯 מטרות על ב־7 הימים האחרונים: ${done} מתוך ${total} הושלמו</div>`:'';
+    return total?`<div class="ex">מטרות על ב־7 הימים האחרונים: ${done} מתוך ${total} הושלמו</div>`:'';
   }
   function init(){
     document.addEventListener('click',e=>{
