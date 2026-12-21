@@ -142,7 +142,7 @@ const Timers=(()=>{
     migrate();paint();setInterval(check,5000);Store.onChange?.(()=>paint());
     document.addEventListener('visibilitychange',check);
     document.addEventListener('click',e=>{
-      if(e.target.closest('#timerChip')){Modal.shut?.();UI.screen='timers';UI.render();return;}
+      if(e.target.closest('#timerChip')){Modal.shut?.();UI.screenBack=UI.screen;UI.screen='timers';UI.render();return;}
       const a=e.target.closest('[data-tact]');if(!a||!a.closest('#timersBody'))return;
       const id=a.closest('[data-tid]')?.dataset.tid,act=a.dataset.tact,p=id&&preset(id);
       if(act==='new')return editor(null);

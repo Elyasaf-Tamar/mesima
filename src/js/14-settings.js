@@ -24,10 +24,18 @@ const Permissions = (() => {
   return {missing,forTask};
 })();
 const Settings = (() => {
+  /* 4.9.20: הגדרות מסודרות לפי מה שמחפשים, לא לפי מתי נוסף כל דבר.
+     בית: כללי · כלים · נתונים · אפליקציה. כל דבר מופיע במקום אחד. */
   let page='home';
-  const titles={home:'הגדרות',update:'עדכון האפליקציה',data:'גיבוי ונתונים',advanced:'מתקדם',notifications:'התראות',auto:'גיבוי אוטומטי',cloud:'גיבוי בענן',archive:'מחיקה מהארכיון',behavior:'התנהגות האפליקציה',perms:'הרשאות מערכת',fix:'נדרשת פעולה',diag:'אבחון',restore:'ייבוא / שחזור',source:'מקור עדכונים',wipe:'מחיקת כל הנתונים',checkin:'סיכום יום',capture:'פתקים מהירים',display:'תצוגה'};
-  const parent={display:'home',checkin:'home',capture:'home',update:'home',data:'home',advanced:'home',auto:'data',cloud:'data',archive:'data',fix:'home'};
+  const titles={home:'הגדרות',display:'תצוגה',notify:'התראות',checkin:'סיכום יום',capture:'פתקים מהירים',
+    data:'גיבוי וסנכרון',auto:'גיבוי אוטומטי',cloud:'ענן וסנכרון',archive:'ניקוי הארכיון',restore:'ייצוא וייבוא ידני',
+    update:'עדכון האפליקציה',advanced:'מתקדם',perms:'הרשאות מערכת',diag:'אבחון התראות',source:'מקור עדכונים',
+    howto:'איך התזכורות עובדות',wipe:'מחיקת כל הנתונים',fix:'נדרשת פעולה'};
+  const alias={behavior:'notify',notifications:'notify'};
+  const parent={auto:'data',cloud:'data',archive:'data',restore:'data',perms:'notify',diag:'advanced',source:'advanced',howto:'advanced',wipe:'advanced'};
   const row=(key,note='')=>`<button class="settings-row" data-settings-page="${key}"><span><b>${titles[key]}</b>${note?`<small>${UI.esc(note)}</small>`:''}</span><span aria-hidden="true">‹</span></button>`;
+  const tool=(screen,title,note)=>`<button class="settings-row" data-settings-go="${screen}"><span><b>${title}</b><small>${UI.esc(note)}</small></span><span aria-hidden="true">‹</span></button>`;
+  const group=(name,rows)=>`<h3 class="setgrp">${name}</h3>${rows}`;
   function section(html,title){
     const box=document.createElement('div');box.innerHTML=html;
     const h=[...box.querySelectorAll('h2')].find(x=>x.textContent===title);
@@ -39,7 +47,7 @@ const Settings = (() => {
   function render({updateBody,permsBody,diagBody,moreBody,n,capWarn}){
     const s=DataCare.status(),c=s.cloud||{},needs=Permissions.missing();
     const backup=DataCare.settingsHTML();
-    const auto=frequency(s),cloud=c.email?'מחובר':'לא מחובר';
+    const auto=frequency(s),cloud=c.email?(Store.all.prefs.syncEnabled!==false?'מסונכרן':'מחובר · סנכרון כבוי'):'לא מחובר';
     let html='';
     if(page==='home'){
       if(needs.length)html+=`<div class="notice warn">נדרשות ${needs.length} הגדרות מערכת <button class="btn" data-settings-page="fix">תקן</button></div>`;
@@ -47,34 +55,53 @@ const Settings = (() => {
       if(!Store.canPersist)html+='<div class="notice warn">לא ניתן לשמור נתונים במכשיר הזה.</div>';
       if(s.error)html+='<div class="notice warn">הגיבוי דורש טיפול <button class="btn" data-settings-page="auto">בדוק</button></div>';
       if(c.email&&Store.all.prefs.syncEnabled!==false&&/שגיאת|כללי|לא תקין|השתנה|גדול/.test(CloudSync.info().message))html+='<div class="notice warn">הסנכרון דורש טיפול <button class="btn" data-settings-page="cloud">בדוק</button></div>';
-      html+=row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)+row('data',`גיבוי אוטומטי: ${auto} · ענן: ${cloud}`)+row('display',Store.all.prefs.showTasksTab===false?'לשונית "משימות" מוסתרת':'לשונית "משימות" מוצגת')+row('checkin',CheckIn.settingsNote())+row('capture',Capture.settingsNote())+row('advanced');
-    }else if(page==='data'){
-      html=row('auto',auto)+row('cloud',cloud)+row('archive',Store.all.prefs.archiveDays?`אחרי ${Store.all.prefs.archiveDays} יום`:'לעולם לא')+'<button class="btn p wide" data-care="now">גבה עכשיו</button>';
+      const tr=Timers.running()[0],tp=Timers.presets()[0];
+      html+=group('כללי',
+          row('display',Store.all.prefs.showTasksTab===false?'לשונית "משימות" מוסתרת':'לשונית "משימות" מוצגת')
+          +row('notify',Native.on?(needs.length?needs.length+' הרשאות לתיקון':'צליל, רטט והרשאות'):'צליל, רטט והתראות מערכת')
+          +row('checkin',CheckIn.settingsNote())+row('capture',Capture.settingsNote()))
+        +group('כלים',
+          tool('timers','טיימרים',tr?'רץ עכשיו: '+tr.label+' · נותרו '+Timers.left(tr.endAt-Date.now()):tp?tp.label+' · '+Timers.dur(tp.min):'ספירה לאחור בנגיעה אחת')
+          +tool('lab','מעבדת עיצוב','ניסוי שינויי ממשק, בלי לשבור כלום'))
+        +group('נתונים',row('data',`גיבוי אוטומטי: ${auto} · ענן: ${cloud}`))
+        +group('אפליקציה',
+          row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)
+          +row('advanced','אבחון, מקור עדכונים, מחיקת נתונים'));
+    }else if(page==='display')html=section(moreBody,'תצוגה');
+    else if(page==='notify'){
+      let pref={};try{pref=JSON.parse(window.MesimaNative?.notificationPreferences?.()||'{}');}catch{}
+      html=section(moreBody,'התראות באפליקציה')
+        +(Native.on?`<button class="settings-row" data-nat="chan"><span><b>צליל ההתראה</b><small>נבחר בהגדרות Android</small></span><span aria-hidden="true">‹</span></button>
+          <button class="settings-row" data-notification-vibration><span><b>דפוס רטט</b><small>${UI.esc(pref.pattern||'ברירת מחדל')}</small></span><span aria-hidden="true">‹</span></button>`:'')
+        +row('perms',Native.on?(needs.length?needs.length+' לתיקון':'הכול מאושר'):'')
+        +`<button class="btn wide" data-nat="testnow" style="margin-top:14px">שלח התראת בדיקה</button>`;
+    }
+    else if(page==='checkin')html=CheckIn.settingsHTML();
+    else if(page==='capture')html=Capture.settingsHTML();
+    else if(page==='data'){
+      html=row('cloud',cloud)+row('auto',auto)+row('restore','קובץ גיבוי, הדבקה כטקסט')+row('archive',Store.all.prefs.archiveDays?`מחיקה אחרי ${Store.all.prefs.archiveDays} יום`:'לעולם לא')
+        +section(moreBody,'מצב הנתונים')+'<button class="btn p wide" data-care="now">גבה עכשיו</button>';
       if(c.busy)html+='<div role="status" class="notice">הגיבוי לענן מתבצע…</div>';
       if(c.message)html+=`<div role="status" class="notice">${UI.esc(c.message)}</div>`;
-    }else if(page==='advanced'){
-      html=['notifications','behavior','perms','diag','restore',...(Native.on?['source']:[]),'wipe'].map(x=>row(x)).join('');
-    }else if(page==='update')html=window.MesimaDesktop?Desktop.updateHTML():updateBody;
-    else if(page==='auto')html=section(backup,'גיבוי אוטומטי לנייד').replace(/<button[^>]*data-care="local-now"[\s\S]*?<\/button>/,'');
-    else if(page==='cloud')html=section(backup,'גיבוי בענן · Firebase').replace(/<button[^>]*data-care="cloud-now"[\s\S]*?<\/button>/,'')+`<div class="set"><span>סנכרון אוטומטי בין מכשירים</span><button class="sw" id="syncEnabled" aria-checked="${Store.all.prefs.syncEnabled!==false}"></button></div><div class="sd" role="status">${UI.esc(CloudSync.info().message)}</div>`;
-    else if(page==='archive')html=section(backup,'ניקוי הארכיון');
-    else if(page==='notifications'){
-      let pref={};try{pref=JSON.parse(window.MesimaNative?.notificationPreferences?.()||'{}');}catch{}
-      html=Native.on?`<button class="settings-row" data-nat="chan"><span><b>צליל ההתראה</b><small>בחר צליל בהגדרות Android</small></span><span>‹</span></button><button class="settings-row" data-notification-vibration><span><b>דפוס רטט</b><small>${UI.esc(pref.pattern||'ברירת מחדל')}</small></span><span>‹</span></button><p class="note">אפשרויות הצליל והרטט תלויות במכשיר. ההגדרות שבחרת בערוץ של Android נשמרות עבור כל דפוס.</p><button class="btn" data-nat="testnow">בדוק התראה</button>`:'<p class="note">בחירת צליל ודפוס רטט זמינה באפליקציית Android.</p>';
     }
-    else if(page==='capture')html=Capture.settingsHTML();
-    else if(page==='checkin')html=CheckIn.settingsHTML();
-    else if(page==='display')html=section(moreBody,'תצוגה');
-    else if(page==='behavior')html=section(moreBody,'התראות באפליקציה');
-    else if(page==='restore')html=section(moreBody,'גיבוי ידני').replace(/<div class="set">[\s\S]*?<\/div><\/div>/g,'')+(localStorage.getItem('mesima.before-import')?'<button class="btn wide" data-care="recover-import">ייצא עותק מלפני השחזור / הסנכרון האחרון</button>':'');
-    else if(page==='source')html=section(moreBody,'מקור העדכונים');
-    else if(page==='wipe')html=section(moreBody,'מסוכן');
+    else if(page==='auto')html=section(backup,'גיבוי אוטומטי לנייד').replace(/<button[^>]*data-care="local-now"[\s\S]*?<\/button>/,'');
+    else if(page==='cloud')html=`<div class="set"><div class="sb"><div class="st">סנכרון אוטומטי בין מכשירים</div><div class="sd" role="status">${UI.esc(CloudSync.info().message)}</div></div><button class="sw" id="syncEnabled" aria-checked="${Store.all.prefs.syncEnabled!==false}"></button></div>`
+      +section(backup,'גיבוי בענן · Firebase').replace(/<button[^>]*data-care="cloud-now"[\s\S]*?<\/button>/,'');
+    else if(page==='archive')html=section(backup,'ניקוי הארכיון');
+    else if(page==='restore')html=section(moreBody,'גיבוי ידני')+(localStorage.getItem('mesima.before-import')?'<button class="btn wide" data-care="recover-import">ייצא עותק מלפני השחזור / הסנכרון האחרון</button>':'');
+    else if(page==='update')html=window.MesimaDesktop?Desktop.updateHTML():updateBody;
+    else if(page==='advanced')html=row('diag')+(Native.on?row('source'):'')+row('howto')+row('wipe');
     else if(page==='perms')html=permsBody;
     else if(page==='diag')html=capWarn+diagBody;
+    else if(page==='source')html=section(moreBody,'מקור העדכונים');
+    else if(page==='howto')html=section(moreBody,'איך זה עובד');
+    else if(page==='wipe')html=section(moreBody,'מסוכן');
     else if(page==='fix')html=needs.map(([act,label])=>`<div class="set"><span>${label}</span><button class="btn" data-nat="${act}">תקן</button></div>`).join('')||'<div class="notice">הכול תקין</div>';
-    document.getElementById('settingsBody').innerHTML=(page==='home'?'':`<button class="txtbtn settings-back" data-settings-page="${parent[page]||'advanced'}">› חזרה</button><h2>${titles[page]}</h2>`)+html;
+    document.getElementById('settingsBody').innerHTML=(page==='home'?'':`<button class="txtbtn settings-back" data-settings-page="${parent[page]||'home'}">› חזרה</button><h2>${titles[page]}</h2>`)+html;
   }
-  return {render,open(key){page=titles[key]?key:'home';UI.render();},back(){if(page==='home')return false;page=parent[page]||'advanced';UI.render();return true;}};
+  return {render,page:()=>page,open(key){key=alias[key]||key;page=titles[key]?key:'home';UI.render();},back(){if(page==='home')return false;page=parent[page]||'home';UI.render();return true;}};
 })();
 
 document.addEventListener('click',e=>{if(e.target.closest('[data-notification-vibration]')){if(window.MesimaNative?.chooseNotificationVibration)window.MesimaNative.chooseNotificationVibration();else UI.toast('יש להתקין את גרסת Android החדשה');}});
+
+document.addEventListener('click',e=>{const g=e.target.closest('[data-settings-go]');if(g){UI.screenBack='settings';UI.screen=g.dataset.settingsGo;UI.render();}});

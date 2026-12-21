@@ -50,7 +50,10 @@
   #app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto}
   .settings-row{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:start;padding:20px 4px;border-bottom:1px solid var(--line);gap:16px}
   .settings-row b{font-size:17px;font-weight:500}.settings-row small{display:block;color:var(--muted);margin-top:5px}
-  .settings-back{margin:6px 0 14px}.settings-row:hover{background:var(--surface)}
+  .settings-back{margin:6px 0 14px}
+  .setgrp{margin:24px 4px 0;font-size:12.5px;font-weight:600;color:var(--muted2)}
+  #settingsBody > .setgrp:first-child,#settingsBody > .notice + .setgrp{margin-top:6px}
+  #settingsBody .settings-row{padding:15px 4px}.settings-row:hover{background:var(--surface)}
   .tsub>.tnotewrap,.krow>.tnotewrap{flex-basis:100%;width:100%;margin-inline-start:26px}
   .tcard,.tsub,.krow{position:relative}.drag-handle{position:absolute;left:0;top:4px;width:24px;height:30px;z-index:2;touch-action:none;color:var(--muted2);cursor:grab}
   .tcard>.drag-handle{left:-15px}.drag-handle:focus-visible{outline:2px solid var(--accent)}

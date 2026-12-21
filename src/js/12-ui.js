@@ -770,9 +770,7 @@ const UI = (() => {
      ספרייה
      ==================================================================== */
   function renderLibrary(){
-    { const r = Timers.running()[0], p = Timers.presets()[0];
-      $('#libTimers').textContent = r ? '⏱ ' + r.label + ' · נותרו ' + Timers.left(r.endAt - Date.now())
-        : p ? p.label + ' · ' + Timers.dur(p.min) + ' · נגיעה אחת מתחילה' : 'ספירה לאחור בנגיעה אחת'; }
+
     $('#libNotes').textContent = Store.notes().length
       ? Store.notes().length + ' הערות' : 'אין עדיין';
     const items = Store.openItems().length;
@@ -1188,32 +1186,31 @@ const UI = (() => {
       <h2 class="sh">תצוגה</h2>
       ${sw('swTasksTab','לשונית "משימות" במסך היום','מוצגת ליד "חודש" ו"היום"', d.prefs.showTasksTab !== false)}
       <h2 class="sh">התראות באפליקציה</h2>
-      ${window.MesimaDesktop ? '<div class="notice">מעקב מיקום ונסיעה זמין באפליקציית Android.</div>' : sw('swGeo','מעקב מיקום','נדרש לתזכורות לפי מקום ולפי מרחק נסיעה', Geo.on)}
-      ${sw('swVib','רטט','', d.prefs.vib)}
-      ${sw('swSnd','צליל','', d.prefs.snd)}
+      ${sw('swVib','רטט','כשתזכורת קופצת בזמן שהאפליקציה פתוחה', d.prefs.vib)}
+      ${sw('swSnd','צליל','כשתזכורת קופצת בזמן שהאפליקציה פתוחה', d.prefs.snd)}
+      ${window.MesimaDesktop ? '' : sw('swGeo','מעקב מיקום','לתזכורות לפי מקום ולפי מרחק נסיעה', Geo.on)}
       ${Native.on
-        ? `<div class="set"><div class="sb"><div class="st">התראות מערכת</div>
-             <div class="sd">Android מציג את ההתראות בהתאם להרשאות ולהגדרות הערוץ. אפשר לבחור צליל ודפוס רטט בעמוד ההתראות.</div></div></div>`
+        ? ''
         : sw('swNotif','התראות מערכת',
            !Alerts.supported ? 'הדפדפן הזה לא תומך בהתראות'
            : !st.secure ? 'דורש כתובת https'
            : Notification.permission === 'denied' ? 'נדחה — לאפשר בהגדרות הדפדפן'
            : 'התראות גם כשהחלון ברקע', nOk && d.prefs.notif)}
 
-      <h2 class="sh">גיבוי ידני</h2>
+      <h2 class="sh">מצב הנתונים</h2>
       <div class="set"><div class="sb"><div class="st">מצב האחסון</div>
         <div class="sd">${Store.canPersist ? 'נשמר על המכשיר'
           : '⚠ אחסון חסום כאן — הנתונים יימחקו בסגירה.'}</div></div></div>
       <div class="set"><div class="sb"><div class="st">מה יש באפליקציה</div>
         <div class="sd">${Store.active().length} משימות פעילות · ${Store.archivedCount()} בארכיון ·
           ${d.events.length} אירועים · ${d.notes.length} הערות · ${d.places.length} מקומות</div></div></div>
+
+      <h2 class="sh">גיבוי ידני</h2>
       <button class="btn wide" id="btnExport">ייצוא גיבוי</button>
       <button class="btn wide" id="btnImport">ייבוא מגיבוי</button>
       <input type="file" id="fileIn" accept="application/json" hidden>
       <button class="btn wide" id="btnPaste" style="margin-top:8px">הדבקת גיבוי כטקסט</button>
-      <div class="notice">אם כפתור הייבוא לא מגיב — זה קורה כשבורר הקבצים של
-        המערכת חסום — יש שתי דרכים אחרות: לפתוח את קובץ הגיבוי מההורדות עם
-        "פתח באמצעות משימה", או להעתיק את תוכן הקובץ ולהדביק אותו כאן.</div>
+      <div class="sd" style="margin-top:10px">אם בורר הקבצים לא נפתח: פתח את קובץ הגיבוי מההורדות עם "פתח באמצעות משימה", או הדבק את התוכן שלו כטקסט.</div>
 
       ${Native.on ? `
       <h2 class="sh">מקור העדכונים</h2>

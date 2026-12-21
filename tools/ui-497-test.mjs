@@ -99,7 +99,7 @@ try{
   console.log('PASS the daily check-in is scheduled, opens from its notification, ticks, adds tomorrow tasks and saves the day note; settings change time and switch it off');
 
   /* ---- מעבדת עיצוב ---- */
-  await page.locator('#nav [data-s="library"]').click();await page.locator('[data-lib="lab"]').click();
+  await page.evaluate(()=>{UI.screen='settings';Settings.open('home');});await page.locator('[data-settings-go="lab"]').click();
   assert.equal(await page.locator('.labcard').count(),3);
   await shot('lab');
   await page.locator('[data-lab-try="float"]').click();

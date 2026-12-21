@@ -16,10 +16,10 @@ const doses=()=>page.locator('#todayBody .row.dose');
 try{
   await page.clock.install({time:new Date('2026-12-06T13:00:00+02:00')});
   await page.goto(`http://127.0.0.1:${server.address().port}`);
-  await page.evaluate(()=>{Engine.stop();Store.setPref('syncEnabled',false);localStorage.removeItem('mesima.timers');UI.section='library';UI.screen=null;UI.render();});
-  assert.match(await page.locator('#libTimers').innerText(),/בשרי לחלבי · 6 שעות/);
+  await page.evaluate(()=>{Engine.stop();Store.setPref('syncEnabled',false);localStorage.removeItem('mesima.timers');UI.screen='settings';Settings.open('home');UI.render();});
+  assert.match(await page.locator('[data-settings-go="timers"]').innerText(),/בשרי לחלבי · 6 שעות/);
   assert.equal(await page.locator('#timerChip').isVisible(),false,'no chip while nothing runs');
-  await page.locator('[data-lib="timers"]').click();
+  await page.locator('[data-settings-go="timers"]').click();
   await page.locator('#timersBody .tpre').first().waitFor();
   await shot('idle');
   await page.locator('#timersBody .tpre',{hasText:'בשרי לחלבי'}).locator('[data-tact="go"]').click();

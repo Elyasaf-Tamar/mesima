@@ -1,6 +1,6 @@
 {
   "name": "mesima",
-  "version": "4.9.19",
+  "version": "4.9.20",
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",

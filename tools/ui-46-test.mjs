@@ -4,10 +4,10 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/ht
 const browser=await chromium.launch({headless:true,executablePath:process.env.MESIMA_CHROME});const ctx=await browser.newContext({viewport:{width:412,height:915},permissions:['clipboard-read','clipboard-write']});const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
 try{
  await p.goto(`http://127.0.0.1:${server.address().port}`);await p.evaluate(()=>{Engine.stop();Store.setPref('syncEnabled',false);UI.screen='settings';UI.render();});
- assert.equal(await p.locator('#settingsBody > .settings-row').count(),3);await p.screenshot({path:'test-results/settings-46.png'});
- await p.locator('[data-settings-page="data"]').click();assert.equal(await p.locator('#settingsBody > .settings-row').count(),3);
- await p.locator('[data-settings-page="archive"]').click();assert.equal(await p.locator('#archiveDays').count(),1);await p.evaluate(()=>window.__back());assert.equal(await p.locator('#settingsBody > .settings-row').count(),3);
- console.log('PASS three-row settings, nested navigation and system Back');
+ assert.equal(await p.locator('#settingsBody > .setgrp').count(),4);await p.screenshot({path:'test-results/settings-46.png'});
+ await p.locator('[data-settings-page="data"]').click();assert.equal(await p.locator('#settingsBody > .settings-row').count(),4);
+ await p.locator('[data-settings-page="archive"]').click();assert.equal(await p.locator('#archiveDays').count(),1);await p.evaluate(()=>window.__back());assert.equal(await p.locator('#settingsBody > .settings-row').count(),4);
+ console.log('PASS grouped settings, nested navigation and system Back');
  const ids=await p.evaluate(()=>{const a=Store.addTask({title:'ראשונה',note:'תיאור ראשי',kind:'long',mission:'army'});const b=Store.addTask({title:'שנייה',kind:'long',mission:'army'});const c=Store.addTask({title:'ילד ראשון',note:'תיאור ילד',parentId:a.id,mission:'army'});const d=Store.addTask({title:'ילד שני',parentId:a.id,mission:'army'});UI.screen=null;UI.section='tasks';UI.render();return [a.id,b.id,c.id,d.id];});
  for(const id of [ids[0],ids[2]])await p.locator(`[data-nid="${id}"]`).click();
  await p.reload();await p.evaluate(()=>{Engine.stop();UI.section='tasks';UI.render();});
