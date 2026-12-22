@@ -27,7 +27,7 @@ const Settings = (() => {
   /* 4.9.20: הגדרות מסודרות לפי מה שמחפשים, לא לפי מתי נוסף כל דבר.
      בית: כללי · כלים · נתונים · אפליקציה. כל דבר מופיע במקום אחד. */
   let page='home';
-  const titles={home:'הגדרות',display:'תצוגה',notify:'התראות',checkin:'סיכום יום',capture:'פתקים מהירים',
+  const titles={home:'הגדרות',display:'תצוגה',plus:'שיפורים',notify:'התראות',checkin:'סיכום יום',capture:'פתקים מהירים',
     data:'גיבוי וסנכרון',auto:'גיבוי אוטומטי',cloud:'ענן וסנכרון',archive:'ניקוי הארכיון',restore:'ייצוא וייבוא ידני',
     update:'עדכון האפליקציה',advanced:'מתקדם',perms:'הרשאות מערכת',diag:'אבחון התראות',source:'מקור עדכונים',
     howto:'איך התזכורות עובדות',wipe:'מחיקת כל הנתונים',fix:'נדרשת פעולה'};
@@ -57,7 +57,8 @@ const Settings = (() => {
       if(c.email&&Store.all.prefs.syncEnabled!==false&&/שגיאת|כללי|לא תקין|השתנה|גדול/.test(CloudSync.info().message))html+='<div class="notice warn">הסנכרון דורש טיפול <button class="btn" data-settings-page="cloud">בדוק</button></div>';
       const tr=Timers.running()[0],tp=Timers.presets()[0];
       html+=group('כללי',
-          row('display',Store.all.prefs.showTasksTab===false?'לשונית "משימות" מוסתרת':'לשונית "משימות" מוצגת')
+          row('plus',Plus.note())
+          +row('display',Store.all.prefs.showTasksTab===false?'לשונית "משימות" מוסתרת':'לשונית "משימות" מוצגת')
           +row('notify',Native.on?(needs.length?needs.length+' הרשאות לתיקון':'צליל, רטט והרשאות'):'צליל, רטט והתראות מערכת')
           +row('checkin',CheckIn.settingsNote())+row('capture',Capture.settingsNote()))
         +group('כלים',
@@ -67,7 +68,8 @@ const Settings = (() => {
         +group('אפליקציה',
           row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)
           +row('advanced','אבחון, מקור עדכונים, מחיקת נתונים'));
-    }else if(page==='display')html=section(moreBody,'תצוגה');
+    }else if(page==='plus')html=Plus.settingsHTML();
+    else if(page==='display')html=section(moreBody,'תצוגה');
     else if(page==='notify'){
       let pref={};try{pref=JSON.parse(window.MesimaNative?.notificationPreferences?.()||'{}');}catch{}
       html=section(moreBody,'התראות באפליקציה')

@@ -14,7 +14,8 @@
 <body>
 <div id="app">
   <header>
-    <h1 id="hTitle">היום</h1>
+    <button class="hbtn" id="hBack" aria-label="חזרה" hidden></button>
+    <h1 id="hTitle"></h1>
     <div class="sp"></div>
     <div class="gps" id="gps"><span class="dot"></span><span id="gpsTxt">GPS</span></div>
     <button class="hbtn" id="topMenu" aria-label="תפריט">⋯</button>
@@ -33,10 +34,10 @@
     </section>
 
     <!-- ======================= היום ======================= -->
-    <section class="sec on" id="s-today">
+    <section class="sec" id="s-today">
       <div class="modes" id="tvModes">
         <button data-v="month">חודש</button>
-        <button data-v="day" aria-selected="true">היום</button>
+        <button data-v="day">היום</button>
         <button data-v="progress">משימות</button>
       </div>
       <div id="todayBody"></div>
@@ -145,7 +146,7 @@
     </section>
 
   </main>
-  <button class="fab" id="fab" hidden>+</button>
+  <button class="fab" id="fab" hidden aria-label="הוספה">+</button>
   <div id="capBar" hidden>
     <button id="capLock" aria-label="פתק סודי לכספת" aria-pressed="false" title="פתק סודי — נשמר מוצפן בכספת">🔒</button>
     <textarea id="capInput" rows="1" placeholder="כתוב לעצמך…" enterkeyhint="send" aria-label="פתק חדש" dir="auto"></textarea>
@@ -154,25 +155,25 @@
   </div>
 
   <nav id="nav">
-    <button data-s="today" aria-selected="true">היום</button>
+    <button data-s="today" aria-selected="false">היום</button>
     <button data-s="tasks" aria-selected="false">משימות</button>
     <button data-s="library" aria-selected="false">ספרייה</button>
   </nav>
 </div>
 
-<div id="toast"></div>
-<div id="modal"><div class="mbox">
-  <div class="mhead"><div class="mtitle" id="mTitle">—</div><button class="x" id="mClose">×</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mhead"><div class="mtitle" id="mTitle">—</div><button class="x" id="mClose" aria-label="סגור">×</button></div>
   <div class="mbody" id="mBody"></div>
   <div class="mfoot" id="mFoot"></div>
 </div></div>
 <div id="imgzoom"><img id="imgzoomImg" src="" alt=""></div>
-<div id="dpick"><div class="mbox">
-  <div class="mhead"><div class="mtitle" id="dpTitle">בחירת תאריך</div><button class="x" id="dpX">×</button></div>
+<div id="dpick"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="dpTitle">
+  <div class="mhead"><div class="mtitle" id="dpTitle">בחירת תאריך</div><button class="x" id="dpX" aria-label="סגור">×</button></div>
   <div class="mbody" id="dpBody"></div>
   <div class="mfoot" id="dpFoot"></div>
 </div></div>
-<div id="alert"><div class="box">
+<div id="alert"><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="alMsg">
   <div class="k" id="alTtl">תזכורת</div>
   <div class="msg" id="alMsg"></div>
   <div class="sub2" id="alSub"></div>

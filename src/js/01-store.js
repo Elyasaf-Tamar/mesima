@@ -289,9 +289,11 @@ const Store = (() => {
       return Number.isFinite(n)&&n>0&&!Number.isNaN(new Date(n).getTime())?n:null;
     };
     const validDay=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&localDay(new Date(day+'T12:00:00'))===day;
+    /* אינדקס במקום סריקה: עם שנה של היסטוריה זה היה רוב זמן הפתיחה */
+    const known=new Set(data.completions.map(x=>x.id));
     const put=(t,day,at,kind,occurrence)=>{
       const id=kind+':'+t.id+':'+occurrence;
-      if(!data.completions.some(x=>x.id===id)) data.completions.push({id,taskId:t.id,kind,occurrence,day,at,title:t.title,active:true,legacy:true,
+      if(!known.has(id)&&known.add(id)) data.completions.push({id,taskId:t.id,kind,occurrence,day,at,title:t.title,active:true,legacy:true,
         projects:(t.parentIds||[]).map(id=>data.tasks.find(p=>p.id===id)).filter(Boolean).map(p=>({id:p.id,title:p.title}))});
     };
     for(const t of data.tasks){
@@ -306,8 +308,9 @@ const Store = (() => {
   }
   for(const t of data.tasks) for(const c of t.checklists||[]) if(!c.cycleDay && c.rt?.cycle) c.cycleDay=c.rt.cycle;
   // Per-occurrence history is authoritative when two devices changed different days.
+  const taskById=new Map();for(const t of data.tasks)if(!taskById.has(t.id))taskById.set(t.id,t);
   for(const r of data.completions){
-    if(r.legacy&&!r.revokedAt)continue;const t=data.tasks.find(t=>t.id===r.taskId);if(!t)continue;
+    if(r.legacy&&!r.revokedAt)continue;const t=taskById.get(r.taskId);if(!t)continue;
     if(r.kind==='habit'){t.log=t.log||{};if(r.active)t.log[r.occurrence]=1;else delete t.log[r.occurrence];}
     if(!r.active&&r.revokedAt){t.rt=t.rt||{};t.rt.resumeAt=Math.max(t.rt.resumeAt||0,r.revokedAt);}
     if(r.kind==='task'){t.done=!!r.active;t.doneAt=r.active?r.at:null;}
@@ -352,12 +355,19 @@ const Store = (() => {
     active(cat){ return data.tasks.filter(t => !t.archived && !t.done && (!cat || cat==='all' || t.mission===cat)); },
     task(id){ return data.tasks.find(t => t.id === id); },
     /** ילדים ישירים של משימה. null = משימות שורש. */
-    parentIds(t){ return [...new Set([t?.parentId,...(t?.parentIds||[])].filter(Boolean))]; },
+    parentIds(t){
+      const list=t?.parentIds;
+      if(!list||!list.length)return t?.parentId?[t.parentId]:[];
+      return [...new Set([t.parentId,...list].filter(Boolean))];
+    },
     parentsOf(t){ return this.parentIds(t).map(id=>this.task(id)).filter(Boolean); },
     activeParentsOf(t){ return this.parentsOf(t).filter(p=>!p.archived&&!p.done&&this.canHoldContent(p)); },
     isEffectiveRoot(t){ return !!t&&!t.archived&&!t.done&&!this.activeParentsOf(t).length; },
     effectiveRoots(){ return this.ordered(data.tasks.filter(t=>this.isEffectiveRoot(t))); },
-    belongs(t,id){ return id ? this.parentIds(t).includes(id) : !this.parentIds(t).length; },
+    belongs(t,id){
+      const list=t?.parentIds;
+      return id ? t?.parentId===id||!!list&&list.includes(id) : !t?.parentId&&!(list&&list.some(Boolean));
+    },
     ownedDescendants(id, includeArchived=false){
       const owned=new Set([id]); let changed=true;
       while(changed){ changed=false; this.all.tasks.forEach(t=>{
@@ -1281,6 +1291,10 @@ const Store = (() => {
 
     /** חפיפה לטווח היום, כולל לילה שחוצה חצות וללא ספירת יום הסיום בחצות. */
     onDay(e, date){
+      /* אירוע שמתחיל אחרי היום, או שנגמר לפחות יומיים לפניו, לא נוגע בו */
+      if(e.date>date)return false;
+      const last=e.endDate&&e.endDate>e.date?e.endDate:e.date;
+      if(last<date&&Plan.shift(last,1)<date)return false;
       const start=Cal.atMs(date,'00:00'),next=new Date(start);next.setDate(next.getDate()+1);
       return Cal.startMs(e)<next.getTime()&&Cal.endMs(e)>start;
     },

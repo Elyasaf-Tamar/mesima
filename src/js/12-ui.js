@@ -50,18 +50,27 @@ const UI = (() => {
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
   const fmtM = m => m < 1000 ? Math.round(m)+' מ׳' : (m/1000).toFixed(1)+' ק״מ';
+  const fHM = new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'}),
+        fDM = new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'short',timeZone:'UTC'}),
+        fLong = new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),
+        /* השעון המקומי של עכשיו, גם אם אזור הזמן השתנה מאז שהאפליקציה נפתחה */
+        wall = d => Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes());
   const fmtDate = ts => {
     const d = new Date(ts), n = new Date();
-    const hm = d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+    const hm = fHM.format(wall(d));
     if (d.toDateString() === n.toDateString()) return 'היום ' + hm;
     if (new Date(n-864e5).toDateString() === d.toDateString()) return 'אתמול ' + hm;
-    return d.toLocaleDateString('he-IL',{day:'numeric',month:'short'}) + ' ' + hm;
+    return fDM.format(wall(d)) + ' ' + hm;
   };
+  /** "14 במרץ", ועם שנה כשהיא לא השנה הנוכחית */
+  const fDay = k => { const [y,m,d] = k.split('-').map(Number), s = y !== new Date().getFullYear();
+    return new Date(y,m-1,d).toLocaleDateString('he-IL', s ? {day:'numeric',month:'long',year:'numeric'} : {day:'numeric',month:'long'}); };
   const longDate = k => {
     const [y,m,d] = k.split('-').map(Number);
-    return new Date(y,m-1,d).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+    return fLong.format(Date.UTC(y,m-1,d));
   };
-  function eventCountdown(ev){const day=Plan.today(),n=Math.round((new Date(ev.date+'T12:00:00')-new Date(day+'T12:00:00'))/864e5);return n===0?'היום':n>0?'בעוד '+n+' ימים':'לפני '+Math.abs(n)+' ימים';}
+  const days = n => Plus.on('words') && n === 2 ? 'יומיים' : Plus.n(n, 'יום אחד', 'ימים');
+  function eventCountdown(ev){const day=Plan.today(),n=Math.round((new Date(ev.date+'T12:00:00')-new Date(day+'T12:00:00'))/864e5);if(n===0)return 'היום';if(Math.abs(n)===1&&Plus.on('words'))return n>0?'מחר':'אתמול';return n>0?'בעוד '+days(n):'לפני '+days(-n);}
   const nowHM = () => new Date().toTimeString().slice(0,5);
 
   /* ---------- מצב האתר: האם בכלל מותר לבקש מיקום? ---------- */
@@ -164,7 +173,7 @@ const UI = (() => {
           parts.push(`<div style="padding:2px 0">
             <div class="t" style="margin-bottom:8px">אתה ב${esc(at.name)}</div>
             ${list.map(({t,sub}) => `<div class="row" data-id="${t.id}" style="padding:9px 0">
-                <button class="cb" data-act="done"></button>
+                <button class="cb" data-act="done">✓</button>
                 <div class="bd"><div class="t" style="font-size:14px">${esc(t.title)}</div>
                   ${sub.id !== at.id ? `<div class="m">${esc(sub.name)}</div>` : ''}</div>
               </div>`).join('')}</div>`);
@@ -184,9 +193,9 @@ const UI = (() => {
     if (!late.length) return '';
     return `<h2 class="sh">עבר הזמן</h2>` + late.map(t => `
       <div class="row" data-id="${t.id}">
-        <button class="cb" data-act="done"></button>
+        <button class="cb" data-act="done">✓</button>
         <div class="bd"><div class="t">${esc(t.title)}</div>
-          <div class="m">היה מתוכנן ל-${esc(t.reminder.at)}</div></div>
+          <div class="m">היה מתוכנן ל${Plus.on('words') ? '־' : '-'}${esc(t.reminder.at)}</div></div>
         <span class="chev" data-act="open">‹</span>
       </div>`).join('');
   }
@@ -249,7 +258,8 @@ const UI = (() => {
     });
 
     const goals = typeof Goals !== 'undefined' ? Goals.render(date) : '';
-    let out = originWarn() + goals + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
+    const lead = originWarn() + goals + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
+    let out = '';
     if (allDay.length){
       out += `<h2 class="sh">כל היום</h2>` + allDay.map(eventRow).join('');
     }
@@ -262,7 +272,11 @@ const UI = (() => {
     if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date) && !missedBlock(date) && !goals.includes('class="goals"')){
       out += emptyToday(date);
     }
-    return dayHead(date) + out + (typeof Reflection!=='undefined'?Reflection.render(date):'');
+    /* במחשב רחב: מה שחשוב בצד אחד, לוח הזמנים בצד השני. בלי תוכן באחד מהם — טור אחד */
+    const wide = !!window.MesimaDesktop && Plus.on('desk') && lead && out;
+    const banner = date === Plan.today() && Store.all.tasks.length ? Plus.banner() : '';
+    return banner + dayHead(date) + (wide ? `<div class="dsplit"><div>${lead}</div><div>${out}</div></div>` : lead + out)
+      + (typeof Reflection!=='undefined'?Reflection.render(date):'');
   }
 
   /** כותרת היום עם מעבר ליום קודם/הבא — כך מגיעים ישר ליום שעבר */
@@ -309,7 +323,7 @@ const UI = (() => {
       <div class="h">${date === Plan.today() ? 'היום פנוי' : 'היום הזה פנוי'}</div>
       <div class="d">אין שום דבר מתוכנן.</div>
       <button class="btn" data-act="add">+ הוסף משהו</button>
-      ${n ? `<div class="m" style="margin-top:22px;color:var(--muted2)">מחר יש ${n} דברים</div>` : ''}
+      ${n ? `<div class="m" style="margin-top:22px;color:var(--muted2)">מחר יש ${Plus.n(n, 'דבר אחד', 'דברים')}</div>` : ''}
     </div>`;
   }
 
@@ -395,11 +409,11 @@ const UI = (() => {
     const eh  = String(end.getHours()).padStart(2,'0')+':'+String(end.getMinutes()).padStart(2,'0');
     const linked = Store.tasksForEvent(e.id).filter(t=>t.kind!=='long')
       .filter(t => !(t.reminder && t.reminder.type === 'time'));
-    const days = Cal.dayCount(e);
+    const nDays = Cal.dayCount(e);
     const list = e.listId ? Store.list(e.listId) : null;
-    const meta = [ty.name, days > 1 ? days + ' ימים' : '',
-                  list ? 'רשימה · ' + list.items.filter(i=>!i.done).length + ' פריטים' : '',
-                  linked.length ? linked.length + ' דברים להכין' : ''].filter(Boolean).join(' · ');
+    const meta = [ty.name, nDays > 1 ? days(nDays) : '',
+                  list ? 'רשימה · ' + Plus.n(list.items.filter(i=>!i.done).length, 'פריט אחד', 'פריטים') : '',
+                  linked.length ? Plus.n(linked.length, 'דבר אחד להכין', 'דברים להכין') : ''].filter(Boolean).join(' · ');
     return `<div class="evrow" data-ev="${e.id}">
       <div class="when">${e.allDay ? 'כל<span class="e">היום</span>'
                                    : esc(e.time) + `<span class="e">${eh}</span>`}</div>
@@ -507,7 +521,7 @@ const UI = (() => {
         const cls = x.open && x.cont ? 'mid' : x.open ? 'tail' : x.cont ? 'head' : '';
         return `<div class="mbar ${cls}" data-ev="${x.ev.id}"
           style="grid-column:${x.s+1}/${x.e+2};background:${Cal.type(x.ev).color}"
-          >${x.open ? '' : esc(x.ev.title)}</div>`;
+          >${x.open && !Plus.on('layout') ? '' : esc(x.ev.title)}</div>`;
       }).join('')}</div>`).join('');
   }
   function monthDayList(date){
@@ -537,7 +551,27 @@ const UI = (() => {
   ];
   const areaOf = t => (AREAS.find(a => a.test(t)) || AREAS[3]).key;
 
-  function renderTasks(){
+  /**
+   * מחליף ברשימה רק את מה שהשתנה. כל כרטיס זוכר את ה-HTML שממנו נוצר;
+   * כרטיס זהה נשאר במקומו, ולכן שמירה ברקע לא בונה מחדש מאות שורות.
+   * מיועד לרשימות בלי שדות קלט: מה שמוצג נקבע רק לפי ה-HTML.
+   */
+  function fill(box, html){
+    if (box._html === html && box._n === box.children.length) return;
+    const t = document.createElement('template'); t.innerHTML = html;
+    const old = new Map();
+    for (const el of box.children) if (el._src){ const q = old.get(el._src); q ? q.push(el) : old.set(el._src, [el]); }
+    const nodes = [...t.content.children].map(n => {
+      const src = n.outerHTML, hit = old.get(src)?.shift();
+      if (hit) return hit;
+      n._src = src; return n;
+    });
+    let cur = box.firstChild;
+    for (const n of nodes){ if (n === cur) cur = cur.nextSibling; else box.insertBefore(n, cur); }
+    while (cur){ const nx = cur.nextSibling; cur.remove(); cur = nx; }
+    box._html = html; box._n = nodes.length;
+  }
+  function paintTasks(){
     $$('#tFilters button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === filter));
     const box = $('#tasksBody');
     const q = taskQ.trim().toLowerCase();
@@ -545,21 +579,21 @@ const UI = (() => {
     if (q){
       const hits = Store.active(filter).filter(t =>
         t.title.toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q));
-      box.innerHTML = hits.length
-        ? `<h2 class="sh">${hits.length} תוצאות</h2>` + hits.map(t => `
+      fill(box, hits.length
+        ? `<h2 class="sh">${Plus.n(hits.length, 'תוצאה אחת', 'תוצאות')}</h2>` + hits.map(t => `
             <div class="row" data-id="${t.id}">
               <div class="bd"><div class="t">${esc(t.title)}</div>
                 <div class="m">${esc(path(t) || taskMeta(t))}</div></div>
               <span class="chev" data-act="open">‹</span>
             </div>`).join('')
         : `<div class="empty"><div class="h">לא נמצא</div>
-             <div class="d">אין משימה שמתאימה ל"${esc(taskQ)}".</div></div>`;
+             <div class="d">אין משימה שמתאימה ל"${esc(taskQ)}".</div></div>`);
       return;
     }
 
     /* הסדר הגלובלי הוא מקור האמת. הסינון והחלוקה רק בוחרים ממנו. */
     const roots = Store.allRoots().filter(t => filter === 'all' || t.mission === filter);
-    if (!roots.length){ box.innerHTML = emptyTasks(); return; }
+    if (!roots.length){ fill(box, emptyTasks()); return; }
 
     const ord = reorder && reorder.root ? reorder : null;
     /* פעולת סידור קיימת רק כשיש באמת שני פריטים להחליף ביניהם */
@@ -591,7 +625,7 @@ const UI = (() => {
           ord && ord.group === a.key ? { i, n:list.length } : null)).join('');
       });
     }
-    box.innerHTML = out;
+    fill(box, out);
   }
 
   function path(t){
@@ -772,10 +806,10 @@ const UI = (() => {
   function renderLibrary(){
 
     $('#libNotes').textContent = Store.notes().length
-      ? Store.notes().length + ' הערות' : 'אין עדיין';
+      ? Plus.n(Store.notes().length, 'הערה אחת', 'הערות') : 'אין עדיין';
     const items = Store.openItems().length;
     $('#libLists').textContent = Store.all.lists.length
-      ? Store.all.lists.length + ' רשימות · ' + items + ' פריטים פתוחים' : 'אין עדיין';
+      ? Plus.n(Store.all.lists.length, 'רשימה אחת', 'רשימות') + ' · ' + (!items && Plus.on('words') ? 'אין פריטים פתוחים' : Plus.n(items, 'פריט אחד פתוח', 'פריטים פתוחים')) : 'אין עדיין';
 
     const links = Store.links();
     $('#libLinks').innerHTML = links.length
@@ -802,14 +836,14 @@ const UI = (() => {
         <div class="d">כאן נשמרים דברים שסגרת לארכיון. משימות שבוצעו מופיעות בסיכום היום שלהן בטאב היום.</div></div>`;
       return;
     }
-    box.innerHTML = `<div class="sub">${list.length} פריטים שנשמרו מחוץ לרשימה הפעילה.</div>` +
+    box.innerHTML = `<div class="sub">${Plus.n(list.length, 'פריט אחד שנשמר', 'פריטים שנשמרו')} מחוץ לרשימה הפעילה.</div>` +
       list.map(t => {
         const kids = Store.descendants(t.id).length;
         return `<div class="arow" data-id="${t.id}">
           <div class="ab2">
             <div class="at">${esc(t.title)}</div>
             <div class="am">${CAT[t.mission]}${t.kind==='long'?' · ארוך טווח':''}${
-              kids ? ' · ' + kids + ' תת-משימות' : ''}${
+              kids ? ' · ' + Plus.n(kids, 'תת-משימה אחת', 'תת-משימות') : ''}${
               t.archivedAt ? ' · ' + esc(fmtDate(t.archivedAt)) : ''}</div>
           </div>
           <button class="link" data-act="restore">החזר</button>
@@ -880,7 +914,7 @@ const UI = (() => {
 
     const item = it => {
       const rel = l.kind === 'wish' && it.releaseDate
-        ? (isOut(it) ? 'יצא' : 'יוצא ' + it.releaseDate) : '';
+        ? (isOut(it) ? 'יצא' : 'יוצא ' + (Plus.on('words') ? 'ב־' + fDay(it.releaseDate) : it.releaseDate)) : '';
       const meta = [ it.where, it.price != null ? it.price + ' ₪' : '', rel ]
                    .filter(Boolean).join(' · ');
       return `<div class="irow ${it.done ? 'done' : ''}" data-id="${it.id}">
@@ -973,7 +1007,7 @@ const UI = (() => {
                                                t.reminder.placeId === p.id).length;
       const meta = (isSub ? 'נקודה בתוך הגדר' : 'גדר ' + p.radius + ' מ׳')
         + (d !== null ? ' · ' + fmtM(d) + ' מכאן' : '')
-        + (used ? ' · ' + used + ' משימות' : '');
+        + (used ? ' · ' + Plus.n(used, 'משימה אחת', 'משימות') : '');
       return `<div class="prow" data-id="${p.id}">
         <div class="pb"><div class="pn2">${esc(p.name)}</div><div class="pm2">${meta}</div></div>
         <a class="link" href="https://waze.com/ul?ll=${(Store.placeCoordinates(p.id)||p).lat},${(Store.placeCoordinates(p.id)||p).lng}&navigate=yes"
@@ -1254,6 +1288,15 @@ const UI = (() => {
     const m = /<img[^>]+src="([^"]+)"/i.exec(html || '');
     return m ? m[1] : '';
   }
+  /* ניקוי והוצאת טקסט מהערה הם הדבר היקר ברשימה. התוצאה נשמרת לפי התוכן
+     עצמו, ולכן היא לעולם לא ישנה: תוכן אחר = חישוב מחדש. */
+  const briefs = new Map();
+  function noteBrief(n){
+    const html = NoteView.html(n), hit = briefs.get(n.id);
+    if (hit && hit.html === html) return hit;
+    const safe = NoteView.clean(html), out = { html, text:noteText(safe), img:firstImg(safe) };
+    briefs.set(n.id, out); return out;
+  }
   function renderNotes(){
     const idx = $('#notesIndex'), ed = $('#noteEdit');
     if (openNote && Store.note(openNote)){ idx.hidden = true; NoteView.render(); return; }
@@ -1263,29 +1306,29 @@ const UI = (() => {
     const q = noteQ.trim().toLowerCase();
     const all = Store.notes();
     const list = !q ? all : all.filter(n =>
-      (n.title||'').toLowerCase().includes(q) || noteText(NoteView.clean(NoteView.html(n))).toLowerCase().includes(q));
+      (n.title||'').toLowerCase().includes(q) || noteBrief(n).text.toLowerCase().includes(q));
     const el = $('#notesList');
     if (!list.length){
-      el.innerHTML = q
+      fill(el, q
         ? `<div class="empty"><div class="h">לא נמצא</div>
              <div class="d">אין הערה שמתאימה לחיפוש.</div></div>`
         : `<div class="empty"><div class="h">אין הערות עדיין</div>
              <div class="d">מחשבות, שיעורים, ציטוטים — מה שבא.</div>
-             <button class="btn" data-act="add">+ הערה חדשה</button></div>`;
+             <button class="btn" data-act="add">+ הערה חדשה</button></div>`);
       return;
     }
-    el.innerHTML = list.map(n => {
-      const txt = noteText(NoteView.clean(NoteView.html(n))), img = firstImg(NoteView.clean(NoteView.html(n)));
+    fill(el, list.map(n => {
+      const { text:txt, img } = noteBrief(n);
       return `<div class="ncard" data-id="${n.id}">
         ${img ? `<img class="thumb" src="${esc(img)}" alt="">` : ''}
         <div class="nb">
           <div class="nt">${n.pinned ? '★ ' : ''}${esc(n.title || 'ללא כותרת')}</div>
-          <div class="np">${esc(txt || '—')}</div>
+          <div class="np">${esc(txt.slice(0, 420) || '—')}</div>
           <div class="nd">${esc(fmtDate(n.updatedAt))}</div>
         </div>
         <button class="hbtn" data-act="nMenu" style="width:26px;height:26px;font-size:14px">⋯</button>
       </div>`;
-    }).join('');
+    }).join(''));
   }
 
   /* ====================================================================
@@ -1301,7 +1344,9 @@ const UI = (() => {
     if (el) el.classList.add('on');
 
     const g = $('#gps');
-    g.hidden=screen==='settings'||!!window.MesimaDesktop;
+    /* כבוי ובלי אף תזכורת מקום או נסיעה — אין לזה מה לומר */
+    const gpsIdle = Plus.on('head') && !Geo.on && !Store.all.tasks.some(t => !t.archived && !t.done && t.reminder && (t.reminder.type==='place'||t.reminder.type==='trip'));
+    g.hidden=screen==='settings'||!!window.MesimaDesktop||gpsIdle;
     g.classList.toggle('on', Geo.on && !!Geo.last);
     $('#gpsTxt').textContent = !Geo.on ? 'GPS כבוי'
       : (Geo.last ? (Geo.trip.meters > 200 ? (Geo.trip.meters/1000).toFixed(1) + ' ק״מ' : 'מיקום פעיל')
@@ -1319,10 +1364,13 @@ const UI = (() => {
     if (!a) return false;
     if (a.tagName === 'TEXTAREA' || a.isContentEditable) return true;
     if (a.tagName !== 'INPUT') return false;
-    return ['text','number','url','search','tel','email',''].includes((a.type||'').toLowerCase());
+    return ['text','number','url','search','tel','email','password',''].includes((a.type||'').toLowerCase());
   }
 
-  function render(){
+  /* כל ציור עובר דרך Smooth: מיקום גלילה, תנועה ומה שמשלים את המסך אחרי הציור */
+  function render(){ return typeof Smooth === 'undefined' ? paint() : Smooth.around(paint); }
+  function renderTasks(){ return typeof Smooth === 'undefined' ? paintTasks() : Smooth.around(paintTasks); }
+  function paint(){
     try { API.afterRender && API.afterRender(); } catch(e){}
     if (typing()){ deferred = true; renderChrome(); return; }
     deferred = false;
@@ -1337,7 +1385,7 @@ const UI = (() => {
     if (screen === 'timers')   return Timers.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
-    if (section === 'tasks')   return renderTasks();
+    if (section === 'tasks')   return paintTasks();
     if (section === 'library') return renderLibrary();
   }
 

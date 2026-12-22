@@ -104,7 +104,7 @@ const Capture=(()=>{
     $('#app')?.classList.toggle('cap-on',!!on);
     // 4.9.7: no badge or Today card — sorting happens only when you choose to.
     const lib=$('#libCapture');
-    if(lib){const all=Store.captures().length,n=unsorted().length;lib.textContent=all?all+' פתקים'+(n?' · '+n+' לסדר':''):'לרשום ולצאת — נפתח ישר לכתיבה';}
+    if(lib){const all=Store.captures().length,n=unsorted().length;lib.textContent=all?Plus.n(all,'פתק אחד','פתקים')+(n?' · '+n+' לסדר':''):'לרשום ולצאת — נפתח ישר לכתיבה';}
   }
 
   /* ---------- writing ---------- */

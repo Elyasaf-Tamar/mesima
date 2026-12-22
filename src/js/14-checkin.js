@@ -46,7 +46,7 @@ const CheckIn=(()=>{
     return `<div class="checkin" data-ci-day="${day}">
       <h3 class="ci-h"><span>1</span>מה עשית?</h3>
       <div class="ex">${done?(done===1?'דבר אחד כבר הושלם היום.':done+' דברים כבר הושלמו היום.'):'עוד לא סימנת השלמות היום.'}${rows.length?' סמן מה עוד עשית:':''}</div>
-      ${rows.length?rows.map(t=>itemRow(t,day)).join(''):'<div class="pempty">הכול סגור להיום 👌</div>'}
+      ${rows.length?rows.map(t=>itemRow(t,day)).join(''):'<div class="pempty">הכול סגור להיום'+Plus.mark(' 👌')+'</div>'}
       <h3 class="ci-h"><span>2</span>מה מחר?</h3>
       <div class="ex">${nTom?'מחר יש כבר '+nTom+' דברים ביומן.':'מחר עוד ריק.'}</div>
       ${goalsLine(tomorrow)}

@@ -31,11 +31,11 @@ const Timers=(()=>{
     const cur=running().find(r=>r.id===id);if(cur)return cur;
     const endAt=at+p.min*60000;if(endAt<=Date.now())return null;   // פקודה ישנה מהווידג'ט שכבר עברה
     materialize();Store.putTimer(id,{startAt:at,endAt});paint();
-    if(!quiet)UI.toast('⏱ '+p.label+' התחיל · נגמר ב־'+hm(endAt));
+    if(!quiet)UI.toast(Plus.mark('⏱ ')+p.label+' התחיל · נגמר ב־'+hm(endAt));
     return running().find(r=>r.id===id)||null;
   }
   function stop(id){if(!isRunning(id))return;Store.putTimer(id,{stoppedAt:Date.now()});paint();}
-  function restart(id){const p=preset(id);if(!p)return null;materialize();const at=Date.now();Store.putTimer(id,{startAt:at,endAt:at+p.min*60000});paint();UI.toast('⏱ '+p.label+' התחיל מחדש · נגמר ב־'+hm(at+p.min*60000));return running().find(r=>r.id===id);}
+  function restart(id){const p=preset(id);if(!p)return null;materialize();const at=Date.now();Store.putTimer(id,{startAt:at,endAt:at+p.min*60000});paint();UI.toast(Plus.mark('⏱ ')+p.label+' התחיל מחדש · נגמר ב־'+hm(at+p.min*60000));return running().find(r=>r.id===id);}
   function savePreset(id,label,min){
     label=String(label||'').trim().slice(0,40);min=Math.round(Number(min));
     if(!label||!(min>0)||min>MAX_MIN)return null;materialize();
@@ -86,8 +86,8 @@ const Timers=(()=>{
       if(now-t.endAt>12*3600000)continue;                  // נגמר מזמן — לא מתריעים באיחור
       const min=Math.round((t.endAt-t.startAt)/60000);
       // ב־Android המעטפת כבר התריעה בזמן; כאן רק מראים שזה נגמר
-      if(typeof NativeState!=='undefined'&&NativeState.available()){if(now-t.endAt<5*60000)UI.toast('⏱ '+t.label+' הסתיים');}
-      else Alerts.fire({id:'timer_'+t.id,title:'⏱ '+t.label+' הסתיים',note:'',rt:{}},'עברו '+dur(min)+' · התחיל ב־'+hm(t.startAt),'timer',{kind:'timer'});
+      if(typeof NativeState!=='undefined'&&NativeState.available()){if(now-t.endAt<5*60000)UI.toast(Plus.mark('⏱ ')+t.label+' הסתיים');}
+      else Alerts.fire({id:'timer_'+t.id,title:Plus.mark('⏱ ')+t.label+' הסתיים',note:'',rt:{}},'עברו '+dur(min)+' · התחיל ב־'+hm(t.startAt),'timer',{kind:'timer'});
     }
     if(dirty)try{localStorage.setItem(FIRED,JSON.stringify(seen));}catch{}
   }

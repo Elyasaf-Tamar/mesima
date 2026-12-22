@@ -8,7 +8,7 @@ const files=JSON.parse(read('build-manifest.json'));
 for(const file of files) new vm.Script(read(file),{filename:file});
 const js=files.map(f=>read(f)).join('\n');
 new vm.Script(js,{filename:'mesima.js'});
-const html=read('src/shell.html').replace('/* BUILD_STYLES */',()=>read('src/styles.css')).replace('/* BUILD_SCRIPTS */',()=>js);
+const html=read('src/shell.html').replace('/* BUILD_STYLES */',()=>read('src/styles.css')+'\n'+read('src/plus.css')).replace('/* BUILD_SCRIPTS */',()=>js);
 for(const file of ['index.html','android/app/src/main/assets/index.html']){
   const dest=path.join(root,file); fs.mkdirSync(path.dirname(dest),{recursive:true}); fs.writeFileSync(dest,html);
 }

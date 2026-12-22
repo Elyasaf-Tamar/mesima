@@ -72,7 +72,7 @@ const DatePick = (() => {
       });
     });
   }
-  function shut(){ $('#dpick').classList.remove('on'); cb = null; }
+  function shut(){ if (typeof Smooth !== 'undefined') Smooth.leaving($('#dpick')); $('#dpick').classList.remove('on'); cb = null; }
   function isOpen(){ return $('#dpick').classList.contains('on'); }
   return { open, shut, isOpen };
 })();

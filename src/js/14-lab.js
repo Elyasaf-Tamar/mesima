@@ -17,7 +17,7 @@ const Lab=(()=>{
     if(id)root.dataset.lab=id;else delete root.dataset.lab;
     let bar=document.getElementById('labBar');
     if(id&&!bar){bar=document.createElement('div');bar.id='labBar';document.getElementById('app')?.appendChild(bar);}
-    if(bar){bar.hidden=!id;if(id)bar.innerHTML=`<span>🧪 <b>${esc(LIST.find(x=>x.id===id).name)}</b></span><button data-lab-go>מעבדה</button><button data-lab-off>חזרה לרגיל</button>`;}
+    if(bar){bar.hidden=!id;if(id)bar.innerHTML=`<span>${Plus.mark('🧪 ')}<b>${esc(LIST.find(x=>x.id===id).name)}</b></span><button data-lab-go>מעבדה</button><button data-lab-off>חזרה לרגיל</button>`;}
     const lib=document.getElementById('libLab');if(lib)lib.textContent=id?'פעיל עכשיו: '+LIST.find(x=>x.id===id).name:'ניסוי שינויי ממשק גדולים, בלי לשבור כלום';
   }
   function set(id){try{if(id)localStorage.setItem(KEY,id);else localStorage.removeItem(KEY);}catch{}apply();UI.render();}

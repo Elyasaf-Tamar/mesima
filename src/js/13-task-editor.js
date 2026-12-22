@@ -71,7 +71,7 @@ const TaskEditor = (() => {
 
       const underName = o.pendingUnder || (parent && parent.title) || '';
       const heading = isNew
-        ? (underName ? 'תת-משימה תחת "' + esc(underName) + '"' : 'משימה חדשה')
+        ? (underName ? 'תת-משימה תחת "' + underName + '"' : 'משימה חדשה')
         : (isChild ? 'עריכת תת-משימה' : 'עריכת משימה');
 
       const streakBlock = () => {
@@ -1203,8 +1203,8 @@ const TaskEditor = (() => {
         Modal.open({ title:'לזרוק את הטיוטה?',
           body:`<div class="note">כתבת כאן דברים שעוד לא נשמרו${
             pendLists.length || pending.length
-              ? ' — כולל ' + [pendLists.length ? pendLists.length + ' צ׳קליסטים' : '',
-                              pending.length ? pending.length + ' תת-משימות' : '']
+              ? ' — כולל ' + [pendLists.length ? Plus.n(pendLists.length, 'צ׳קליסט אחד', 'צ׳קליסטים') : '',
+                              pending.length ? Plus.n(pending.length, 'תת-משימה אחת', 'תת-משימות') : '']
                              .filter(Boolean).join(' ו-') : ''}.</div>`,
           buttons:[{label:'חזור לעריכה',act:()=>{ Modal.shut(); taskModal({ ...o, draft }); }},
                    {label:'זרוק',kind:'p',act:()=>{ Modal.shut();returnToParent(); }}]});

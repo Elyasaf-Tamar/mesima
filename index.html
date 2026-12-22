@@ -979,12 +979,190 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   #s-timers .tpre.add{align-items:center;justify-content:center;border-style:dashed;color:var(--muted2);font:inherit;cursor:pointer}
   #s-timers .ex.warn{color:#e0b46a}
 
+
+  /* ======================================================================
+     4.10 — שיפורים. כל כלל כאן תלוי במחלקה p-<id> על <html>, שמגיעה
+     מהמתגים בהגדרות ← שיפורים. מתג כבוי = הכללים האלה לא קיימים.
+     ====================================================================== */
+  .plusnote{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:4px 14px;border-inline-start:2px solid var(--accent)}
+  .plusnote [data-plus-open]{flex:1;text-align:start;padding:6px 0}
+  .plusnote b{font-size:14px;font-weight:600}.plusnote span{display:block;font-size:12.5px;color:var(--muted)}
+  .plusnote .x{width:36px;height:36px}
+  #settingsBody .pluslist .setgrp{margin:26px 0 0}
+  .pluslist.off{opacity:.45}.sw:disabled{cursor:default}
+  .plusall{border-bottom-color:var(--line2)}
+  #hBack{margin-inline-start:-8px;margin-inline-end:-6px}
+  #hBack::before{content:'';width:20px;height:20px;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+
+  /* ---------- layout: סידור ויישור ---------- */
+  /* שדות סיסמה ודוא״ל נשארו בלי העיצוב של שאר השדות (כספת, כניסה לענן) */
+  .p-layout :is(input[type=password],input[type=email],input[type=tel]){width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;outline:none;transition:border-color .15s}
+  .p-layout :is(input[type=password],input[type=email],input[type=tel]):focus{border-color:var(--accent)}
+  .p-layout #modal [data-vault]>input+input{margin-top:10px}
+  .p-layout :is(.vform,[data-vault]) input:placeholder-shown{direction:rtl;text-align:right}
+  .p-layout .thead .bd{text-align:start}
+  .p-layout .evrow .bd{flex:1;min-width:0}
+  .p-layout .evrow .t{font-size:15px;font-weight:550;line-height:1.4}
+  .p-layout .evrow .m{font-size:12.5px;color:var(--muted2);margin-top:3px}
+  .p-layout .evrow .bar{margin-top:3px;width:3px}
+  .p-layout .evrow .edot{display:none}                      /* הפס כבר אומר את הצבע */
+  .p-layout .row:has(+ .lateline),.p-layout .nowbox:has(+ .lateline){border-bottom:0}
+  .p-layout .lateline{margin:12px 0 6px}
+  .p-layout .goals + .lateline,.p-layout .goals-empty + .lateline{margin-top:0}
+  .p-layout .goals + h2.sh,.p-layout .goals-empty + h2.sh{margin-top:20px}
+  .p-layout .dhead{align-items:flex-start}
+  .p-layout .dhead .hbtn{margin-top:4px;height:38px;width:38px}
+  .p-layout .modes + #todayBody .dhead .big{margin-top:4px}
+  /* תת-משימה והתיאור שלה הם יחידה אחת */
+  .p-layout .tsub{gap:0 8px;padding:6px 0}
+  .p-layout .tsub>.tnotewrap{margin-top:0}
+  .p-layout .tsub .notetog{padding:3px 0}
+  .p-layout .tsub .tnote,.p-layout .tcard>.tnotewrap .tnote,.p-layout .row .tnote{margin-top:2px}
+  .p-layout .tcard>.tnotewrap{margin-top:4px}
+  .p-layout .tcard.long .thead .cb{display:none}            /* עיגול שאי אפשר ללחוץ עליו */
+  .p-layout .tcard.long .tsubs,.p-layout .tcard.long .tcls{padding-inline-start:0}
+  /* התראה: פעולה ראשית אחת, והשאר לפי הסדר */
+  .p-layout #alert .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .p-layout #alComplete{grid-column:1/-1;order:1}
+  .p-layout #alOk{order:2}.p-layout #alOpen{order:3}
+  .p-layout #alLater{grid-column:1/-1;order:4;border-color:transparent;color:var(--muted)}
+  .p-layout #alOpen[hidden] ~ #alOk{grid-column:1/-1}
+  .p-layout #alComplete:not([hidden]) ~ #alOk{background:none;border-color:var(--line2);color:var(--text)}
+  .p-layout #alert .det .dk{color:var(--muted)}
+  /* הגדרות באותם גדלים כמו שאר הרשימות */
+  .p-layout .settings-row b{font-size:15.5px;font-weight:550}
+  .p-layout .settings-row small{font-size:12.5px;margin-top:3px;color:var(--muted2)}
+  .p-layout .settings-row>span[aria-hidden]{color:var(--muted2);font-size:14px}
+  .p-layout #settingsBody .settings-row{padding:13px 2px}
+  .p-layout #settingsBody>.setgrp{margin:26px 2px 2px}
+  .p-layout #settingsBody>h2{font-size:20px;margin:4px 0 12px}
+  /* פס של אירוע רב-יומי: מעוגל איפה שהוא באמת מתחיל ונגמר */
+  .p-layout .mbar{border-radius:5px}
+  .p-layout .mbar.mid{border-radius:0}
+  .p-layout .mbar.head{border-radius:5px 0 0 5px}
+  .p-layout .mbar.tail{border-radius:0 5px 5px 0}
+  /* מטרות בסיכום היום ובבחירה — בלי הזהב שכבר ירד מהמסך הראשי */
+  .p-layout .ci-goals{border-color:var(--line2);color:var(--accent);background:var(--surface)}
+  .p-layout .gchosen span{background:var(--surface3);color:var(--text)}
+  .p-layout .labcard .btn{margin-top:0}
+  /* הודעה עם "ביטול" בשורה אחת, לא נשברת באמצע המסך */
+  .p-layout #toast{width:max-content;max-width:calc(100vw - 32px)}
+
+  /* ---------- read: טקסט משני קריא ---------- */
+  .p-read{--muted:#a9b3bf;--muted2:#8b96a3}
+  .p-read .km,.p-read .tsub .sm,.p-read .dkid .dkm,.p-read .ncard .nd,.p-read .irow .im,.p-read .prow .pm2,.p-read .arow .am,
+  .p-read .subrow .sm2,.p-read .clrow .cn,.p-read .notetog,.p-read .gps,.p-read .tbits,.p-read .tclhead .pg,.p-read .stop .sd2,.p-read .nfoot,
+  .p-read .seclbl,.p-read .secname,.p-read .esechead>span:first-child,.p-read .dsep,.p-read .wd,.p-read .ctime,.p-read .when .e,.p-read .nowline .lbl{font-size:12px}
+  .p-read .pfire small{font-size:10.5px}
+  .p-read .strip i,.p-read .pstrip i{font-size:10.5px}
+  .p-read .mbar{font-size:11px}
+  .p-read .hd.s-future,.p-read .hd.s-off,.p-read .hd.s-before{opacity:.5}
+
+  /* ---------- icons: אייקונים אחידים ---------- */
+  .p-icons{--i-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E");
+    --i-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='9.5' rx='2.4'/%3E%3Cpath d='M8 10.5V8a4 4 0 018 0v2.5M12 14.4v1.9'/%3E%3C/svg%3E");
+    --i-send:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5.5M6 11l6-6 6 6'/%3E%3C/svg%3E");
+    --i-sort:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5v14M4.5 15.5L8 19l3.5-3.5M16 19V5M12.5 8.5L16 5l3.5 3.5'/%3E%3C/svg%3E");
+    --i-time:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7'/%3E%3Cpath d='M12 9.8v3.7l2.3 1.7M10 3.5h4'/%3E%3C/svg%3E");
+    --i-shut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
+    --i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+  .p-icons :is(#tSearchOpen,[data-capsearch],#capLock,#capSend,[data-capreview],.vico,#fab,.mhead .x,#tSearchClose),.p-icons .tchip>span[aria-hidden]{font-size:0;line-height:0}
+  .p-icons :is(#tSearchOpen,[data-capsearch],#capLock,#capSend,[data-capreview],.vico,#fab,.mhead .x,#tSearchClose)::before,.p-icons .tchip>span[aria-hidden]::before{
+    content:'';display:inline-block;width:19px;height:19px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .p-icons :is(#tSearchOpen,[data-capsearch]){--i:var(--i-find)}
+  .p-icons :is(#capLock,.vico){--i:var(--i-lock)}.p-icons #capSend{--i:var(--i-send);transform:none}
+  .p-icons [data-capreview]{--i:var(--i-sort)}.p-icons .tchip>span[aria-hidden]{--i:var(--i-time)}
+  .p-icons :is(.mhead .x,#tSearchClose){--i:var(--i-shut)}.p-icons #fab{--i:var(--i-plus)}
+  .p-icons :is(#tSearchOpen,[data-capsearch],[data-capreview],#capLock,#capSend,#fab,.mhead .x,#tSearchClose):not([hidden]){display:grid;place-content:center;place-items:center}
+  .p-icons #fab::before{width:22px;height:22px}
+  .p-icons #capSend::before{width:21px;height:21px}
+  .p-icons #capLock{opacity:1;filter:none;color:var(--muted2)}
+  .p-icons #capBar.secret #capLock{color:#e6b866}
+  .p-icons .vico{color:var(--muted)}.p-icons .vico::before{width:38px;height:38px}
+  .p-icons .tchip>span[aria-hidden]::before{width:14px;height:14px;vertical-align:-2px;color:var(--muted)}
+
+  /* ---------- motion: תנועה ---------- */
+  .ghosts{position:absolute;inset-inline:0;overflow:hidden;pointer-events:none;z-index:4}
+  .ghosts .ticked .t,.ghosts .ticked .ttl,.ghosts .ticked .sn{text-decoration:line-through;color:var(--muted2)}
+  .mghost{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:hidden}
+  .mghost .mbox{animation:none}.mghost.dp .dgrid{direction:ltr}
+  .p-motion #modal,.p-motion #dpick{backdrop-filter:none;background:rgba(8,10,14,.72);animation:p-dim .2s ease}
+  .p-motion .mbox{animation:p-rise .28s cubic-bezier(.2,.8,.2,1)}
+  .p-motion .mghost .mbox{animation:none}
+  .p-motion #alert.on{animation:p-dim .18s ease}.p-motion #alert.on .box{animation:p-pop .24s cubic-bezier(.2,.8,.2,1)}
+  @keyframes p-dim{from{background-color:rgba(8,10,14,0)}}
+  @keyframes p-rise{from{transform:translateY(48px);opacity:0}}
+  @keyframes p-pop{from{transform:scale(.96);opacity:0}}
+  .p-motion .sec{animation-duration:.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  .p-motion :is(.btn,.fab,.pchip,.seg button,.days button,.kindpick button,.hd:not(:disabled)):active{transform:scale(.97)}
+  .p-motion :is(.btn,.fab,.pchip,.seg button,.days button,.kindpick button,.hd){transition:transform .12s ease,background-color .15s,border-color .15s,color .15s,opacity .15s}
+  .p-motion :is(.row[data-id],.row[data-habit],button.row,.evrow,.settings-row,.lrow,.pick,.ncard){transition:background-color .15s}
+  .p-motion header{transition:border-color .2s}
+  @media(prefers-reduced-motion:reduce){.p-motion *,.p-motion *::before,.p-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+  /* ---------- nav ---------- */
+  .p-nav header{border-bottom:1px solid transparent}
+  .p-nav .scrolled header{border-bottom-color:var(--line)}
+
+  /* ---------- hands: מחוות ---------- */
+  .p-hands .fab{transition:transform .22s cubic-bezier(.2,.7,.2,1),opacity .18s,background-color .15s}
+  .p-hands .fab-away .fab{transform:translateY(calc(100% + 28px));opacity:0}
+  @media(pointer:coarse){
+    .p-hands :is(#modal,#dpick) .mhead{touch-action:none;position:relative;padding-top:20px}
+    .p-hands :is(#modal,#dpick) .mhead::before,.p-hands .mghost .mhead::before{content:'';position:absolute;top:8px;left:50%;width:34px;height:4px;margin-left:-17px;border-radius:2px;background:var(--line2)}
+    .p-hands .mghost .mhead{position:relative;padding-top:20px}
+  }
+
+  /* ---------- touch: אזורי נגיעה ומקלדת ---------- */
+  .p-touch button.cb,.p-touch .hbtn,.p-touch .mhead .x,.p-touch .sw{position:relative}
+  .p-touch #s-timers .tpre .hbtn{position:absolute}
+  .p-touch button.cb::after,.p-touch .hbtn::after{content:'';position:absolute;inset:-10px}
+  .p-touch .tsub button.cb::after,.p-touch .dkid button.cb::after,.p-touch .clrow button.cb::after,.p-touch .krow button.cb::after{inset:-6px -14px}
+  .p-touch .hbtn.sm::after,.p-touch .dhead .hbtn::after{inset:-5px}
+  .p-touch header .hbtn::after{inset:-4px}
+  .p-touch .chev{padding-inline:8px;margin-inline-end:-8px}
+  .p-touch .sechead .secact{padding:8px 4px;margin:-5px -4px}
+  .p-touch :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .p-touch :is(input:not([type=checkbox]):not([type=radio]),textarea,select,.nbody):focus-visible{outline:none}   /* המסגרת הכחולה כבר שם */
+
+  /* ---------- cal ---------- */
+  .p-cal .hcal,.p-cal .hcal-nav{direction:ltr}
+
+  /* ---------- desk: מחשב ---------- */
+  .desktop.p-desk #modal,.desktop.p-desk #dpick,.desktop.p-desk .mghost{align-items:center}
+  .desktop.p-desk .mbox{border-radius:16px;border-bottom:1px solid var(--line);max-height:86vh}
+  .desktop.p-desk :is(#libIndex,#notesIndex,#listsBody,#archiveBody,#placesBody,#settingsBody,#vaultBody,#timersBody,#labBody){max-width:820px;margin-inline:auto}
+  .desktop.p-desk .fab{inset-inline-end:28px;bottom:22px}
+  .desktop.p-desk header{padding-inline:clamp(20px,3vw,64px)}
+  .desktop.p-desk :is(.row[data-id],.row[data-habit],button.row,.evrow,.settings-row,.lrow,.pick,.ncard){cursor:pointer}
+  @media(hover:hover){
+    .desktop.p-desk :is(.row[data-id],.row[data-habit],button.row,.evrow,.settings-row,.lrow,.pick,.ncard):hover{background:color-mix(in srgb,var(--surface2) 55%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--surface2) 55%,transparent),10px 0 0 color-mix(in srgb,var(--surface2) 55%,transparent)}
+    .desktop.p-desk :is(.goals .row,.lateline,.goals-empty):hover{box-shadow:none}
+    .desktop.p-desk .btn:hover{border-color:var(--line2);background:var(--surface2)}.desktop.p-desk .btn.p:hover{background:#8bb0fa;border-color:#8bb0fa}
+    .desktop.p-desk .hbtn:hover,.desktop.p-desk .fab:hover{background:var(--surface2);color:var(--text)}
+    .desktop.p-desk button.cb:hover{border-color:var(--accent)}
+    .desktop.p-desk nav button:hover,.desktop.p-desk .tabs button:hover,.desktop.p-desk .modes button:hover{color:var(--text)}
+  }
+  @media(min-width:1000px){
+    .desktop.p-desk #tasksBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px 14px;align-items:start}
+    .desktop.p-desk #tasksBody>:not(.tcard){grid-column:1/-1}
+    .desktop.p-desk #tasksBody>.tcard{margin:0}
+    .desktop.p-desk #tasksBody>.sechead{margin:14px 0 -2px!important}
+    .desktop.p-desk .dsplit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 48px;align-items:start}
+    .desktop.p-desk .dsplit>div>h2.sh:first-child{margin-top:4px}
+    .desktop.p-desk .cal{max-width:720px;margin-inline:auto}
+    .desktop.p-desk .day{aspect-ratio:1/.6}
+  }
+
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1 id="hTitle">היום</h1>
+    <button class="hbtn" id="hBack" aria-label="חזרה" hidden></button>
+    <h1 id="hTitle"></h1>
     <div class="sp"></div>
     <div class="gps" id="gps"><span class="dot"></span><span id="gpsTxt">GPS</span></div>
     <button class="hbtn" id="topMenu" aria-label="תפריט">⋯</button>
@@ -1003,10 +1181,10 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
     </section>
 
     <!-- ======================= היום ======================= -->
-    <section class="sec on" id="s-today">
+    <section class="sec" id="s-today">
       <div class="modes" id="tvModes">
         <button data-v="month">חודש</button>
-        <button data-v="day" aria-selected="true">היום</button>
+        <button data-v="day">היום</button>
         <button data-v="progress">משימות</button>
       </div>
       <div id="todayBody"></div>
@@ -1115,7 +1293,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
     </section>
 
   </main>
-  <button class="fab" id="fab" hidden>+</button>
+  <button class="fab" id="fab" hidden aria-label="הוספה">+</button>
   <div id="capBar" hidden>
     <button id="capLock" aria-label="פתק סודי לכספת" aria-pressed="false" title="פתק סודי — נשמר מוצפן בכספת">🔒</button>
     <textarea id="capInput" rows="1" placeholder="כתוב לעצמך…" enterkeyhint="send" aria-label="פתק חדש" dir="auto"></textarea>
@@ -1124,25 +1302,25 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   </div>
 
   <nav id="nav">
-    <button data-s="today" aria-selected="true">היום</button>
+    <button data-s="today" aria-selected="false">היום</button>
     <button data-s="tasks" aria-selected="false">משימות</button>
     <button data-s="library" aria-selected="false">ספרייה</button>
   </nav>
 </div>
 
-<div id="toast"></div>
-<div id="modal"><div class="mbox">
-  <div class="mhead"><div class="mtitle" id="mTitle">—</div><button class="x" id="mClose">×</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mhead"><div class="mtitle" id="mTitle">—</div><button class="x" id="mClose" aria-label="סגור">×</button></div>
   <div class="mbody" id="mBody"></div>
   <div class="mfoot" id="mFoot"></div>
 </div></div>
 <div id="imgzoom"><img id="imgzoomImg" src="" alt=""></div>
-<div id="dpick"><div class="mbox">
-  <div class="mhead"><div class="mtitle" id="dpTitle">בחירת תאריך</div><button class="x" id="dpX">×</button></div>
+<div id="dpick"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="dpTitle">
+  <div class="mhead"><div class="mtitle" id="dpTitle">בחירת תאריך</div><button class="x" id="dpX" aria-label="סגור">×</button></div>
   <div class="mbody" id="dpBody"></div>
   <div class="mfoot" id="dpFoot"></div>
 </div></div>
-<div id="alert"><div class="box">
+<div id="alert"><div class="box" role="alertdialog" aria-modal="true" aria-labelledby="alMsg">
   <div class="k" id="alTtl">תזכורת</div>
   <div class="msg" id="alMsg"></div>
   <div class="sub2" id="alSub"></div>
@@ -1169,11 +1347,74 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.9.20 · 2026-12-21';
+const BUILD = '4.10.0 · 2026-12-22';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
 /* ------------------------------- Store ---------------------------------- */
+
+/* שיפורים (4.10): כל שיפור בגרסה הזאת יושב מאחורי מתג משלו, ומתג ראשי אחד
+   מחזיר את האפליקציה למראה ולהתנהגות של 4.9.20 בנגיעה. שום מתג לא נוגע בנתונים.
+   - CSS: מחלקה p-<id> על <html>; הכללים ב־src/plus.css.
+   - JS: Plus.on('<id>').
+   המצב נשמר במכשיר בלבד (לא מסונכרן), כמו מעבדת העיצוב. */
+const Plus=(()=>{
+  const KEY='mesima.plus',SEEN='mesima.plus.seen';
+  const LIST=[
+    {id:'layout',g:'מראה',name:'סידור ויישור',desc:'כותרות המשימות מיושרות לימין, אירועים נראים כמו שאר השורות, רווחים אחידים, וכפתורי ההתראה מסודרים.'},
+    {id:'read',g:'מראה',name:'טקסט קריא יותר',desc:'הטקסט האפור המשני בהיר יותר, והכי קטן גדל מעט.'},
+    {id:'icons',g:'מראה',name:'אייקונים אחידים',desc:'חיפוש, מנעול, שליחה וטיימר מצוירים באותו סגנון, במקום אימוג׳י.'},
+    {id:'motion',g:'מראה',name:'תנועה חלקה',desc:'משימה שסומנה מראה ✓ ויוצאת בעדינות, והשאר זזות למקומן. חלונות נסגרים ולא נעלמים.'},
+    {id:'head',g:'מראה',name:'כותרת נקייה',desc:'"GPS כבוי" מוצג רק כשיש לך תזכורת לפי מקום או נסיעה.'},
+    {id:'cal',g:'מראה',name:'לוח ההרגלים כמו היומן',desc:'ראשון בצד שמאל, באותו כיוון כמו לוח החודש.'},
+    {id:'live',g:'שימוש',name:'"היום" תמיד מעודכן',desc:'קו השעה זז עם הזמן, ואחרי חצות המסך עובר ליום החדש גם אם האפליקציה נשארה פתוחה.'},
+    {id:'nav',g:'שימוש',name:'ניווט שזוכר',desc:'כל מסך זוכר איפה היית בגלילה, ומסך חדש נפתח מלמעלה. במסכי משנה יש חץ חזרה בכותרת.'},
+    {id:'hands',g:'שימוש',name:'מחוות',desc:'גרירת הכותרת של חלון למטה סוגרת אותו, וכפתור ה־+ זז הצידה כשגוללים למטה.'},
+    {id:'touch',g:'שימוש',name:'נגיעה מדויקת',desc:'אזור נגיעה גדול יותר סביב ✓ ו־⋯, סימון ברור במקלדת, ותיאורים לקורא מסך.'},
+    {id:'words',g:'שימוש',name:'ניסוח עברי תקין',desc:'"רשימה אחת" במקום "1 רשימות", "מחר" במקום "בעוד 1 ימים", ותאריכים קריאים.'},
+    {id:'desk',g:'מחשב',name:'מסך מחשב',desc:'כרטיסים בטורים, יום בשני טורים, חלונות במרכז המסך, ו־Esc שסוגר.'},
+  ];
+  let st={all:true,off:[]};
+  try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object')st={all:x.all!==false,off:Array.isArray(x.off)?x.off.filter(i=>LIST.some(p=>p.id===i)):[]};}catch{}
+  const has=id=>!st.off.includes(id);
+  const on=id=>st.all&&has(id);
+  function apply(){const c=typeof document!=='undefined'&&document.documentElement?.classList;if(c)for(const p of LIST)c.toggle('p-'+p.id,on(p.id));}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}apply();}
+  function set(id,v){if(!LIST.some(p=>p.id===id))return;st.off=st.off.filter(x=>x!==id);if(!v)st.off.push(id);save();}
+  function setAll(v){st.all=!!v;save();}
+  /** מספר עם שם עצם: "רשימה אחת" / "3 רשימות". כבוי = כמו קודם. */
+  const n=(k,one,many)=>k===1&&on('words')?one:k+' '+many;
+  /** סימן שמופיע רק כשהאייקונים האחידים כבויים */
+  const mark=s=>on('icons')?'':s;
+  const seen=()=>{try{return localStorage.getItem(SEEN)==='1';}catch{return true;}};
+  function dismiss(){try{localStorage.setItem(SEEN,'1');}catch{}}
+  const note=()=>!st.all?'הכול כבוי · כמו בגרסה 4.9.20':st.off.length?(LIST.length-st.off.length)+' מתוך '+LIST.length+' פעילים':'הכול פעיל';
+  function settingsHTML(){
+    const row=p=>`<div class="set"><div class="sb"><div class="st">${p.name}</div><div class="sd">${p.desc}</div></div>
+      <button class="sw" data-plus="${p.id}" role="switch" aria-label="${p.name}" aria-checked="${has(p.id)}" ${st.all?'':'disabled'}></button></div>`;
+    return `<div class="set plusall"><div class="sb"><div class="st">כל השיפורים</div>
+        <div class="sd">${st.all?'כיבוי מחזיר הכול לאיך שהיה בגרסה 4.9.20.':'האפליקציה נראית ומתנהגת כמו בגרסה 4.9.20.'}</div></div>
+        <button class="sw" data-plus-all role="switch" aria-label="כל השיפורים" aria-checked="${st.all}"></button></div>
+      <div class="pluslist${st.all?'':' off'}">${[...new Set(LIST.map(p=>p.g))].map(g=>`<h3 class="setgrp">${g}</h3>${LIST.filter(p=>p.g===g).map(row).join('')}`).join('')}</div>
+      <div class="sd" style="margin-top:14px">המתגים משנים רק מראה והתנהגות במכשיר הזה. הנתונים לא מושפעים, ואפשר להחזיר בכל רגע.</div>`;
+  }
+  /** שורה חד־פעמית ב"היום" אחרי העדכון, עם הדרך לביטול */
+  function banner(){
+    if(!st.all||seen())return '';
+    return `<div class="plusnote"><button data-plus-open><b>האפליקציה שופרה</b><span>מה השתנה, ואיך מבטלים</span></button><button class="x" data-plus-seen aria-label="הסתר">×</button></div>`;
+  }
+  if(typeof document!=='undefined'&&document.addEventListener){
+    apply();
+    document.addEventListener('click',e=>{
+      const t=e.target,b=t.closest?.('[data-plus]');
+      if(b){set(b.dataset.plus,!has(b.dataset.plus));UI.render();return;}
+      if(t.closest?.('[data-plus-all]')){setAll(!st.all);UI.render();UI.toast(st.all?'השיפורים פעילים':'חזרת למראה של 4.9.20');return;}
+      if(t.closest?.('[data-plus-open]')){dismiss();UI.screen='settings';Settings.open('plus');return;}
+      if(t.closest?.('[data-plus-seen]')){dismiss();UI.render();}
+    });
+  }
+  return {on,has,set,setAll,n,mark,note,settingsHTML,banner,dismiss,LIST,get all(){return st.all;}};
+})();
 
 const Store = (() => {
   const KEY = 'mesima.v1';
@@ -1466,9 +1707,11 @@ const Store = (() => {
       return Number.isFinite(n)&&n>0&&!Number.isNaN(new Date(n).getTime())?n:null;
     };
     const validDay=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&localDay(new Date(day+'T12:00:00'))===day;
+    /* אינדקס במקום סריקה: עם שנה של היסטוריה זה היה רוב זמן הפתיחה */
+    const known=new Set(data.completions.map(x=>x.id));
     const put=(t,day,at,kind,occurrence)=>{
       const id=kind+':'+t.id+':'+occurrence;
-      if(!data.completions.some(x=>x.id===id)) data.completions.push({id,taskId:t.id,kind,occurrence,day,at,title:t.title,active:true,legacy:true,
+      if(!known.has(id)&&known.add(id)) data.completions.push({id,taskId:t.id,kind,occurrence,day,at,title:t.title,active:true,legacy:true,
         projects:(t.parentIds||[]).map(id=>data.tasks.find(p=>p.id===id)).filter(Boolean).map(p=>({id:p.id,title:p.title}))});
     };
     for(const t of data.tasks){
@@ -1483,8 +1726,9 @@ const Store = (() => {
   }
   for(const t of data.tasks) for(const c of t.checklists||[]) if(!c.cycleDay && c.rt?.cycle) c.cycleDay=c.rt.cycle;
   // Per-occurrence history is authoritative when two devices changed different days.
+  const taskById=new Map();for(const t of data.tasks)if(!taskById.has(t.id))taskById.set(t.id,t);
   for(const r of data.completions){
-    if(r.legacy&&!r.revokedAt)continue;const t=data.tasks.find(t=>t.id===r.taskId);if(!t)continue;
+    if(r.legacy&&!r.revokedAt)continue;const t=taskById.get(r.taskId);if(!t)continue;
     if(r.kind==='habit'){t.log=t.log||{};if(r.active)t.log[r.occurrence]=1;else delete t.log[r.occurrence];}
     if(!r.active&&r.revokedAt){t.rt=t.rt||{};t.rt.resumeAt=Math.max(t.rt.resumeAt||0,r.revokedAt);}
     if(r.kind==='task'){t.done=!!r.active;t.doneAt=r.active?r.at:null;}
@@ -1529,12 +1773,19 @@ const Store = (() => {
     active(cat){ return data.tasks.filter(t => !t.archived && !t.done && (!cat || cat==='all' || t.mission===cat)); },
     task(id){ return data.tasks.find(t => t.id === id); },
     /** ילדים ישירים של משימה. null = משימות שורש. */
-    parentIds(t){ return [...new Set([t?.parentId,...(t?.parentIds||[])].filter(Boolean))]; },
+    parentIds(t){
+      const list=t?.parentIds;
+      if(!list||!list.length)return t?.parentId?[t.parentId]:[];
+      return [...new Set([t.parentId,...list].filter(Boolean))];
+    },
     parentsOf(t){ return this.parentIds(t).map(id=>this.task(id)).filter(Boolean); },
     activeParentsOf(t){ return this.parentsOf(t).filter(p=>!p.archived&&!p.done&&this.canHoldContent(p)); },
     isEffectiveRoot(t){ return !!t&&!t.archived&&!t.done&&!this.activeParentsOf(t).length; },
     effectiveRoots(){ return this.ordered(data.tasks.filter(t=>this.isEffectiveRoot(t))); },
-    belongs(t,id){ return id ? this.parentIds(t).includes(id) : !this.parentIds(t).length; },
+    belongs(t,id){
+      const list=t?.parentIds;
+      return id ? t?.parentId===id||!!list&&list.includes(id) : !t?.parentId&&!(list&&list.some(Boolean));
+    },
     ownedDescendants(id, includeArchived=false){
       const owned=new Set([id]); let changed=true;
       while(changed){ changed=false; this.all.tasks.forEach(t=>{
@@ -2458,6 +2709,10 @@ const Store = (() => {
 
     /** חפיפה לטווח היום, כולל לילה שחוצה חצות וללא ספירת יום הסיום בחצות. */
     onDay(e, date){
+      /* אירוע שמתחיל אחרי היום, או שנגמר לפחות יומיים לפניו, לא נוגע בו */
+      if(e.date>date)return false;
+      const last=e.endDate&&e.endDate>e.date?e.endDate:e.date;
+      if(last<date&&Plan.shift(last,1)<date)return false;
       const start=Cal.atMs(date,'00:00'),next=new Date(start);next.setDate(next.getDate()+1);
       return Cal.startMs(e)<next.getTime()&&Cal.endMs(e)>start;
     },
@@ -3080,6 +3335,7 @@ const Recur = (() => {
   const PRE_MS   = 6 * 3600000;
   const POST_MS  = 2 * 3600000;
 
+  const isTime = t => typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
   const norm = rep => {
     if (!rep) return null;
     const days = [...new Set(Array.isArray(rep.days) ? rep.days.filter(d=>Number.isInteger(d)&&d>=0&&d<=6) : [])].sort();
@@ -3095,13 +3351,16 @@ const Recur = (() => {
 
   /** יום פעיל לפי לוח הימים בלבד — בלי חריגים */
   function active(rep, date){
-    const r = norm(rep);
-    if (!r || !r.days.length || !r.times.length) return false;
-    return r.days.includes(new Date(date + 'T00:00:00').getDay());
+    /* אותה בדיקה כמו norm(), בלי לבנות אובייקט חדש לכל יום שנבדק */
+    if (!rep || !Array.isArray(rep.days)) return false;
+    const list = Array.isArray(rep.times) ? rep.times : rep.time ? [rep.time] : [];
+    if (!list.some(isTime)) return false;
+    return rep.days.includes(new Date(date + 'T00:00:00').getDay());
   }
 
   /** חריג לפי סוג אירוע. מזהים נשמרים, לא שמות. */
   function skipped(rep, date){
+    if (!rep || !Array.isArray(rep.skipTypes) || !rep.skipTypes.length) return false;
     const r = norm(rep);
     if (!r || !r.skipTypes.length) return false;
     const days = r.skipScope === 'week' ? Cal.weekOf(date) : [date];
@@ -3187,9 +3446,11 @@ const Modal = (() => {
     });
     onClose = close || null;
     guard = null;
+    if (typeof Smooth !== 'undefined') Smooth.opened($('#modal'));
     $('#modal').classList.add('on');
   }
   function shut(){ const done=onClose;onClose=null;guard=null;
+    if (typeof Smooth !== 'undefined') Smooth.leaving($('#modal'));
     $('#modal').classList.remove('on');$('#mBody').innerHTML='';
     done?.();
   }
@@ -3279,7 +3540,7 @@ const DatePick = (() => {
       });
     });
   }
-  function shut(){ $('#dpick').classList.remove('on'); cb = null; }
+  function shut(){ if (typeof Smooth !== 'undefined') Smooth.leaving($('#dpick')); $('#dpick').classList.remove('on'); cb = null; }
   function isOpen(){ return $('#dpick').classList.contains('on'); }
   return { open, shut, isOpen };
 })();
@@ -3290,21 +3551,30 @@ const DatePick = (() => {
 const Plan = (() => {
   const p2 = n => String(n).padStart(2,'0');
   const key = d => d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+  /* חשבון לוח שנה טהור: אותו קלט נותן תמיד אותו פלט, ולכן אפשר לזכור */
+  const shifts = new Map();
   const shift = (k, days) => {
+    const id = k + '|' + days, hit = shifts.get(id); if (hit) return hit;
     const [y,m,d] = k.split('-').map(Number);
-    const dt = new Date(y, m-1, d); dt.setDate(dt.getDate()+days); return key(dt);
+    const dt = new Date(y, m-1, d); dt.setDate(dt.getDate()+days);
+    if (shifts.size > 20000) shifts.clear();
+    const out = key(dt); shifts.set(id, out); return out;
   };
+  /* בניית מפרמט תאריכים יקרה פי עשרות מהשימוש בו, ולכן אחד לכל צורה */
+  /* UTC בכוונה: תאריך הוא יום בלוח, והתווית לא תלויה באזור הזמן שבו נפתחה האפליקציה */
+  const fmtDay = new Intl.DateTimeFormat('he-IL',{weekday:'long',timeZone:'UTC'});
+  const fmtLong = new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
   const today = () => key(new Date());
   const label = k => {
     if (k === today()) return 'היום';
     if (k === shift(today(), 1)) return 'מחר';
     if (k === shift(today(), -1)) return 'אתמול';
     const [y,m,d] = k.split('-').map(Number);
-    return new Date(y,m-1,d).toLocaleDateString('he-IL',{weekday:'long'});
+    return fmtDay.format(Date.UTC(y,m-1,d));
   };
   const longDate = k => {
     const [y,m,d] = k.split('-').map(Number);
-    return new Date(y,m-1,d).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+    return fmtLong.format(Date.UTC(y,m-1,d));
   };
   /** כל מה שמתוכנן ליום, ממוין: אירועים לפי שעה, אחריהם משימות ללא שעה. */
   function agenda(date){
@@ -3493,7 +3763,7 @@ const Native = (() => {
         if (at < soon) return;
         const left = c.items.filter(x => !x.checked).length;
         out.push({ id:'co_'+t.id+'_'+c.id, at, title:c.name,
-                   body:(left ? left + ' פריטים פתוחים' : 'צ׳קליסט') + ' · ' + t.title });
+                   body:(left ? (left === 1 ? 'פריט אחד פתוח' : left + ' פריטים פתוחים') : 'צ׳קליסט') + ' · ' + t.title });
       });
     });
 
@@ -3523,7 +3793,7 @@ const Native = (() => {
           if (at < soon) return;
           const left = c.items.filter(x => !x.checked).length;
           out.push({ id:'c_'+t.id+'_'+c.id+'_'+day+'@'+hm, at, title:c.name,
-                     body: (left ? left + ' פריטים פתוחים' : 'מחזור חדש') + ' · ' + t.title });
+                     body: (left ? (left === 1 ? 'פריט אחד פתוח' : left + ' פריטים פתוחים') : 'מחזור חדש') + ' · ' + t.title });
         });
         });
       });
@@ -3832,18 +4102,27 @@ const UI = (() => {
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
   const fmtM = m => m < 1000 ? Math.round(m)+' מ׳' : (m/1000).toFixed(1)+' ק״מ';
+  const fHM = new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'}),
+        fDM = new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'short',timeZone:'UTC'}),
+        fLong = new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),
+        /* השעון המקומי של עכשיו, גם אם אזור הזמן השתנה מאז שהאפליקציה נפתחה */
+        wall = d => Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes());
   const fmtDate = ts => {
     const d = new Date(ts), n = new Date();
-    const hm = d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+    const hm = fHM.format(wall(d));
     if (d.toDateString() === n.toDateString()) return 'היום ' + hm;
     if (new Date(n-864e5).toDateString() === d.toDateString()) return 'אתמול ' + hm;
-    return d.toLocaleDateString('he-IL',{day:'numeric',month:'short'}) + ' ' + hm;
+    return fDM.format(wall(d)) + ' ' + hm;
   };
+  /** "14 במרץ", ועם שנה כשהיא לא השנה הנוכחית */
+  const fDay = k => { const [y,m,d] = k.split('-').map(Number), s = y !== new Date().getFullYear();
+    return new Date(y,m-1,d).toLocaleDateString('he-IL', s ? {day:'numeric',month:'long',year:'numeric'} : {day:'numeric',month:'long'}); };
   const longDate = k => {
     const [y,m,d] = k.split('-').map(Number);
-    return new Date(y,m-1,d).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+    return fLong.format(Date.UTC(y,m-1,d));
   };
-  function eventCountdown(ev){const day=Plan.today(),n=Math.round((new Date(ev.date+'T12:00:00')-new Date(day+'T12:00:00'))/864e5);return n===0?'היום':n>0?'בעוד '+n+' ימים':'לפני '+Math.abs(n)+' ימים';}
+  const days = n => Plus.on('words') && n === 2 ? 'יומיים' : Plus.n(n, 'יום אחד', 'ימים');
+  function eventCountdown(ev){const day=Plan.today(),n=Math.round((new Date(ev.date+'T12:00:00')-new Date(day+'T12:00:00'))/864e5);if(n===0)return 'היום';if(Math.abs(n)===1&&Plus.on('words'))return n>0?'מחר':'אתמול';return n>0?'בעוד '+days(n):'לפני '+days(-n);}
   const nowHM = () => new Date().toTimeString().slice(0,5);
 
   /* ---------- מצב האתר: האם בכלל מותר לבקש מיקום? ---------- */
@@ -3946,7 +4225,7 @@ const UI = (() => {
           parts.push(`<div style="padding:2px 0">
             <div class="t" style="margin-bottom:8px">אתה ב${esc(at.name)}</div>
             ${list.map(({t,sub}) => `<div class="row" data-id="${t.id}" style="padding:9px 0">
-                <button class="cb" data-act="done"></button>
+                <button class="cb" data-act="done">✓</button>
                 <div class="bd"><div class="t" style="font-size:14px">${esc(t.title)}</div>
                   ${sub.id !== at.id ? `<div class="m">${esc(sub.name)}</div>` : ''}</div>
               </div>`).join('')}</div>`);
@@ -3966,9 +4245,9 @@ const UI = (() => {
     if (!late.length) return '';
     return `<h2 class="sh">עבר הזמן</h2>` + late.map(t => `
       <div class="row" data-id="${t.id}">
-        <button class="cb" data-act="done"></button>
+        <button class="cb" data-act="done">✓</button>
         <div class="bd"><div class="t">${esc(t.title)}</div>
-          <div class="m">היה מתוכנן ל-${esc(t.reminder.at)}</div></div>
+          <div class="m">היה מתוכנן ל${Plus.on('words') ? '־' : '-'}${esc(t.reminder.at)}</div></div>
         <span class="chev" data-act="open">‹</span>
       </div>`).join('');
   }
@@ -4031,7 +4310,8 @@ const UI = (() => {
     });
 
     const goals = typeof Goals !== 'undefined' ? Goals.render(date) : '';
-    let out = originWarn() + goals + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
+    const lead = originWarn() + goals + nowBlock(date) + overdueBlock(date) + earlierLine(date) + missedBlock(date);
+    let out = '';
     if (allDay.length){
       out += `<h2 class="sh">כל היום</h2>` + allDay.map(eventRow).join('');
     }
@@ -4044,7 +4324,11 @@ const UI = (() => {
     if (!body && !notimed.length && !allDay.length && !nowBlock(date) && !overdueBlock(date) && !missedBlock(date) && !goals.includes('class="goals"')){
       out += emptyToday(date);
     }
-    return dayHead(date) + out + (typeof Reflection!=='undefined'?Reflection.render(date):'');
+    /* במחשב רחב: מה שחשוב בצד אחד, לוח הזמנים בצד השני. בלי תוכן באחד מהם — טור אחד */
+    const wide = !!window.MesimaDesktop && Plus.on('desk') && lead && out;
+    const banner = date === Plan.today() && Store.all.tasks.length ? Plus.banner() : '';
+    return banner + dayHead(date) + (wide ? `<div class="dsplit"><div>${lead}</div><div>${out}</div></div>` : lead + out)
+      + (typeof Reflection!=='undefined'?Reflection.render(date):'');
   }
 
   /** כותרת היום עם מעבר ליום קודם/הבא — כך מגיעים ישר ליום שעבר */
@@ -4091,7 +4375,7 @@ const UI = (() => {
       <div class="h">${date === Plan.today() ? 'היום פנוי' : 'היום הזה פנוי'}</div>
       <div class="d">אין שום דבר מתוכנן.</div>
       <button class="btn" data-act="add">+ הוסף משהו</button>
-      ${n ? `<div class="m" style="margin-top:22px;color:var(--muted2)">מחר יש ${n} דברים</div>` : ''}
+      ${n ? `<div class="m" style="margin-top:22px;color:var(--muted2)">מחר יש ${Plus.n(n, 'דבר אחד', 'דברים')}</div>` : ''}
     </div>`;
   }
 
@@ -4177,11 +4461,11 @@ const UI = (() => {
     const eh  = String(end.getHours()).padStart(2,'0')+':'+String(end.getMinutes()).padStart(2,'0');
     const linked = Store.tasksForEvent(e.id).filter(t=>t.kind!=='long')
       .filter(t => !(t.reminder && t.reminder.type === 'time'));
-    const days = Cal.dayCount(e);
+    const nDays = Cal.dayCount(e);
     const list = e.listId ? Store.list(e.listId) : null;
-    const meta = [ty.name, days > 1 ? days + ' ימים' : '',
-                  list ? 'רשימה · ' + list.items.filter(i=>!i.done).length + ' פריטים' : '',
-                  linked.length ? linked.length + ' דברים להכין' : ''].filter(Boolean).join(' · ');
+    const meta = [ty.name, nDays > 1 ? days(nDays) : '',
+                  list ? 'רשימה · ' + Plus.n(list.items.filter(i=>!i.done).length, 'פריט אחד', 'פריטים') : '',
+                  linked.length ? Plus.n(linked.length, 'דבר אחד להכין', 'דברים להכין') : ''].filter(Boolean).join(' · ');
     return `<div class="evrow" data-ev="${e.id}">
       <div class="when">${e.allDay ? 'כל<span class="e">היום</span>'
                                    : esc(e.time) + `<span class="e">${eh}</span>`}</div>
@@ -4289,7 +4573,7 @@ const UI = (() => {
         const cls = x.open && x.cont ? 'mid' : x.open ? 'tail' : x.cont ? 'head' : '';
         return `<div class="mbar ${cls}" data-ev="${x.ev.id}"
           style="grid-column:${x.s+1}/${x.e+2};background:${Cal.type(x.ev).color}"
-          >${x.open ? '' : esc(x.ev.title)}</div>`;
+          >${x.open && !Plus.on('layout') ? '' : esc(x.ev.title)}</div>`;
       }).join('')}</div>`).join('');
   }
   function monthDayList(date){
@@ -4319,7 +4603,27 @@ const UI = (() => {
   ];
   const areaOf = t => (AREAS.find(a => a.test(t)) || AREAS[3]).key;
 
-  function renderTasks(){
+  /**
+   * מחליף ברשימה רק את מה שהשתנה. כל כרטיס זוכר את ה-HTML שממנו נוצר;
+   * כרטיס זהה נשאר במקומו, ולכן שמירה ברקע לא בונה מחדש מאות שורות.
+   * מיועד לרשימות בלי שדות קלט: מה שמוצג נקבע רק לפי ה-HTML.
+   */
+  function fill(box, html){
+    if (box._html === html && box._n === box.children.length) return;
+    const t = document.createElement('template'); t.innerHTML = html;
+    const old = new Map();
+    for (const el of box.children) if (el._src){ const q = old.get(el._src); q ? q.push(el) : old.set(el._src, [el]); }
+    const nodes = [...t.content.children].map(n => {
+      const src = n.outerHTML, hit = old.get(src)?.shift();
+      if (hit) return hit;
+      n._src = src; return n;
+    });
+    let cur = box.firstChild;
+    for (const n of nodes){ if (n === cur) cur = cur.nextSibling; else box.insertBefore(n, cur); }
+    while (cur){ const nx = cur.nextSibling; cur.remove(); cur = nx; }
+    box._html = html; box._n = nodes.length;
+  }
+  function paintTasks(){
     $$('#tFilters button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === filter));
     const box = $('#tasksBody');
     const q = taskQ.trim().toLowerCase();
@@ -4327,21 +4631,21 @@ const UI = (() => {
     if (q){
       const hits = Store.active(filter).filter(t =>
         t.title.toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q));
-      box.innerHTML = hits.length
-        ? `<h2 class="sh">${hits.length} תוצאות</h2>` + hits.map(t => `
+      fill(box, hits.length
+        ? `<h2 class="sh">${Plus.n(hits.length, 'תוצאה אחת', 'תוצאות')}</h2>` + hits.map(t => `
             <div class="row" data-id="${t.id}">
               <div class="bd"><div class="t">${esc(t.title)}</div>
                 <div class="m">${esc(path(t) || taskMeta(t))}</div></div>
               <span class="chev" data-act="open">‹</span>
             </div>`).join('')
         : `<div class="empty"><div class="h">לא נמצא</div>
-             <div class="d">אין משימה שמתאימה ל"${esc(taskQ)}".</div></div>`;
+             <div class="d">אין משימה שמתאימה ל"${esc(taskQ)}".</div></div>`);
       return;
     }
 
     /* הסדר הגלובלי הוא מקור האמת. הסינון והחלוקה רק בוחרים ממנו. */
     const roots = Store.allRoots().filter(t => filter === 'all' || t.mission === filter);
-    if (!roots.length){ box.innerHTML = emptyTasks(); return; }
+    if (!roots.length){ fill(box, emptyTasks()); return; }
 
     const ord = reorder && reorder.root ? reorder : null;
     /* פעולת סידור קיימת רק כשיש באמת שני פריטים להחליף ביניהם */
@@ -4373,7 +4677,7 @@ const UI = (() => {
           ord && ord.group === a.key ? { i, n:list.length } : null)).join('');
       });
     }
-    box.innerHTML = out;
+    fill(box, out);
   }
 
   function path(t){
@@ -4554,10 +4858,10 @@ const UI = (() => {
   function renderLibrary(){
 
     $('#libNotes').textContent = Store.notes().length
-      ? Store.notes().length + ' הערות' : 'אין עדיין';
+      ? Plus.n(Store.notes().length, 'הערה אחת', 'הערות') : 'אין עדיין';
     const items = Store.openItems().length;
     $('#libLists').textContent = Store.all.lists.length
-      ? Store.all.lists.length + ' רשימות · ' + items + ' פריטים פתוחים' : 'אין עדיין';
+      ? Plus.n(Store.all.lists.length, 'רשימה אחת', 'רשימות') + ' · ' + (!items && Plus.on('words') ? 'אין פריטים פתוחים' : Plus.n(items, 'פריט אחד פתוח', 'פריטים פתוחים')) : 'אין עדיין';
 
     const links = Store.links();
     $('#libLinks').innerHTML = links.length
@@ -4584,14 +4888,14 @@ const UI = (() => {
         <div class="d">כאן נשמרים דברים שסגרת לארכיון. משימות שבוצעו מופיעות בסיכום היום שלהן בטאב היום.</div></div>`;
       return;
     }
-    box.innerHTML = `<div class="sub">${list.length} פריטים שנשמרו מחוץ לרשימה הפעילה.</div>` +
+    box.innerHTML = `<div class="sub">${Plus.n(list.length, 'פריט אחד שנשמר', 'פריטים שנשמרו')} מחוץ לרשימה הפעילה.</div>` +
       list.map(t => {
         const kids = Store.descendants(t.id).length;
         return `<div class="arow" data-id="${t.id}">
           <div class="ab2">
             <div class="at">${esc(t.title)}</div>
             <div class="am">${CAT[t.mission]}${t.kind==='long'?' · ארוך טווח':''}${
-              kids ? ' · ' + kids + ' תת-משימות' : ''}${
+              kids ? ' · ' + Plus.n(kids, 'תת-משימה אחת', 'תת-משימות') : ''}${
               t.archivedAt ? ' · ' + esc(fmtDate(t.archivedAt)) : ''}</div>
           </div>
           <button class="link" data-act="restore">החזר</button>
@@ -4662,7 +4966,7 @@ const UI = (() => {
 
     const item = it => {
       const rel = l.kind === 'wish' && it.releaseDate
-        ? (isOut(it) ? 'יצא' : 'יוצא ' + it.releaseDate) : '';
+        ? (isOut(it) ? 'יצא' : 'יוצא ' + (Plus.on('words') ? 'ב־' + fDay(it.releaseDate) : it.releaseDate)) : '';
       const meta = [ it.where, it.price != null ? it.price + ' ₪' : '', rel ]
                    .filter(Boolean).join(' · ');
       return `<div class="irow ${it.done ? 'done' : ''}" data-id="${it.id}">
@@ -4755,7 +5059,7 @@ const UI = (() => {
                                                t.reminder.placeId === p.id).length;
       const meta = (isSub ? 'נקודה בתוך הגדר' : 'גדר ' + p.radius + ' מ׳')
         + (d !== null ? ' · ' + fmtM(d) + ' מכאן' : '')
-        + (used ? ' · ' + used + ' משימות' : '');
+        + (used ? ' · ' + Plus.n(used, 'משימה אחת', 'משימות') : '');
       return `<div class="prow" data-id="${p.id}">
         <div class="pb"><div class="pn2">${esc(p.name)}</div><div class="pm2">${meta}</div></div>
         <a class="link" href="https://waze.com/ul?ll=${(Store.placeCoordinates(p.id)||p).lat},${(Store.placeCoordinates(p.id)||p).lng}&navigate=yes"
@@ -5036,6 +5340,15 @@ const UI = (() => {
     const m = /<img[^>]+src="([^"]+)"/i.exec(html || '');
     return m ? m[1] : '';
   }
+  /* ניקוי והוצאת טקסט מהערה הם הדבר היקר ברשימה. התוצאה נשמרת לפי התוכן
+     עצמו, ולכן היא לעולם לא ישנה: תוכן אחר = חישוב מחדש. */
+  const briefs = new Map();
+  function noteBrief(n){
+    const html = NoteView.html(n), hit = briefs.get(n.id);
+    if (hit && hit.html === html) return hit;
+    const safe = NoteView.clean(html), out = { html, text:noteText(safe), img:firstImg(safe) };
+    briefs.set(n.id, out); return out;
+  }
   function renderNotes(){
     const idx = $('#notesIndex'), ed = $('#noteEdit');
     if (openNote && Store.note(openNote)){ idx.hidden = true; NoteView.render(); return; }
@@ -5045,29 +5358,29 @@ const UI = (() => {
     const q = noteQ.trim().toLowerCase();
     const all = Store.notes();
     const list = !q ? all : all.filter(n =>
-      (n.title||'').toLowerCase().includes(q) || noteText(NoteView.clean(NoteView.html(n))).toLowerCase().includes(q));
+      (n.title||'').toLowerCase().includes(q) || noteBrief(n).text.toLowerCase().includes(q));
     const el = $('#notesList');
     if (!list.length){
-      el.innerHTML = q
+      fill(el, q
         ? `<div class="empty"><div class="h">לא נמצא</div>
              <div class="d">אין הערה שמתאימה לחיפוש.</div></div>`
         : `<div class="empty"><div class="h">אין הערות עדיין</div>
              <div class="d">מחשבות, שיעורים, ציטוטים — מה שבא.</div>
-             <button class="btn" data-act="add">+ הערה חדשה</button></div>`;
+             <button class="btn" data-act="add">+ הערה חדשה</button></div>`);
       return;
     }
-    el.innerHTML = list.map(n => {
-      const txt = noteText(NoteView.clean(NoteView.html(n))), img = firstImg(NoteView.clean(NoteView.html(n)));
+    fill(el, list.map(n => {
+      const { text:txt, img } = noteBrief(n);
       return `<div class="ncard" data-id="${n.id}">
         ${img ? `<img class="thumb" src="${esc(img)}" alt="">` : ''}
         <div class="nb">
           <div class="nt">${n.pinned ? '★ ' : ''}${esc(n.title || 'ללא כותרת')}</div>
-          <div class="np">${esc(txt || '—')}</div>
+          <div class="np">${esc(txt.slice(0, 420) || '—')}</div>
           <div class="nd">${esc(fmtDate(n.updatedAt))}</div>
         </div>
         <button class="hbtn" data-act="nMenu" style="width:26px;height:26px;font-size:14px">⋯</button>
       </div>`;
-    }).join('');
+    }).join(''));
   }
 
   /* ====================================================================
@@ -5083,7 +5396,9 @@ const UI = (() => {
     if (el) el.classList.add('on');
 
     const g = $('#gps');
-    g.hidden=screen==='settings'||!!window.MesimaDesktop;
+    /* כבוי ובלי אף תזכורת מקום או נסיעה — אין לזה מה לומר */
+    const gpsIdle = Plus.on('head') && !Geo.on && !Store.all.tasks.some(t => !t.archived && !t.done && t.reminder && (t.reminder.type==='place'||t.reminder.type==='trip'));
+    g.hidden=screen==='settings'||!!window.MesimaDesktop||gpsIdle;
     g.classList.toggle('on', Geo.on && !!Geo.last);
     $('#gpsTxt').textContent = !Geo.on ? 'GPS כבוי'
       : (Geo.last ? (Geo.trip.meters > 200 ? (Geo.trip.meters/1000).toFixed(1) + ' ק״מ' : 'מיקום פעיל')
@@ -5101,10 +5416,13 @@ const UI = (() => {
     if (!a) return false;
     if (a.tagName === 'TEXTAREA' || a.isContentEditable) return true;
     if (a.tagName !== 'INPUT') return false;
-    return ['text','number','url','search','tel','email',''].includes((a.type||'').toLowerCase());
+    return ['text','number','url','search','tel','email','password',''].includes((a.type||'').toLowerCase());
   }
 
-  function render(){
+  /* כל ציור עובר דרך Smooth: מיקום גלילה, תנועה ומה שמשלים את המסך אחרי הציור */
+  function render(){ return typeof Smooth === 'undefined' ? paint() : Smooth.around(paint); }
+  function renderTasks(){ return typeof Smooth === 'undefined' ? paintTasks() : Smooth.around(paintTasks); }
+  function paint(){
     try { API.afterRender && API.afterRender(); } catch(e){}
     if (typing()){ deferred = true; renderChrome(); return; }
     deferred = false;
@@ -5119,7 +5437,7 @@ const UI = (() => {
     if (screen === 'timers')   return Timers.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
-    if (section === 'tasks')   return renderTasks();
+    if (section === 'tasks')   return paintTasks();
     if (section === 'library') return renderLibrary();
   }
 
@@ -5338,7 +5656,7 @@ const TaskEditor = (() => {
 
       const underName = o.pendingUnder || (parent && parent.title) || '';
       const heading = isNew
-        ? (underName ? 'תת-משימה תחת "' + esc(underName) + '"' : 'משימה חדשה')
+        ? (underName ? 'תת-משימה תחת "' + underName + '"' : 'משימה חדשה')
         : (isChild ? 'עריכת תת-משימה' : 'עריכת משימה');
 
       const streakBlock = () => {
@@ -6470,8 +6788,8 @@ const TaskEditor = (() => {
         Modal.open({ title:'לזרוק את הטיוטה?',
           body:`<div class="note">כתבת כאן דברים שעוד לא נשמרו${
             pendLists.length || pending.length
-              ? ' — כולל ' + [pendLists.length ? pendLists.length + ' צ׳קליסטים' : '',
-                              pending.length ? pending.length + ' תת-משימות' : '']
+              ? ' — כולל ' + [pendLists.length ? Plus.n(pendLists.length, 'צ׳קליסט אחד', 'צ׳קליסטים') : '',
+                              pending.length ? Plus.n(pending.length, 'תת-משימה אחת', 'תת-משימות') : '']
                              .filter(Boolean).join(' ו-') : ''}.</div>`,
           buttons:[{label:'חזור לעריכה',act:()=>{ Modal.shut(); taskModal({ ...o, draft }); }},
                    {label:'זרוק',kind:'p',act:()=>{ Modal.shut();returnToParent(); }}]});
@@ -6714,7 +7032,7 @@ const Wire = (() => {
     $('#topMenu').addEventListener('click', () => {
       Modal.open({ title:'משימה',
         body:`<button class="pick" data-go="archive"><span class="pn">ארכיון</span>
-                <span class="pm">${Store.archivedCount()} פריטים</span></button>
+                <span class="pm">${Plus.n(Store.archivedCount(), 'פריט אחד', 'פריטים')}</span></button>
               <button class="pick" data-go="places"><span class="pn">מקומות</span>
                 <span class="pm">${Store.all.places.length}</span></button>
               <button class="pick" data-go="settings"><span class="pn">הגדרות</span></button>`,
@@ -7329,7 +7647,7 @@ const Wire = (() => {
         const info = [];
         info.push(['קטגוריה', CAT[t.mission]]);
         const when = UI.taskMeta(t, { noKids:true, noCat:true });
-        if (when) info.push(['מתי', when]);
+        if (when) info.push([t.kind === 'long' && Plus.on('words') ? 'סוג' : 'מתי', when]);
         facts.forEach(f => info.push(f));
         const additional=Store.parentsOf(t).filter(p=>p.id!==(contextParentId||t.parentId));
         if(additional.length)out+=`<div class="esec"><div class="esechead"><span>מופיעה גם ב־</span></div>${additional.map(p=>`<button class="settings-row" data-membership-detail="${p.id}"><span>${esc(p.title)}</span><span>‹</span></button>`).join('')}</div>`;
@@ -8280,7 +8598,7 @@ const Wire = (() => {
           <button class="pick" data-m="pin"><span class="pn">${n.pinned?'בטל נעיצה':'נעץ למעלה'}</span></button>
           <button class="pick" data-m="dup"><span class="pn">שכפל</span></button>
           <button class="pick" data-m="exp"><span class="pn">ייצוא כקובץ</span></button>
-          <button class="pick" data-m="vault"><span class="pn">🔒 העבר לכספת</span></button>
+          <button class="pick" data-m="vault"><span class="pn">${Plus.mark('🔒 ')}העבר לכספת</span></button>
           <button class="pick" data-m="del"><span class="pn" style="color:var(--danger)">מחיקה</span></button>`,
         buttons:[{label:'סגור',act:()=>Modal.shut()}]});
       Modal.body.addEventListener('click', e => {
@@ -8540,7 +8858,7 @@ const Wire = (() => {
       if (e.target.closest('#iAdd')){ addItem(); return; }
       if (e.target.closest('#lDelete')){
         Modal.open({ title:'למחוק את "'+l.name+'"?',
-          body:`<div class="note">${l.items.length} פריטים יימחקו איתה.</div>`,
+          body:`<div class="note">${Plus.n(l.items.length, 'פריט אחד יימחק', 'פריטים יימחקו')} איתה.</div>`,
           buttons:[{label:'ביטול',act:()=>Modal.shut()},
                    {label:'מחק',kind:'p',act:()=>{ Store.delList(l.id); UI.openList=null;
                      Modal.shut(); UI.toast('נמחק'); UI.render(); }}]});
@@ -8576,7 +8894,7 @@ const Wire = (() => {
       const chosen = () => picked ? openItems.filter(i => picked.includes(i.id)) : openItems;
       const summary = () => picked
         ? picked.length + ' מתוך ' + openItems.length + ' פריטים'
-        : 'כל הרשימה · ' + openItems.length + ' פריטים';
+        : 'כל הרשימה · ' + Plus.n(openItems.length, 'פריט אחד', 'פריטים');
 
       Modal.open({ title:'שיבוץ "' + l.name + '" ליומן', body:`
         <div style="margin-bottom:14px"><label>מה לשבץ?</label>
@@ -9357,6 +9675,7 @@ document.addEventListener('click',e=>{
 },true);
 
 const Engine = (() => {
+  const openItems = n => n === 1 ? 'פריט אחד פתוח' : n + ' פריטים פתוחים';
   function recurring(t,c,now){
     const rep=c?.repeat||t.repeat,today=Plan.today(),cycle=c?Store.checklistCycle(c):today,rt=c?(c.rt=c.rt||{}):(t.rt=t.rt||{});
     if(rt.snoozeTo&&now<rt.snoozeTo)return false;
@@ -9376,7 +9695,7 @@ const Engine = (() => {
           if(now>=ar.after&&now<ar.after+6*3600000)add('after',ar.after,'שים לב — היית אמור לעשות את זה.');
         }else if(day===(c?cycle:today)&&Cal.atMs(day,hm)<=now){
           const more=Recur.times(rep).filter(x=>x>hm);
-          add('normal',Cal.atMs(day,hm),c?(c.items.filter(x=>!x.checked).length+' פריטים פתוחים · '+t.title):'תזכורת יומית '+hm+(more.length?' · תזכורת נוספת ב-'+more[0]:''));
+          add('normal',Cal.atMs(day,hm),c?(openItems(c.items.filter(x=>!x.checked).length)+' · '+t.title):'תזכורת יומית '+hm+(more.length?' · תזכורת נוספת ב-'+more[0]:''));
         }
       }
     }
@@ -9499,7 +9818,7 @@ const Engine = (() => {
                                                    : Plan.label(ev.date) + ' · כל היום', 'event');
         } else {
           const mins = Math.round((Cal.startMs(ev)-now)/60000);
-          Alerts.fire(ev, mins > 0 ? `מתחיל בעוד ${mins} דקות (${ev.time})` : `מתחיל עכשיו (${ev.time})`, 'event');
+          Alerts.fire(ev, mins > 0 ? `מתחיל בעוד ${mins === 1 ? 'דקה' : mins + ' דקות'} (${ev.time})` : `מתחיל עכשיו (${ev.time})`, 'event');
         }
       }
     });
@@ -9518,7 +9837,7 @@ const Engine = (() => {
         c.rt.firedKey = key; changed = true;
         const left = c.items.filter(x => !x.checked).length;
         Alerts.fire({ id:'cl_'+t.id+'_'+c.id, title:c.name, rt:c.rt },
-                    (left ? left + ' פריטים פתוחים' : 'צ׳קליסט') + ' · ' + t.title, 'task');
+                    (left ? openItems(left) : 'צ׳קליסט') + ' · ' + t.title, 'task');
       });
     });
 
@@ -9754,7 +10073,7 @@ const Settings = (() => {
   /* 4.9.20: הגדרות מסודרות לפי מה שמחפשים, לא לפי מתי נוסף כל דבר.
      בית: כללי · כלים · נתונים · אפליקציה. כל דבר מופיע במקום אחד. */
   let page='home';
-  const titles={home:'הגדרות',display:'תצוגה',notify:'התראות',checkin:'סיכום יום',capture:'פתקים מהירים',
+  const titles={home:'הגדרות',display:'תצוגה',plus:'שיפורים',notify:'התראות',checkin:'סיכום יום',capture:'פתקים מהירים',
     data:'גיבוי וסנכרון',auto:'גיבוי אוטומטי',cloud:'ענן וסנכרון',archive:'ניקוי הארכיון',restore:'ייצוא וייבוא ידני',
     update:'עדכון האפליקציה',advanced:'מתקדם',perms:'הרשאות מערכת',diag:'אבחון התראות',source:'מקור עדכונים',
     howto:'איך התזכורות עובדות',wipe:'מחיקת כל הנתונים',fix:'נדרשת פעולה'};
@@ -9784,7 +10103,8 @@ const Settings = (() => {
       if(c.email&&Store.all.prefs.syncEnabled!==false&&/שגיאת|כללי|לא תקין|השתנה|גדול/.test(CloudSync.info().message))html+='<div class="notice warn">הסנכרון דורש טיפול <button class="btn" data-settings-page="cloud">בדוק</button></div>';
       const tr=Timers.running()[0],tp=Timers.presets()[0];
       html+=group('כללי',
-          row('display',Store.all.prefs.showTasksTab===false?'לשונית "משימות" מוסתרת':'לשונית "משימות" מוצגת')
+          row('plus',Plus.note())
+          +row('display',Store.all.prefs.showTasksTab===false?'לשונית "משימות" מוסתרת':'לשונית "משימות" מוצגת')
           +row('notify',Native.on?(needs.length?needs.length+' הרשאות לתיקון':'צליל, רטט והרשאות'):'צליל, רטט והתראות מערכת')
           +row('checkin',CheckIn.settingsNote())+row('capture',Capture.settingsNote()))
         +group('כלים',
@@ -9794,7 +10114,8 @@ const Settings = (() => {
         +group('אפליקציה',
           row('update',n.updatePending?'עדכון זמין':Native.on&&Native.apkOld()?'נדרשת התקנת גרסה חדשה':`גרסה ${BUILD.split(' ·')[0]}`)
           +row('advanced','אבחון, מקור עדכונים, מחיקת נתונים'));
-    }else if(page==='display')html=section(moreBody,'תצוגה');
+    }else if(page==='plus')html=Plus.settingsHTML();
+    else if(page==='display')html=section(moreBody,'תצוגה');
     else if(page==='notify'){
       let pref={};try{pref=JSON.parse(window.MesimaNative?.notificationPreferences?.()||'{}');}catch{}
       html=section(moreBody,'התראות באפליקציה')
@@ -10767,6 +11088,10 @@ const Vault=(()=>{
     if(!document.getElementById('vSaved'))secure(false);
     if(UI.screen==='vault')render();
   }
+  /* The error line of the open dialog. The locked screen behind it has one too. */
+  const errEl=()=>$('#modal.on #vErr')||$('#vErr');
+  /* Focus the first field of a dialog, unless the user is already typing in another one. */
+  const focusIn=el=>{if(el&&!(UI.typing()&&$('#modal')?.contains(document.activeElement)))el.focus();};
   function touch(){clearTimeout(idleTimer);if(unlocked())idleTimer=setTimeout(()=>{lock();UI.toast('הכספת ננעלה');},IDLE);}
 
   async function seal(value,id=Store.newId()){
@@ -10784,12 +11109,12 @@ const Vault=(()=>{
         <input type="password" id="vPw" autocomplete="current-password" placeholder="סיסמת הכספת" dir="auto">
         <div class="verr" id="vErr" role="alert"></div></div>`,
       buttons:[{label:'ביטול',act:()=>Modal.shut()},...(bioOn()?[{label:'טביעת אצבע',act:viaBio}]:[]),{label:'פתח',kind:'p',act:submit}]});
-    const pw=$('#vPw');setTimeout(()=>pw?.focus(),60);
+    const pw=$('#vPw');setTimeout(()=>focusIn(pw),60);
     if(bioOn())setTimeout(viaBio,150);
     async function viaBio(){busy++;try{if(await bioUnlock({decrypt:false})){Modal.shut();await onOk();}}finally{busy--;}}
     pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
     async function submit(){
-      const err=$('#vErr');err.textContent='פותח…';
+      const err=errEl();err.textContent='פותח…';
       busy++;try{await unlockWith(pw.value,{decrypt:false});Modal.shut();await onOk();}
       catch(e){if(document.getElementById('vErr')){err.textContent=e.message||'לא נפתח';pw.select();}}
       finally{busy--;}
@@ -10847,8 +11172,8 @@ const Vault=(()=>{
         <button class="btn wide" id="vCopy">העתק</button>
         <label class="vchk"><input type="checkbox" id="vSaved"> שמרתי את הקוד במקום בטוח</label>
         <div class="verr" id="vErr" role="alert"></div></div>`,
-      buttons:[{label:'סיום',kind:'p',act:()=>{if(!$('#vSaved').checked){$('#vErr').textContent='סמן שהקוד שמור לפני שממשיכים';return;}onConfirm?.();Modal.shut();secure(unlocked());then?.();}}]});
-    Modal.closeGuard=()=>{if($('#vSaved')?.checked)return true;$('#vErr').textContent='סמן שהקוד שמור לפני שממשיכים';return false;};
+      buttons:[{label:'סיום',kind:'p',act:()=>{if(!$('#vSaved').checked){errEl().textContent='סמן שהקוד שמור לפני שממשיכים';return;}onConfirm?.();Modal.shut();secure(unlocked());then?.();}}]});
+    Modal.closeGuard=()=>{if($('#vSaved')?.checked)return true;errEl().textContent='סמן שהקוד שמור לפני שממשיכים';return false;};
     $('#vCopy').addEventListener('click',()=>copySecret(code,'הועתק — הדבק במקום בטוח. הלוח יתנקה בעוד 30 שניות'));
   }
 
@@ -10880,7 +11205,7 @@ const Vault=(()=>{
   function lockedView(){
     const wait=waitLeft();
     return recoverBanner()+`<div class="vintro"><div class="vico">🔒</div><h2>הכספת נעולה</h2>
-      <p>${Store.secrets().length?Store.secrets().length+' פתקים מוצפנים':'אין עדיין פתקים'}</p></div>
+      <p>${Store.secrets().length?Plus.n(Store.secrets().length,'פתק מוצפן אחד','פתקים מוצפנים'):'אין עדיין פתקים'}</p></div>
       <form id="vUnlock" class="vform" autocomplete="off">
         <input type="password" id="vPwMain" autocomplete="current-password" placeholder="סיסמת הכספת" dir="auto">
         <div class="verr" id="vErr" role="alert">${wait?esc('יותר מדי ניסיונות. '+waitText()):''}</div>
@@ -10898,7 +11223,7 @@ const Vault=(()=>{
       <button class="btn p wide" data-vact="new" style="margin:10px 0 14px">+ פתק סודי</button>
       ${rows.length?rows.map(({s,v})=>`<button class="row vrow" data-vitem="${esc(s.id)}" style="width:100%;text-align:start">
         <div class="bd"><div class="t">${esc(label(v))}</div><div class="m">${rich(v)?'הערה · ':''}${esc(UI.fmtDate(s.updatedAt))}</div></div><span class="chev">‹</span></button>`).join('')
-        :`<div class="empty"><div class="d">${q?'אין התאמות':'אין עדיין פתקים סודיים. אפשר לשלוח ישר לכספת ממסך הפתקים (🔒), או להעביר הערה קיימת דרך התפריט ⋯ שלה.'}</div></div>`}
+        :`<div class="empty"><div class="d">${q?'אין התאמות':'אין עדיין פתקים סודיים. אפשר לשלוח ישר לכספת ממסך הפתקים ('+(Plus.on('icons')?'המנעול ליד שורת הכתיבה':'🔒')+'), או להעביר הערה קיימת דרך התפריט ⋯ שלה.'}</div></div>`}
       ${hidden?`<div class="ex" style="margin-top:10px">${hidden} פתקים לא נפתחו: ${Store.secrets().some(s=>!items.has(s.id)&&!Store.vaultKeys().some(k=>k.id===s.keyId))?'המפתח שלהם לא נמצא (אולי שוחזר גיבוי ישן).':'הם מוצפנים בסיסמה אחרת.'}</div>`:''}
       <h2 class="sh" style="margin-top:26px">אבטחה</h2>
       <button class="row" data-vact="password" style="width:100%;text-align:start"><div class="bd"><div class="t">שינוי סיסמה</div></div><span class="chev">‹</span></button>
@@ -10942,9 +11267,9 @@ const Vault=(()=>{
           :`<div class="vbody note-reading" contenteditable="true" dir="auto">${NoteView.clean(v.html)}</div>`}</div>`;
     Modal.open({title:id?'עריכת פתק סודי':'פתק סודי חדש',body:`<div data-vault>${ed}<div class="verr" id="vErr" role="alert"></div></div>`,
       buttons:[{label:'ביטול',act:()=>Modal.shut()},{label:'שמור',kind:'p',act:async()=>{
-        const p=readEditor();if(!p){$('#vErr').textContent='פתק ריק לא נשמר';return;}
-        try{await seal(p,id||undefined);Modal.shut();render();UI.toast(id?'נשמר':'נשמר בכספת');}catch(e){$('#vErr').textContent=e.message;}}}]});
-    setTimeout(()=>($('#vText')||document.querySelector('[data-vedit] .vbody'))?.focus(),60);
+        const p=readEditor();if(!p){errEl().textContent='פתק ריק לא נשמר';return;}
+        try{await seal(p,id||undefined);Modal.shut();render();UI.toast(id?'נשמר':'נשמר בכספת');}catch(e){errEl().textContent=e.message;}}}]});
+    setTimeout(()=>focusIn($('#vText')||document.querySelector('[data-vedit] .vbody')),60);
   }
 
   /* ---------- password / recovery flows ---------- */
@@ -10953,8 +11278,8 @@ const Vault=(()=>{
         `<input type="${f.type||'password'}" id="${f.id}" placeholder="${f.ph}" autocomplete="${f.ac||'off'}" dir="${f.dir||'auto'}">`).join('')}
         <div class="verr" id="vErr" role="alert"></div></div>`,
       buttons:[{label:'ביטול',act:()=>Modal.shut()},{label:submitLabel,kind:'p',act:go}]});
-    setTimeout(()=>document.getElementById(fields.find(f=>f.id).id)?.focus(),60);
-    async function go(){const err=$('#vErr');err.textContent='רגע…';
+    setTimeout(()=>focusIn(document.getElementById(fields.find(f=>f.id).id)),60);
+    async function go(){const err=errEl();err.textContent='רגע…';
       try{await run(id=>document.getElementById(id).value);}catch(e){err.textContent=e.message||'נכשל';}}
   }
   const same=(a,b)=>{if(a!==b)throw Error('הסיסמאות לא זהות');if(a.length<8)throw Error('הסיסמה צריכה לפחות 8 תווים');};
@@ -11244,7 +11569,7 @@ const Capture=(()=>{
     $('#app')?.classList.toggle('cap-on',!!on);
     // 4.9.7: no badge or Today card — sorting happens only when you choose to.
     const lib=$('#libCapture');
-    if(lib){const all=Store.captures().length,n=unsorted().length;lib.textContent=all?all+' פתקים'+(n?' · '+n+' לסדר':''):'לרשום ולצאת — נפתח ישר לכתיבה';}
+    if(lib){const all=Store.captures().length,n=unsorted().length;lib.textContent=all?Plus.n(all,'פתק אחד','פתקים')+(n?' · '+n+' לסדר':''):'לרשום ולצאת — נפתח ישר לכתיבה';}
   }
 
   /* ---------- writing ---------- */
@@ -11571,7 +11896,7 @@ const HabitView=(()=>{
    מסך קריאה ופעולה מהירה; העריכה עצמה נשארת בחלונות הקיימים. */
 const Progress=(()=>{
   const esc=s=>UI.esc(s??'');
-  const ago=k=>{const n=Math.round((new Date(Plan.today()+'T12:00:00')-new Date(k+'T12:00:00'))/864e5);return n===1?'אתמול':'לפני '+n+' ימים';};
+  const ago=k=>{const n=Math.round((new Date(Plan.today()+'T12:00:00')-new Date(k+'T12:00:00'))/864e5);return n===1?'אתמול':n===2&&Plus.on('words')?'לפני יומיים':'לפני '+n+' ימים';};
   /** משימות פתוחות שהיום שלהן עבר, ומשימות של היום שהשעה שלהן עברה */
   function overdue(){
     const today=Plan.today(),hm=new Date().toTimeString().slice(0,5);
@@ -11617,7 +11942,7 @@ const Progress=(()=>{
     const need=habits.filter(h=>h.s.attention),good=habits.filter(h=>!h.s.attention);
     const byStreak=(a,b)=>b.s.current-a.s.current||a.t.title.localeCompare(b.t.title,'he');
     let out=`<div class="phead"><div><div class="big">משימות</div><div class="sub">מה באיחור, ואיך הולך עם ההרגלים</div></div><button class="btn sm" data-ci-open>סיכום יום</button></div>`;
-    out+=`<h2 class="sh">באיחור${late.length?' · '+late.length:''}</h2>`+(late.length?late.map(lateRow).join(''):'<div class="pempty">אין משימות באיחור 👌</div>');
+    out+=`<h2 class="sh">באיחור${late.length?' · '+late.length:''}</h2>`+(late.length?late.map(lateRow).join(''):'<div class="pempty">אין משימות באיחור'+Plus.mark(' 👌')+'</div>');
     if(habits.length){
       if(need.length)out+=`<h2 class="sh">הרגלים שצריכים תשומת לב</h2>`+need.sort(byStreak).map(h=>habitRow(h.t)).join('');
       if(good.length)out+=`<h2 class="sh">${need.length?'הרגלים שהולכים טוב':'הרגלים'}</h2>`+good.sort(byStreak).map(h=>habitRow(h.t)).join('');
@@ -11677,7 +12002,7 @@ const CheckIn=(()=>{
     return `<div class="checkin" data-ci-day="${day}">
       <h3 class="ci-h"><span>1</span>מה עשית?</h3>
       <div class="ex">${done?(done===1?'דבר אחד כבר הושלם היום.':done+' דברים כבר הושלמו היום.'):'עוד לא סימנת השלמות היום.'}${rows.length?' סמן מה עוד עשית:':''}</div>
-      ${rows.length?rows.map(t=>itemRow(t,day)).join(''):'<div class="pempty">הכול סגור להיום 👌</div>'}
+      ${rows.length?rows.map(t=>itemRow(t,day)).join(''):'<div class="pempty">הכול סגור להיום'+Plus.mark(' 👌')+'</div>'}
       <h3 class="ci-h"><span>2</span>מה מחר?</h3>
       <div class="ex">${nTom?'מחר יש כבר '+nTom+' דברים ביומן.':'מחר עוד ריק.'}</div>
       ${goalsLine(tomorrow)}
@@ -11747,7 +12072,7 @@ const Lab=(()=>{
     if(id)root.dataset.lab=id;else delete root.dataset.lab;
     let bar=document.getElementById('labBar');
     if(id&&!bar){bar=document.createElement('div');bar.id='labBar';document.getElementById('app')?.appendChild(bar);}
-    if(bar){bar.hidden=!id;if(id)bar.innerHTML=`<span>🧪 <b>${esc(LIST.find(x=>x.id===id).name)}</b></span><button data-lab-go>מעבדה</button><button data-lab-off>חזרה לרגיל</button>`;}
+    if(bar){bar.hidden=!id;if(id)bar.innerHTML=`<span>${Plus.mark('🧪 ')}<b>${esc(LIST.find(x=>x.id===id).name)}</b></span><button data-lab-go>מעבדה</button><button data-lab-off>חזרה לרגיל</button>`;}
     const lib=document.getElementById('libLab');if(lib)lib.textContent=id?'פעיל עכשיו: '+LIST.find(x=>x.id===id).name:'ניסוי שינויי ממשק גדולים, בלי לשבור כלום';
   }
   function set(id){try{if(id)localStorage.setItem(KEY,id);else localStorage.removeItem(KEY);}catch{}apply();UI.render();}
@@ -11810,11 +12135,11 @@ const Timers=(()=>{
     const cur=running().find(r=>r.id===id);if(cur)return cur;
     const endAt=at+p.min*60000;if(endAt<=Date.now())return null;   // פקודה ישנה מהווידג'ט שכבר עברה
     materialize();Store.putTimer(id,{startAt:at,endAt});paint();
-    if(!quiet)UI.toast('⏱ '+p.label+' התחיל · נגמר ב־'+hm(endAt));
+    if(!quiet)UI.toast(Plus.mark('⏱ ')+p.label+' התחיל · נגמר ב־'+hm(endAt));
     return running().find(r=>r.id===id)||null;
   }
   function stop(id){if(!isRunning(id))return;Store.putTimer(id,{stoppedAt:Date.now()});paint();}
-  function restart(id){const p=preset(id);if(!p)return null;materialize();const at=Date.now();Store.putTimer(id,{startAt:at,endAt:at+p.min*60000});paint();UI.toast('⏱ '+p.label+' התחיל מחדש · נגמר ב־'+hm(at+p.min*60000));return running().find(r=>r.id===id);}
+  function restart(id){const p=preset(id);if(!p)return null;materialize();const at=Date.now();Store.putTimer(id,{startAt:at,endAt:at+p.min*60000});paint();UI.toast(Plus.mark('⏱ ')+p.label+' התחיל מחדש · נגמר ב־'+hm(at+p.min*60000));return running().find(r=>r.id===id);}
   function savePreset(id,label,min){
     label=String(label||'').trim().slice(0,40);min=Math.round(Number(min));
     if(!label||!(min>0)||min>MAX_MIN)return null;materialize();
@@ -11865,8 +12190,8 @@ const Timers=(()=>{
       if(now-t.endAt>12*3600000)continue;                  // נגמר מזמן — לא מתריעים באיחור
       const min=Math.round((t.endAt-t.startAt)/60000);
       // ב־Android המעטפת כבר התריעה בזמן; כאן רק מראים שזה נגמר
-      if(typeof NativeState!=='undefined'&&NativeState.available()){if(now-t.endAt<5*60000)UI.toast('⏱ '+t.label+' הסתיים');}
-      else Alerts.fire({id:'timer_'+t.id,title:'⏱ '+t.label+' הסתיים',note:'',rt:{}},'עברו '+dur(min)+' · התחיל ב־'+hm(t.startAt),'timer',{kind:'timer'});
+      if(typeof NativeState!=='undefined'&&NativeState.available()){if(now-t.endAt<5*60000)UI.toast(Plus.mark('⏱ ')+t.label+' הסתיים');}
+      else Alerts.fire({id:'timer_'+t.id,title:Plus.mark('⏱ ')+t.label+' הסתיים',note:'',rt:{}},'עברו '+dur(min)+' · התחיל ב־'+hm(t.startAt),'timer',{kind:'timer'});
     }
     if(dirty)try{localStorage.setItem(FIRED,JSON.stringify(seen));}catch{}
   }
@@ -11932,6 +12257,222 @@ const Timers=(()=>{
     });
   }
   return {init,render,nativeOld,paint,check,start,stop,restart,presets,preset,running,isRunning,savePreset,removePreset,plan,left,dur};
+})();
+
+/* מה שקורה סביב הציור של מסך: גלילה, תנועה, מחוות והיום שמתעדכן.
+   שכבה דקה מעל UI.render. היא לא יודעת כלום על נתונים, ואם כל המתגים שלה
+   ב־Plus כבויים היא רק קוראת לציור עצמו. */
+const Smooth=(()=>{
+  const $=s=>document.querySelector(s);
+  const app=()=>$('#app'),main=()=>$('main');
+  let calm=null;
+  const still=()=>{calm=calm||window.matchMedia?.('(prefers-reduced-motion: reduce)');return !!calm?.matches;};
+  const moving=()=>Plus.on('motion')&&!document.hidden&&!still();
+  const layer=()=>!!($('#modal.on')||$('#dpick.on')||$('#alert.on')||$('#imgzoom.on'));
+
+  /* ---------- איפה אנחנו ----------
+     place: המסך. scene: המסך ומה שמסונן בו — תנועה הגיונית רק בתוך אותה סצנה. */
+  function place(){
+    if(!UI.screen)return 'M:'+UI.section;
+    return 'S:'+UI.screen+(UI.screen==='settings'?':'+Settings.page():UI.screen==='notes'?':'+(UI.openNote||''):UI.screen==='lists'?':'+(UI.openList||''):'');
+  }
+  const scene=()=>place()+'|'+(UI.section==='today'?UI.tview+UI.selDate+UI.calY+UI.calM:UI.section==='tasks'?UI.filter+UI.taskQ+UI.grouped+!!UI.reorder:'');
+  let at='',shown='',mode='';
+  const spots=new Map();let trail=[];
+
+  /** גלילה: מסך ראשי זוכר את המקום שלו, מסך חדש נפתח מלמעלה, וחזרה חוזרת למקום */
+  function arrive(from,top){
+    const now=place(),box=main();
+    if(now===from){
+      if(Plus.on('nav')&&UI.section==='today'&&!UI.screen&&mode&&mode!==UI.tview)box.scrollTop=0;
+      return;
+    }
+    if(from)spots.set(from,top);
+    const i=trail.indexOf(now),root=now.startsWith('M:');
+    if(root)trail=[now];else if(i>=0)trail.length=i+1;else trail.push(now);
+    if(!Plus.on('nav')||now==='M:capture')return;       // הפתקים גוללים לסוף בעצמם
+    box.scrollTop=root||i>=0?spots.get(now)||0:0;
+  }
+
+  /* ---------- תנועה ---------- */
+  const ROW='[data-id],[data-ev],[data-sub],[data-clday],.goals,.lateline,.goals-empty,.nowline,.sh,.sechead,.reflections,.plusnote';
+  const EASE='cubic-bezier(.2,.7,.2,1)';
+  function keyOf(el){
+    const d=el.dataset;
+    if(d.sub)return 's:'+d.sub;
+    if(d.id)return 'i:'+d.id+(el.querySelector(':scope > [data-dose]')?.dataset.dose||'');
+    if(d.ev)return 'e:'+d.ev;if(d.clday)return 'c:'+d.clday;
+    return 'x:'+el.className.split(' ').pop()+(/sh|sechead/.test(el.className)?(el.firstElementChild||el).textContent.replace(/[\d·]+/g,'').trim():'');
+  }
+  function scan(){
+    const sec=$('.sec.on'),box=main();if(!sec||!box)return null;
+    const view=box.getBoundingClientRect(),out=new Map(),seen={};let n=0;
+    for(const el of sec.querySelectorAll(ROW)){
+      if(++n>260)break;                                  // רשימה ארוכה: מה שמתחת לזה ממילא לא נראה
+      let k=keyOf(el);seen[k]=(seen[k]||0)+1;if(seen[k]>1)k+='#'+seen[k];
+      const r=el.getBoundingClientRect();
+      if(!r.height)continue;
+      out.set(k,{el,top:r.top,left:r.left,w:r.width,h:r.height,vis:r.bottom>view.top-80&&r.top<view.bottom+80});
+    }
+    return out;
+  }
+  let ticked={id:'',at:0};
+  function play(before){
+    const after=scan();if(!after||!before.size)return;
+    const box=main(),gone=[];
+    for(const [k,b] of before)if(!after.has(k)&&b.vis&&/^[ises]:/.test(k))gone.push(b);
+    const wait=gone.length?150:0,shift=new Map();
+    for(const [k,a] of after){
+      const b=before.get(k);if(!b)continue;
+      const dy=b.top-a.top;shift.set(a.el,dy);
+      if(!a.vis&&!b.vis)continue;
+      const up=a.el.parentElement?.closest(ROW),own=dy-(up&&shift.get(up)||0);
+      if(Math.abs(own)<1||Math.abs(own)>900)continue;
+      a.el.animate([{transform:`translateY(${own}px)`},{transform:'none'}],{duration:260,delay:wait,easing:EASE,fill:'backwards'});
+    }
+    let fresh=0;for(const [k,a] of after)if(!before.has(k)&&a.vis&&k[0]!=='x'&&fresh++<4)
+      a.el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,delay:wait,easing:EASE,fill:'backwards'});
+    if(gone.length&&gone.length<=4)gone.forEach(g=>ghost(g,box));
+    // סימון שלא מוציא את השורה (הרגל, תת־משימה, פריט): ה־✓ עצמו מגיב
+    if(Date.now()-ticked.at<600)for(const a of after.values())if((a.el.dataset.sub||a.el.dataset.id)===ticked.id)
+      a.el.querySelector('.cb.on')?.animate([{transform:'scale(.7)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:240,easing:EASE});
+  }
+  /** השורה שיצאה: מראה ✓ לרגע ואז נעלמת, מעל הרשימה שכבר נסגרת אחריה */
+  function ghost(g,box){
+    const wrap=box.parentElement,r=wrap.getBoundingClientRect(),el=g.el,view=box.getBoundingClientRect();
+    if(el.isConnected||g.top>view.bottom||g.top+g.h<view.top)return;
+    const done=(el.dataset.sub||el.dataset.id)===ticked.id&&Date.now()-ticked.at<600;
+    if(done){el.classList.add('ticked');el.querySelector('.cb')?.classList.add('on');}
+    for(const x of [el,...el.querySelectorAll('*')])for(const a of [...x.attributes])if(a.name==='id'||a.name.startsWith('data-'))x.removeAttribute(a.name);
+    const shell=document.createElement('div');shell.className='ghosts';shell.setAttribute('aria-hidden','true');shell.inert=true;
+    shell.style.cssText=`top:${view.top-r.top}px;height:${view.height}px`;
+    el.style.cssText+=`;position:absolute;margin:0;top:${g.top-view.top}px;left:${g.left-r.left}px;width:${g.w}px;height:${g.h}px`;
+    shell.appendChild(el);wrap.appendChild(shell);
+    const a=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:done?'translateX(-14px)':'scale(.985)'}],{duration:done?130:120,delay:done?90:0,easing:'ease-in',fill:'both'});
+    a.onfinish=a.oncancel=()=>shell.remove();setTimeout(()=>shell.remove(),700);
+  }
+
+  let busy=false;
+  function around(paint){
+    if(busy)return paint();
+    const box=main();if(!box)return paint();
+    busy=true;
+    try{
+      const from=at,top=box.scrollTop,sc=scene(),before=sc===shown&&!layer()&&moving()?scan():null;
+      const out=paint();
+      arrive(from,top);
+      at=place();shown=sc;mode=UI.section==='today'&&!UI.screen?UI.tview:'';
+      if(before)play(before);
+      finish();
+      return out;
+    }finally{busy=false;}
+  }
+
+  /* ---------- אחרי כל ציור: כותרת, כפתור ה־+ ונגישות ---------- */
+  /** חץ חזרה רק במסך שאין בו כבר כפתור חזרה משלו */
+  function finish(){
+    const b=$('#hBack');
+    if(b)b.hidden=!Plus.on('nav')||!(UI.screen?!(UI.screen==='settings'&&Settings.page()!=='home')&&!(UI.screen==='notes'&&UI.openNote)&&!(UI.screen==='lists'&&UI.openList):UI.section==='capture'&&UI.capBack);
+    edge();speak($('.sec.on'));
+  }
+  let last=0;
+  function edge(){
+    const box=main(),a=app();if(!box||!a)return;
+    const y=box.scrollTop,end=box.scrollHeight-box.clientHeight;
+    a.classList.toggle('scrolled',y>4);
+    if(!Plus.on('hands')||y<60||y>end-24)a.classList.remove('fab-away');
+    else if(y-last>6)a.classList.add('fab-away');
+    else if(last-y>6)a.classList.remove('fab-away');
+    if(Math.abs(y-last)>6||y<60)last=y;
+  }
+  /** שמות לכפתורים שיש בהם רק סימן. לא נוגעים במה שכבר קיבל שם. */
+  function speak(root){
+    if(!root||!Plus.on('touch'))return;
+    for(const x of root.querySelectorAll('.sw:not([role])'))
+      {x.setAttribute('role','switch');const n=x.closest('.set')?.querySelector('.st')?.textContent;if(n&&!x.hasAttribute('aria-label'))x.setAttribute('aria-label',n);}
+    for(const x of root.querySelectorAll('button.cb:not([aria-label])')){
+      const row=x.closest('.tsub,.krow,.clrow,.dkid,.irow,.subrow,.row,.tcard'),t=row?.querySelector('.sn,.dkt,.ct,.kt,.it,.t,.ttl')?.textContent.trim();
+      x.setAttribute('aria-label',(x.classList.contains('on')?'בוצע: ':'סמן: ')+(t||'משימה'));
+    }
+    for(const x of root.querySelectorAll('button.hbtn:not([aria-label])'))if(x.textContent.trim()==='⋯')x.setAttribute('aria-label','עוד');
+  }
+
+  /* ---------- חלונות ---------- */
+  let away=null,opener=null;
+  function opened(el){
+    if(away){away.remove();away=null;}
+    if(!el.classList.contains('on')&&document.activeElement&&document.activeElement!==document.body)opener=document.activeElement;
+    const box=el.querySelector('.mbox');if(box){box.style.transform='';box.style.transition='';}
+    requestAnimationFrame(()=>speak(el));
+  }
+  /** החלון נסגר מיד מבחינת האפליקציה; מה שיורד למטה הוא צילום שלו */
+  function leaving(el){
+    if(!el||!el.classList.contains('on'))return;
+    const back=opener;opener=null;
+    if(Plus.on('touch')&&back?.isConnected)setTimeout(()=>{if(!layer()&&(!document.activeElement||document.activeElement===document.body))back.focus?.({preventScroll:true});},0);
+    if(!moving())return;
+    const src=el.querySelector('.mbox'),body=el.querySelector('.mbody');if(!src)return;
+    const y=body?.scrollTop||0,from=src.style.transform;
+    const g=document.createElement('div');g.className='mghost'+(el.id==='dpick'?' dp':'');g.setAttribute('aria-hidden','true');g.inert=true;
+    const box=src.cloneNode(true),a=src.querySelectorAll('input,textarea,select'),c=box.querySelectorAll('input,textarea,select');
+    a.forEach((x,i)=>{if(c[i]&&x.type!=='file')c[i].value=x.type==='password'?'':x.value;});
+    for(const x of [box,...box.querySelectorAll('*')])for(const k of [...x.attributes])if(['id','name','for','list','role','aria-modal','aria-labelledby'].includes(k.name)||k.name.startsWith('data-'))x.removeAttribute(k.name);
+    box.style.height=src.offsetHeight+'px';box.style.transform=from;src.style.transform='';
+    g.appendChild(box);document.body.appendChild(g);
+    const mb=box.querySelector('.mbody');if(mb)mb.scrollTop=y;
+    if(away)away.remove();away=g;
+    const down=matchMedia('(min-width:900px)').matches&&document.documentElement.classList.contains('desktop')&&Plus.on('desk')?'scale(.98)':'translateY(100%)';
+    box.animate([{transform:from||'none',opacity:1},{transform:down,opacity:down[0]==='s'?0:1}],{duration:200,easing:'cubic-bezier(.4,0,1,.8)',fill:'forwards'});
+    const f=g.animate([{backgroundColor:'rgba(8,10,14,.72)'},{backgroundColor:'rgba(8,10,14,0)'}],{duration:200,fill:'forwards'});
+    const end=()=>{g.remove();if(away===g)away=null;};f.onfinish=f.oncancel=end;setTimeout(end,500);
+  }
+  /** גרירת הכותרת של חלון למטה. עוברת דרך אותה סגירה כמו ה־×, כולל השאלה על טיוטה */
+  function sheets(){
+    for(const id of ['modal','dpick']){
+      const el=document.getElementById(id),box=el?.querySelector('.mbox'),head=el?.querySelector('.mhead');if(!head)continue;
+      let d=null;
+      const settle=()=>{box.style.transition='transform .2s '+EASE;box.style.transform='';setTimeout(()=>{box.style.transition='';},220);};
+      head.addEventListener('pointerdown',e=>{if(!Plus.on('hands')||e.pointerType==='mouse'||e.target.closest('button'))return;d={y:e.clientY,t:e.timeStamp,dy:0,id:e.pointerId};box.style.transition='';});
+      head.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.dy=Math.max(0,e.clientY-d.y);
+        if(d.dy>6&&!d.on){d.on=true;try{head.setPointerCapture(d.id);}catch{}document.activeElement?.blur?.();}
+        if(d.on)box.style.transform=`translateY(${d.dy}px)`;});
+      const up=e=>{if(!d)return;const x=d;d=null;if(!x.on)return;
+        const fast=x.dy/Math.max(1,e.timeStamp-x.t)>.6&&x.dy>30;
+        if(e.type==='pointerup'&&(x.dy>Math.min(140,box.offsetHeight*.35)||fast)){if(id==='dpick')DatePick.shut();else Modal.tryShut();if(el.classList.contains('on'))settle();}
+        else settle();};
+      head.addEventListener('pointerup',up);head.addEventListener('pointercancel',up);
+    }
+  }
+
+  /* ---------- "היום" שנשאר היום ---------- */
+  let minute='',today='';
+  function tick(){
+    const now=new Date(),d=Plan.key(now),m=d+now.getHours()+':'+now.getMinutes();
+    if(!Plus.on('live')){today=d;minute=m;return;}
+    if(today&&today!==d&&UI.selDate===today){
+      // רק מי שהסתכל על היום עובר ליום החדש; יום אחר שנבחר בכוונה נשאר
+      UI.selDate=d;if(UI.rangeFrom===today)UI.rangeFrom=d;
+      const [y,mo]=d.split('-').map(Number);if(UI.tview!=='month'){UI.calY=y;UI.calM=mo-1;}
+      today=d;minute=m;UI.render();return;
+    }
+    const fresh=minute!==m;today=d;minute=m;
+    if(fresh&&!UI.screen&&UI.section==='today'&&UI.tview!=='month'&&!UI.typing()&&!layer()&&!document.body.classList.contains('reordering')&&!window.getSelection?.()?.toString())UI.render();
+  }
+
+  function init(){
+    main()?.addEventListener('scroll',edge,{passive:true});
+    $('#hBack')?.addEventListener('click',()=>window.__back?.());
+    document.addEventListener('click',e=>{const b=e.target.closest?.('.cb[data-act],.gcb'),r=b?.closest('[data-sub],[data-id]');if(r)ticked={id:r.dataset.sub||r.dataset.id,at:Date.now()};},true);
+    // Esc סוגר את השכבה העליונה, כמו כפתור החזרה בטלפון. לא יוצא ממסך ראשי.
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!Plus.on('desk'))return;
+      if(document.body.classList.contains('reordering')||e.target.closest?.('#tSearch'))return;
+      if(layer()||UI.reorder||UI.screen){e.target.blur?.();window.__back?.();}
+    });
+    sheets();tick();setInterval(tick,5000);
+    window.addEventListener('focus',tick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+  }
+  return {init,around,opened,leaving,tick,place};
 })();
 
 /* מטרות היום: עד 3 מטרות על, ורשימת "גם היום" למשימות פחות חשובות.
@@ -12085,6 +12626,7 @@ Timers.init();
 HabitView.init();
 CheckIn.init();
 Goals.init();
+Smooth.init();
 Capture.boot();
 Capture.init();
 UI.init();

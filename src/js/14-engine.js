@@ -1,4 +1,5 @@
 const Engine = (() => {
+  const openItems = n => n === 1 ? 'פריט אחד פתוח' : n + ' פריטים פתוחים';
   function recurring(t,c,now){
     const rep=c?.repeat||t.repeat,today=Plan.today(),cycle=c?Store.checklistCycle(c):today,rt=c?(c.rt=c.rt||{}):(t.rt=t.rt||{});
     if(rt.snoozeTo&&now<rt.snoozeTo)return false;
@@ -18,7 +19,7 @@ const Engine = (() => {
           if(now>=ar.after&&now<ar.after+6*3600000)add('after',ar.after,'שים לב — היית אמור לעשות את זה.');
         }else if(day===(c?cycle:today)&&Cal.atMs(day,hm)<=now){
           const more=Recur.times(rep).filter(x=>x>hm);
-          add('normal',Cal.atMs(day,hm),c?(c.items.filter(x=>!x.checked).length+' פריטים פתוחים · '+t.title):'תזכורת יומית '+hm+(more.length?' · תזכורת נוספת ב-'+more[0]:''));
+          add('normal',Cal.atMs(day,hm),c?(openItems(c.items.filter(x=>!x.checked).length)+' · '+t.title):'תזכורת יומית '+hm+(more.length?' · תזכורת נוספת ב-'+more[0]:''));
         }
       }
     }
@@ -141,7 +142,7 @@ const Engine = (() => {
                                                    : Plan.label(ev.date) + ' · כל היום', 'event');
         } else {
           const mins = Math.round((Cal.startMs(ev)-now)/60000);
-          Alerts.fire(ev, mins > 0 ? `מתחיל בעוד ${mins} דקות (${ev.time})` : `מתחיל עכשיו (${ev.time})`, 'event');
+          Alerts.fire(ev, mins > 0 ? `מתחיל בעוד ${mins === 1 ? 'דקה' : mins + ' דקות'} (${ev.time})` : `מתחיל עכשיו (${ev.time})`, 'event');
         }
       }
     });
@@ -160,7 +161,7 @@ const Engine = (() => {
         c.rt.firedKey = key; changed = true;
         const left = c.items.filter(x => !x.checked).length;
         Alerts.fire({ id:'cl_'+t.id+'_'+c.id, title:c.name, rt:c.rt },
-                    (left ? left + ' פריטים פתוחים' : 'צ׳קליסט') + ' · ' + t.title, 'task');
+                    (left ? openItems(left) : 'צ׳קליסט') + ' · ' + t.title, 'task');
       });
     });
 

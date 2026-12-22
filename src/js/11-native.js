@@ -125,7 +125,7 @@ const Native = (() => {
         if (at < soon) return;
         const left = c.items.filter(x => !x.checked).length;
         out.push({ id:'co_'+t.id+'_'+c.id, at, title:c.name,
-                   body:(left ? left + ' פריטים פתוחים' : 'צ׳קליסט') + ' · ' + t.title });
+                   body:(left ? (left === 1 ? 'פריט אחד פתוח' : left + ' פריטים פתוחים') : 'צ׳קליסט') + ' · ' + t.title });
       });
     });
 
@@ -155,7 +155,7 @@ const Native = (() => {
           if (at < soon) return;
           const left = c.items.filter(x => !x.checked).length;
           out.push({ id:'c_'+t.id+'_'+c.id+'_'+day+'@'+hm, at, title:c.name,
-                     body: (left ? left + ' פריטים פתוחים' : 'מחזור חדש') + ' · ' + t.title });
+                     body: (left ? (left === 1 ? 'פריט אחד פתוח' : left + ' פריטים פתוחים') : 'מחזור חדש') + ' · ' + t.title });
         });
         });
       });

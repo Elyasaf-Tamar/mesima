@@ -5,6 +5,7 @@ const Recur = (() => {
   const PRE_MS   = 6 * 3600000;
   const POST_MS  = 2 * 3600000;
 
+  const isTime = t => typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
   const norm = rep => {
     if (!rep) return null;
     const days = [...new Set(Array.isArray(rep.days) ? rep.days.filter(d=>Number.isInteger(d)&&d>=0&&d<=6) : [])].sort();
@@ -20,13 +21,16 @@ const Recur = (() => {
 
   /** יום פעיל לפי לוח הימים בלבד — בלי חריגים */
   function active(rep, date){
-    const r = norm(rep);
-    if (!r || !r.days.length || !r.times.length) return false;
-    return r.days.includes(new Date(date + 'T00:00:00').getDay());
+    /* אותה בדיקה כמו norm(), בלי לבנות אובייקט חדש לכל יום שנבדק */
+    if (!rep || !Array.isArray(rep.days)) return false;
+    const list = Array.isArray(rep.times) ? rep.times : rep.time ? [rep.time] : [];
+    if (!list.some(isTime)) return false;
+    return rep.days.includes(new Date(date + 'T00:00:00').getDay());
   }
 
   /** חריג לפי סוג אירוע. מזהים נשמרים, לא שמות. */
   function skipped(rep, date){
+    if (!rep || !Array.isArray(rep.skipTypes) || !rep.skipTypes.length) return false;
     const r = norm(rep);
     if (!r || !r.skipTypes.length) return false;
     const days = r.skipScope === 'week' ? Cal.weekOf(date) : [date];

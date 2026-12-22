@@ -1,21 +1,30 @@
 const Plan = (() => {
   const p2 = n => String(n).padStart(2,'0');
   const key = d => d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+  /* חשבון לוח שנה טהור: אותו קלט נותן תמיד אותו פלט, ולכן אפשר לזכור */
+  const shifts = new Map();
   const shift = (k, days) => {
+    const id = k + '|' + days, hit = shifts.get(id); if (hit) return hit;
     const [y,m,d] = k.split('-').map(Number);
-    const dt = new Date(y, m-1, d); dt.setDate(dt.getDate()+days); return key(dt);
+    const dt = new Date(y, m-1, d); dt.setDate(dt.getDate()+days);
+    if (shifts.size > 20000) shifts.clear();
+    const out = key(dt); shifts.set(id, out); return out;
   };
+  /* בניית מפרמט תאריכים יקרה פי עשרות מהשימוש בו, ולכן אחד לכל צורה */
+  /* UTC בכוונה: תאריך הוא יום בלוח, והתווית לא תלויה באזור הזמן שבו נפתחה האפליקציה */
+  const fmtDay = new Intl.DateTimeFormat('he-IL',{weekday:'long',timeZone:'UTC'});
+  const fmtLong = new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
   const today = () => key(new Date());
   const label = k => {
     if (k === today()) return 'היום';
     if (k === shift(today(), 1)) return 'מחר';
     if (k === shift(today(), -1)) return 'אתמול';
     const [y,m,d] = k.split('-').map(Number);
-    return new Date(y,m-1,d).toLocaleDateString('he-IL',{weekday:'long'});
+    return fmtDay.format(Date.UTC(y,m-1,d));
   };
   const longDate = k => {
     const [y,m,d] = k.split('-').map(Number);
-    return new Date(y,m-1,d).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+    return fmtLong.format(Date.UTC(y,m-1,d));
   };
   /** כל מה שמתוכנן ליום, ממוין: אירועים לפי שעה, אחריהם משימות ללא שעה. */
   function agenda(date){

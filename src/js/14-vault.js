@@ -124,6 +124,10 @@ const Vault=(()=>{
     if(!document.getElementById('vSaved'))secure(false);
     if(UI.screen==='vault')render();
   }
+  /* The error line of the open dialog. The locked screen behind it has one too. */
+  const errEl=()=>$('#modal.on #vErr')||$('#vErr');
+  /* Focus the first field of a dialog, unless the user is already typing in another one. */
+  const focusIn=el=>{if(el&&!(UI.typing()&&$('#modal')?.contains(document.activeElement)))el.focus();};
   function touch(){clearTimeout(idleTimer);if(unlocked())idleTimer=setTimeout(()=>{lock();UI.toast('הכספת ננעלה');},IDLE);}
 
   async function seal(value,id=Store.newId()){
@@ -141,12 +145,12 @@ const Vault=(()=>{
         <input type="password" id="vPw" autocomplete="current-password" placeholder="סיסמת הכספת" dir="auto">
         <div class="verr" id="vErr" role="alert"></div></div>`,
       buttons:[{label:'ביטול',act:()=>Modal.shut()},...(bioOn()?[{label:'טביעת אצבע',act:viaBio}]:[]),{label:'פתח',kind:'p',act:submit}]});
-    const pw=$('#vPw');setTimeout(()=>pw?.focus(),60);
+    const pw=$('#vPw');setTimeout(()=>focusIn(pw),60);
     if(bioOn())setTimeout(viaBio,150);
     async function viaBio(){busy++;try{if(await bioUnlock({decrypt:false})){Modal.shut();await onOk();}}finally{busy--;}}
     pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
     async function submit(){
-      const err=$('#vErr');err.textContent='פותח…';
+      const err=errEl();err.textContent='פותח…';
       busy++;try{await unlockWith(pw.value,{decrypt:false});Modal.shut();await onOk();}
       catch(e){if(document.getElementById('vErr')){err.textContent=e.message||'לא נפתח';pw.select();}}
       finally{busy--;}
@@ -204,8 +208,8 @@ const Vault=(()=>{
         <button class="btn wide" id="vCopy">העתק</button>
         <label class="vchk"><input type="checkbox" id="vSaved"> שמרתי את הקוד במקום בטוח</label>
         <div class="verr" id="vErr" role="alert"></div></div>`,
-      buttons:[{label:'סיום',kind:'p',act:()=>{if(!$('#vSaved').checked){$('#vErr').textContent='סמן שהקוד שמור לפני שממשיכים';return;}onConfirm?.();Modal.shut();secure(unlocked());then?.();}}]});
-    Modal.closeGuard=()=>{if($('#vSaved')?.checked)return true;$('#vErr').textContent='סמן שהקוד שמור לפני שממשיכים';return false;};
+      buttons:[{label:'סיום',kind:'p',act:()=>{if(!$('#vSaved').checked){errEl().textContent='סמן שהקוד שמור לפני שממשיכים';return;}onConfirm?.();Modal.shut();secure(unlocked());then?.();}}]});
+    Modal.closeGuard=()=>{if($('#vSaved')?.checked)return true;errEl().textContent='סמן שהקוד שמור לפני שממשיכים';return false;};
     $('#vCopy').addEventListener('click',()=>copySecret(code,'הועתק — הדבק במקום בטוח. הלוח יתנקה בעוד 30 שניות'));
   }
 
@@ -237,7 +241,7 @@ const Vault=(()=>{
   function lockedView(){
     const wait=waitLeft();
     return recoverBanner()+`<div class="vintro"><div class="vico">🔒</div><h2>הכספת נעולה</h2>
-      <p>${Store.secrets().length?Store.secrets().length+' פתקים מוצפנים':'אין עדיין פתקים'}</p></div>
+      <p>${Store.secrets().length?Plus.n(Store.secrets().length,'פתק מוצפן אחד','פתקים מוצפנים'):'אין עדיין פתקים'}</p></div>
       <form id="vUnlock" class="vform" autocomplete="off">
         <input type="password" id="vPwMain" autocomplete="current-password" placeholder="סיסמת הכספת" dir="auto">
         <div class="verr" id="vErr" role="alert">${wait?esc('יותר מדי ניסיונות. '+waitText()):''}</div>
@@ -255,7 +259,7 @@ const Vault=(()=>{
       <button class="btn p wide" data-vact="new" style="margin:10px 0 14px">+ פתק סודי</button>
       ${rows.length?rows.map(({s,v})=>`<button class="row vrow" data-vitem="${esc(s.id)}" style="width:100%;text-align:start">
         <div class="bd"><div class="t">${esc(label(v))}</div><div class="m">${rich(v)?'הערה · ':''}${esc(UI.fmtDate(s.updatedAt))}</div></div><span class="chev">‹</span></button>`).join('')
-        :`<div class="empty"><div class="d">${q?'אין התאמות':'אין עדיין פתקים סודיים. אפשר לשלוח ישר לכספת ממסך הפתקים (🔒), או להעביר הערה קיימת דרך התפריט ⋯ שלה.'}</div></div>`}
+        :`<div class="empty"><div class="d">${q?'אין התאמות':'אין עדיין פתקים סודיים. אפשר לשלוח ישר לכספת ממסך הפתקים ('+(Plus.on('icons')?'המנעול ליד שורת הכתיבה':'🔒')+'), או להעביר הערה קיימת דרך התפריט ⋯ שלה.'}</div></div>`}
       ${hidden?`<div class="ex" style="margin-top:10px">${hidden} פתקים לא נפתחו: ${Store.secrets().some(s=>!items.has(s.id)&&!Store.vaultKeys().some(k=>k.id===s.keyId))?'המפתח שלהם לא נמצא (אולי שוחזר גיבוי ישן).':'הם מוצפנים בסיסמה אחרת.'}</div>`:''}
       <h2 class="sh" style="margin-top:26px">אבטחה</h2>
       <button class="row" data-vact="password" style="width:100%;text-align:start"><div class="bd"><div class="t">שינוי סיסמה</div></div><span class="chev">‹</span></button>
@@ -299,9 +303,9 @@ const Vault=(()=>{
           :`<div class="vbody note-reading" contenteditable="true" dir="auto">${NoteView.clean(v.html)}</div>`}</div>`;
     Modal.open({title:id?'עריכת פתק סודי':'פתק סודי חדש',body:`<div data-vault>${ed}<div class="verr" id="vErr" role="alert"></div></div>`,
       buttons:[{label:'ביטול',act:()=>Modal.shut()},{label:'שמור',kind:'p',act:async()=>{
-        const p=readEditor();if(!p){$('#vErr').textContent='פתק ריק לא נשמר';return;}
-        try{await seal(p,id||undefined);Modal.shut();render();UI.toast(id?'נשמר':'נשמר בכספת');}catch(e){$('#vErr').textContent=e.message;}}}]});
-    setTimeout(()=>($('#vText')||document.querySelector('[data-vedit] .vbody'))?.focus(),60);
+        const p=readEditor();if(!p){errEl().textContent='פתק ריק לא נשמר';return;}
+        try{await seal(p,id||undefined);Modal.shut();render();UI.toast(id?'נשמר':'נשמר בכספת');}catch(e){errEl().textContent=e.message;}}}]});
+    setTimeout(()=>focusIn($('#vText')||document.querySelector('[data-vedit] .vbody')),60);
   }
 
   /* ---------- password / recovery flows ---------- */
@@ -310,8 +314,8 @@ const Vault=(()=>{
         `<input type="${f.type||'password'}" id="${f.id}" placeholder="${f.ph}" autocomplete="${f.ac||'off'}" dir="${f.dir||'auto'}">`).join('')}
         <div class="verr" id="vErr" role="alert"></div></div>`,
       buttons:[{label:'ביטול',act:()=>Modal.shut()},{label:submitLabel,kind:'p',act:go}]});
-    setTimeout(()=>document.getElementById(fields.find(f=>f.id).id)?.focus(),60);
-    async function go(){const err=$('#vErr');err.textContent='רגע…';
+    setTimeout(()=>focusIn(document.getElementById(fields.find(f=>f.id).id)),60);
+    async function go(){const err=errEl();err.textContent='רגע…';
       try{await run(id=>document.getElementById(id).value);}catch(e){err.textContent=e.message||'נכשל';}}
   }
   const same=(a,b)=>{if(a!==b)throw Error('הסיסמאות לא זהות');if(a.length<8)throw Error('הסיסמה צריכה לפחות 8 תווים');};

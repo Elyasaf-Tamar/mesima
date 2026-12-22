@@ -1,0 +1,176 @@
+
+  /* ======================================================================
+     4.10 — שיפורים. כל כלל כאן תלוי במחלקה p-<id> על <html>, שמגיעה
+     מהמתגים בהגדרות ← שיפורים. מתג כבוי = הכללים האלה לא קיימים.
+     ====================================================================== */
+  .plusnote{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:4px 14px;border-inline-start:2px solid var(--accent)}
+  .plusnote [data-plus-open]{flex:1;text-align:start;padding:6px 0}
+  .plusnote b{font-size:14px;font-weight:600}.plusnote span{display:block;font-size:12.5px;color:var(--muted)}
+  .plusnote .x{width:36px;height:36px}
+  #settingsBody .pluslist .setgrp{margin:26px 0 0}
+  .pluslist.off{opacity:.45}.sw:disabled{cursor:default}
+  .plusall{border-bottom-color:var(--line2)}
+  #hBack{margin-inline-start:-8px;margin-inline-end:-6px}
+  #hBack::before{content:'';width:20px;height:20px;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+
+  /* ---------- layout: סידור ויישור ---------- */
+  /* שדות סיסמה ודוא״ל נשארו בלי העיצוב של שאר השדות (כספת, כניסה לענן) */
+  .p-layout :is(input[type=password],input[type=email],input[type=tel]){width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;outline:none;transition:border-color .15s}
+  .p-layout :is(input[type=password],input[type=email],input[type=tel]):focus{border-color:var(--accent)}
+  .p-layout #modal [data-vault]>input+input{margin-top:10px}
+  .p-layout :is(.vform,[data-vault]) input:placeholder-shown{direction:rtl;text-align:right}
+  .p-layout .thead .bd{text-align:start}
+  .p-layout .evrow .bd{flex:1;min-width:0}
+  .p-layout .evrow .t{font-size:15px;font-weight:550;line-height:1.4}
+  .p-layout .evrow .m{font-size:12.5px;color:var(--muted2);margin-top:3px}
+  .p-layout .evrow .bar{margin-top:3px;width:3px}
+  .p-layout .evrow .edot{display:none}                      /* הפס כבר אומר את הצבע */
+  .p-layout .row:has(+ .lateline),.p-layout .nowbox:has(+ .lateline){border-bottom:0}
+  .p-layout .lateline{margin:12px 0 6px}
+  .p-layout .goals + .lateline,.p-layout .goals-empty + .lateline{margin-top:0}
+  .p-layout .goals + h2.sh,.p-layout .goals-empty + h2.sh{margin-top:20px}
+  .p-layout .dhead{align-items:flex-start}
+  .p-layout .dhead .hbtn{margin-top:4px;height:38px;width:38px}
+  .p-layout .modes + #todayBody .dhead .big{margin-top:4px}
+  /* תת-משימה והתיאור שלה הם יחידה אחת */
+  .p-layout .tsub{gap:0 8px;padding:6px 0}
+  .p-layout .tsub>.tnotewrap{margin-top:0}
+  .p-layout .tsub .notetog{padding:3px 0}
+  .p-layout .tsub .tnote,.p-layout .tcard>.tnotewrap .tnote,.p-layout .row .tnote{margin-top:2px}
+  .p-layout .tcard>.tnotewrap{margin-top:4px}
+  .p-layout .tcard.long .thead .cb{display:none}            /* עיגול שאי אפשר ללחוץ עליו */
+  .p-layout .tcard.long .tsubs,.p-layout .tcard.long .tcls{padding-inline-start:0}
+  /* התראה: פעולה ראשית אחת, והשאר לפי הסדר */
+  .p-layout #alert .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .p-layout #alComplete{grid-column:1/-1;order:1}
+  .p-layout #alOk{order:2}.p-layout #alOpen{order:3}
+  .p-layout #alLater{grid-column:1/-1;order:4;border-color:transparent;color:var(--muted)}
+  .p-layout #alOpen[hidden] ~ #alOk{grid-column:1/-1}
+  .p-layout #alComplete:not([hidden]) ~ #alOk{background:none;border-color:var(--line2);color:var(--text)}
+  .p-layout #alert .det .dk{color:var(--muted)}
+  /* הגדרות באותם גדלים כמו שאר הרשימות */
+  .p-layout .settings-row b{font-size:15.5px;font-weight:550}
+  .p-layout .settings-row small{font-size:12.5px;margin-top:3px;color:var(--muted2)}
+  .p-layout .settings-row>span[aria-hidden]{color:var(--muted2);font-size:14px}
+  .p-layout #settingsBody .settings-row{padding:13px 2px}
+  .p-layout #settingsBody>.setgrp{margin:26px 2px 2px}
+  .p-layout #settingsBody>h2{font-size:20px;margin:4px 0 12px}
+  /* פס של אירוע רב-יומי: מעוגל איפה שהוא באמת מתחיל ונגמר */
+  .p-layout .mbar{border-radius:5px}
+  .p-layout .mbar.mid{border-radius:0}
+  .p-layout .mbar.head{border-radius:5px 0 0 5px}
+  .p-layout .mbar.tail{border-radius:0 5px 5px 0}
+  /* מטרות בסיכום היום ובבחירה — בלי הזהב שכבר ירד מהמסך הראשי */
+  .p-layout .ci-goals{border-color:var(--line2);color:var(--accent);background:var(--surface)}
+  .p-layout .gchosen span{background:var(--surface3);color:var(--text)}
+  .p-layout .labcard .btn{margin-top:0}
+  /* הודעה עם "ביטול" בשורה אחת, לא נשברת באמצע המסך */
+  .p-layout #toast{width:max-content;max-width:calc(100vw - 32px)}
+
+  /* ---------- read: טקסט משני קריא ---------- */
+  .p-read{--muted:#a9b3bf;--muted2:#8b96a3}
+  .p-read .km,.p-read .tsub .sm,.p-read .dkid .dkm,.p-read .ncard .nd,.p-read .irow .im,.p-read .prow .pm2,.p-read .arow .am,
+  .p-read .subrow .sm2,.p-read .clrow .cn,.p-read .notetog,.p-read .gps,.p-read .tbits,.p-read .tclhead .pg,.p-read .stop .sd2,.p-read .nfoot,
+  .p-read .seclbl,.p-read .secname,.p-read .esechead>span:first-child,.p-read .dsep,.p-read .wd,.p-read .ctime,.p-read .when .e,.p-read .nowline .lbl{font-size:12px}
+  .p-read .pfire small{font-size:10.5px}
+  .p-read .strip i,.p-read .pstrip i{font-size:10.5px}
+  .p-read .mbar{font-size:11px}
+  .p-read .hd.s-future,.p-read .hd.s-off,.p-read .hd.s-before{opacity:.5}
+
+  /* ---------- icons: אייקונים אחידים ---------- */
+  .p-icons{--i-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E");
+    --i-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='9.5' rx='2.4'/%3E%3Cpath d='M8 10.5V8a4 4 0 018 0v2.5M12 14.4v1.9'/%3E%3C/svg%3E");
+    --i-send:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5.5M6 11l6-6 6 6'/%3E%3C/svg%3E");
+    --i-sort:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5v14M4.5 15.5L8 19l3.5-3.5M16 19V5M12.5 8.5L16 5l3.5 3.5'/%3E%3C/svg%3E");
+    --i-time:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7'/%3E%3Cpath d='M12 9.8v3.7l2.3 1.7M10 3.5h4'/%3E%3C/svg%3E");
+    --i-shut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
+    --i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+  .p-icons :is(#tSearchOpen,[data-capsearch],#capLock,#capSend,[data-capreview],.vico,#fab,.mhead .x,#tSearchClose),.p-icons .tchip>span[aria-hidden]{font-size:0;line-height:0}
+  .p-icons :is(#tSearchOpen,[data-capsearch],#capLock,#capSend,[data-capreview],.vico,#fab,.mhead .x,#tSearchClose)::before,.p-icons .tchip>span[aria-hidden]::before{
+    content:'';display:inline-block;width:19px;height:19px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .p-icons :is(#tSearchOpen,[data-capsearch]){--i:var(--i-find)}
+  .p-icons :is(#capLock,.vico){--i:var(--i-lock)}.p-icons #capSend{--i:var(--i-send);transform:none}
+  .p-icons [data-capreview]{--i:var(--i-sort)}.p-icons .tchip>span[aria-hidden]{--i:var(--i-time)}
+  .p-icons :is(.mhead .x,#tSearchClose){--i:var(--i-shut)}.p-icons #fab{--i:var(--i-plus)}
+  .p-icons :is(#tSearchOpen,[data-capsearch],[data-capreview],#capLock,#capSend,#fab,.mhead .x,#tSearchClose):not([hidden]){display:grid;place-content:center;place-items:center}
+  .p-icons #fab::before{width:22px;height:22px}
+  .p-icons #capSend::before{width:21px;height:21px}
+  .p-icons #capLock{opacity:1;filter:none;color:var(--muted2)}
+  .p-icons #capBar.secret #capLock{color:#e6b866}
+  .p-icons .vico{color:var(--muted)}.p-icons .vico::before{width:38px;height:38px}
+  .p-icons .tchip>span[aria-hidden]::before{width:14px;height:14px;vertical-align:-2px;color:var(--muted)}
+
+  /* ---------- motion: תנועה ---------- */
+  .ghosts{position:absolute;inset-inline:0;overflow:hidden;pointer-events:none;z-index:4}
+  .ghosts .ticked .t,.ghosts .ticked .ttl,.ghosts .ticked .sn{text-decoration:line-through;color:var(--muted2)}
+  .mghost{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:hidden}
+  .mghost .mbox{animation:none}.mghost.dp .dgrid{direction:ltr}
+  .p-motion #modal,.p-motion #dpick{backdrop-filter:none;background:rgba(8,10,14,.72);animation:p-dim .2s ease}
+  .p-motion .mbox{animation:p-rise .28s cubic-bezier(.2,.8,.2,1)}
+  .p-motion .mghost .mbox{animation:none}
+  .p-motion #alert.on{animation:p-dim .18s ease}.p-motion #alert.on .box{animation:p-pop .24s cubic-bezier(.2,.8,.2,1)}
+  @keyframes p-dim{from{background-color:rgba(8,10,14,0)}}
+  @keyframes p-rise{from{transform:translateY(48px);opacity:0}}
+  @keyframes p-pop{from{transform:scale(.96);opacity:0}}
+  .p-motion .sec{animation-duration:.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  .p-motion :is(.btn,.fab,.pchip,.seg button,.days button,.kindpick button,.hd:not(:disabled)):active{transform:scale(.97)}
+  .p-motion :is(.btn,.fab,.pchip,.seg button,.days button,.kindpick button,.hd){transition:transform .12s ease,background-color .15s,border-color .15s,color .15s,opacity .15s}
+  .p-motion :is(.row[data-id],.row[data-habit],button.row,.evrow,.settings-row,.lrow,.pick,.ncard){transition:background-color .15s}
+  .p-motion header{transition:border-color .2s}
+  @media(prefers-reduced-motion:reduce){.p-motion *,.p-motion *::before,.p-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+  /* ---------- nav ---------- */
+  .p-nav header{border-bottom:1px solid transparent}
+  .p-nav .scrolled header{border-bottom-color:var(--line)}
+
+  /* ---------- hands: מחוות ---------- */
+  .p-hands .fab{transition:transform .22s cubic-bezier(.2,.7,.2,1),opacity .18s,background-color .15s}
+  .p-hands .fab-away .fab{transform:translateY(calc(100% + 28px));opacity:0}
+  @media(pointer:coarse){
+    .p-hands :is(#modal,#dpick) .mhead{touch-action:none;position:relative;padding-top:20px}
+    .p-hands :is(#modal,#dpick) .mhead::before,.p-hands .mghost .mhead::before{content:'';position:absolute;top:8px;left:50%;width:34px;height:4px;margin-left:-17px;border-radius:2px;background:var(--line2)}
+    .p-hands .mghost .mhead{position:relative;padding-top:20px}
+  }
+
+  /* ---------- touch: אזורי נגיעה ומקלדת ---------- */
+  .p-touch button.cb,.p-touch .hbtn,.p-touch .mhead .x,.p-touch .sw{position:relative}
+  .p-touch #s-timers .tpre .hbtn{position:absolute}
+  .p-touch button.cb::after,.p-touch .hbtn::after{content:'';position:absolute;inset:-10px}
+  .p-touch .tsub button.cb::after,.p-touch .dkid button.cb::after,.p-touch .clrow button.cb::after,.p-touch .krow button.cb::after{inset:-6px -14px}
+  .p-touch .hbtn.sm::after,.p-touch .dhead .hbtn::after{inset:-5px}
+  .p-touch header .hbtn::after{inset:-4px}
+  .p-touch .chev{padding-inline:8px;margin-inline-end:-8px}
+  .p-touch .sechead .secact{padding:8px 4px;margin:-5px -4px}
+  .p-touch :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .p-touch :is(input:not([type=checkbox]):not([type=radio]),textarea,select,.nbody):focus-visible{outline:none}   /* המסגרת הכחולה כבר שם */
+
+  /* ---------- cal ---------- */
+  .p-cal .hcal,.p-cal .hcal-nav{direction:ltr}
+
+  /* ---------- desk: מחשב ---------- */
+  .desktop.p-desk #modal,.desktop.p-desk #dpick,.desktop.p-desk .mghost{align-items:center}
+  .desktop.p-desk .mbox{border-radius:16px;border-bottom:1px solid var(--line);max-height:86vh}
+  .desktop.p-desk :is(#libIndex,#notesIndex,#listsBody,#archiveBody,#placesBody,#settingsBody,#vaultBody,#timersBody,#labBody){max-width:820px;margin-inline:auto}
+  .desktop.p-desk .fab{inset-inline-end:28px;bottom:22px}
+  .desktop.p-desk header{padding-inline:clamp(20px,3vw,64px)}
+  .desktop.p-desk :is(.row[data-id],.row[data-habit],button.row,.evrow,.settings-row,.lrow,.pick,.ncard){cursor:pointer}
+  @media(hover:hover){
+    .desktop.p-desk :is(.row[data-id],.row[data-habit],button.row,.evrow,.settings-row,.lrow,.pick,.ncard):hover{background:color-mix(in srgb,var(--surface2) 55%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--surface2) 55%,transparent),10px 0 0 color-mix(in srgb,var(--surface2) 55%,transparent)}
+    .desktop.p-desk :is(.goals .row,.lateline,.goals-empty):hover{box-shadow:none}
+    .desktop.p-desk .btn:hover{border-color:var(--line2);background:var(--surface2)}.desktop.p-desk .btn.p:hover{background:#8bb0fa;border-color:#8bb0fa}
+    .desktop.p-desk .hbtn:hover,.desktop.p-desk .fab:hover{background:var(--surface2);color:var(--text)}
+    .desktop.p-desk button.cb:hover{border-color:var(--accent)}
+    .desktop.p-desk nav button:hover,.desktop.p-desk .tabs button:hover,.desktop.p-desk .modes button:hover{color:var(--text)}
+  }
+  @media(min-width:1000px){
+    .desktop.p-desk #tasksBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px 14px;align-items:start}
+    .desktop.p-desk #tasksBody>:not(.tcard){grid-column:1/-1}
+    .desktop.p-desk #tasksBody>.tcard{margin:0}
+    .desktop.p-desk #tasksBody>.sechead{margin:14px 0 -2px!important}
+    .desktop.p-desk .dsplit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 48px;align-items:start}
+    .desktop.p-desk .dsplit>div>h2.sh:first-child{margin-top:4px}
+    .desktop.p-desk .cal{max-width:720px;margin-inline:auto}
+    .desktop.p-desk .day{aspect-ratio:1/.6}
+  }

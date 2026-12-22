@@ -18,6 +18,8 @@ try{
  // Exercise both directions, including the short downward drag when B is first.
  for(let pass=0;pass<2;pass++){
   await p.locator('main').evaluate(el=>{el.scrollTop=0;});
+  // 4.10: rows glide to their new place; measure only once they have settled.
+  await p.waitForFunction(()=>!document.getAnimations().some(a=>a.playState==='running'));
   a=await from.boundingBox();await p.mouse.move(a.x+100,a.y+12);await p.mouse.down();
   await p.locator(`.tcard[data-id="${ids.b}"].dragging`).waitFor({state:'visible'});
   b=await to.boundingBox();await p.mouse.move(b.x+100,b.y+12,{steps:8});

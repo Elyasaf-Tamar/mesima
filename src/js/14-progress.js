@@ -2,7 +2,7 @@
    מסך קריאה ופעולה מהירה; העריכה עצמה נשארת בחלונות הקיימים. */
 const Progress=(()=>{
   const esc=s=>UI.esc(s??'');
-  const ago=k=>{const n=Math.round((new Date(Plan.today()+'T12:00:00')-new Date(k+'T12:00:00'))/864e5);return n===1?'אתמול':'לפני '+n+' ימים';};
+  const ago=k=>{const n=Math.round((new Date(Plan.today()+'T12:00:00')-new Date(k+'T12:00:00'))/864e5);return n===1?'אתמול':n===2&&Plus.on('words')?'לפני יומיים':'לפני '+n+' ימים';};
   /** משימות פתוחות שהיום שלהן עבר, ומשימות של היום שהשעה שלהן עברה */
   function overdue(){
     const today=Plan.today(),hm=new Date().toTimeString().slice(0,5);
@@ -48,7 +48,7 @@ const Progress=(()=>{
     const need=habits.filter(h=>h.s.attention),good=habits.filter(h=>!h.s.attention);
     const byStreak=(a,b)=>b.s.current-a.s.current||a.t.title.localeCompare(b.t.title,'he');
     let out=`<div class="phead"><div><div class="big">משימות</div><div class="sub">מה באיחור, ואיך הולך עם ההרגלים</div></div><button class="btn sm" data-ci-open>סיכום יום</button></div>`;
-    out+=`<h2 class="sh">באיחור${late.length?' · '+late.length:''}</h2>`+(late.length?late.map(lateRow).join(''):'<div class="pempty">אין משימות באיחור 👌</div>');
+    out+=`<h2 class="sh">באיחור${late.length?' · '+late.length:''}</h2>`+(late.length?late.map(lateRow).join(''):'<div class="pempty">אין משימות באיחור'+Plus.mark(' 👌')+'</div>');
     if(habits.length){
       if(need.length)out+=`<h2 class="sh">הרגלים שצריכים תשומת לב</h2>`+need.sort(byStreak).map(h=>habitRow(h.t)).join('');
       if(good.length)out+=`<h2 class="sh">${need.length?'הרגלים שהולכים טוב':'הרגלים'}</h2>`+good.sort(byStreak).map(h=>habitRow(h.t)).join('');

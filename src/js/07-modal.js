@@ -17,9 +17,11 @@ const Modal = (() => {
     });
     onClose = close || null;
     guard = null;
+    if (typeof Smooth !== 'undefined') Smooth.opened($('#modal'));
     $('#modal').classList.add('on');
   }
   function shut(){ const done=onClose;onClose=null;guard=null;
+    if (typeof Smooth !== 'undefined') Smooth.leaving($('#modal'));
     $('#modal').classList.remove('on');$('#mBody').innerHTML='';
     done?.();
   }

@@ -20,7 +20,7 @@ const Wire = (() => {
     $('#topMenu').addEventListener('click', () => {
       Modal.open({ title:'משימה',
         body:`<button class="pick" data-go="archive"><span class="pn">ארכיון</span>
-                <span class="pm">${Store.archivedCount()} פריטים</span></button>
+                <span class="pm">${Plus.n(Store.archivedCount(), 'פריט אחד', 'פריטים')}</span></button>
               <button class="pick" data-go="places"><span class="pn">מקומות</span>
                 <span class="pm">${Store.all.places.length}</span></button>
               <button class="pick" data-go="settings"><span class="pn">הגדרות</span></button>`,
@@ -635,7 +635,7 @@ const Wire = (() => {
         const info = [];
         info.push(['קטגוריה', CAT[t.mission]]);
         const when = UI.taskMeta(t, { noKids:true, noCat:true });
-        if (when) info.push(['מתי', when]);
+        if (when) info.push([t.kind === 'long' && Plus.on('words') ? 'סוג' : 'מתי', when]);
         facts.forEach(f => info.push(f));
         const additional=Store.parentsOf(t).filter(p=>p.id!==(contextParentId||t.parentId));
         if(additional.length)out+=`<div class="esec"><div class="esechead"><span>מופיעה גם ב־</span></div>${additional.map(p=>`<button class="settings-row" data-membership-detail="${p.id}"><span>${esc(p.title)}</span><span>‹</span></button>`).join('')}</div>`;
@@ -1586,7 +1586,7 @@ const Wire = (() => {
           <button class="pick" data-m="pin"><span class="pn">${n.pinned?'בטל נעיצה':'נעץ למעלה'}</span></button>
           <button class="pick" data-m="dup"><span class="pn">שכפל</span></button>
           <button class="pick" data-m="exp"><span class="pn">ייצוא כקובץ</span></button>
-          <button class="pick" data-m="vault"><span class="pn">🔒 העבר לכספת</span></button>
+          <button class="pick" data-m="vault"><span class="pn">${Plus.mark('🔒 ')}העבר לכספת</span></button>
           <button class="pick" data-m="del"><span class="pn" style="color:var(--danger)">מחיקה</span></button>`,
         buttons:[{label:'סגור',act:()=>Modal.shut()}]});
       Modal.body.addEventListener('click', e => {
@@ -1846,7 +1846,7 @@ const Wire = (() => {
       if (e.target.closest('#iAdd')){ addItem(); return; }
       if (e.target.closest('#lDelete')){
         Modal.open({ title:'למחוק את "'+l.name+'"?',
-          body:`<div class="note">${l.items.length} פריטים יימחקו איתה.</div>`,
+          body:`<div class="note">${Plus.n(l.items.length, 'פריט אחד יימחק', 'פריטים יימחקו')} איתה.</div>`,
           buttons:[{label:'ביטול',act:()=>Modal.shut()},
                    {label:'מחק',kind:'p',act:()=>{ Store.delList(l.id); UI.openList=null;
                      Modal.shut(); UI.toast('נמחק'); UI.render(); }}]});
@@ -1882,7 +1882,7 @@ const Wire = (() => {
       const chosen = () => picked ? openItems.filter(i => picked.includes(i.id)) : openItems;
       const summary = () => picked
         ? picked.length + ' מתוך ' + openItems.length + ' פריטים'
-        : 'כל הרשימה · ' + openItems.length + ' פריטים';
+        : 'כל הרשימה · ' + Plus.n(openItems.length, 'פריט אחד', 'פריטים');
 
       Modal.open({ title:'שיבוץ "' + l.name + '" ליומן', body:`
         <div style="margin-bottom:14px"><label>מה לשבץ?</label>
