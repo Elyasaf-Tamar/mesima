@@ -958,6 +958,43 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
   .gchosen span{font-size:12.5px;background:rgba(240,179,90,.14);color:#f0c27a;border-radius:999px;padding:4px 10px}
   .ci-goals{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(240,179,90,.35);color:#f0c27a;font-size:13.5px;text-align:start}
 
+  /* ---------- בגדים: בצבא / בבית / לקחת ---------- */
+  main:has(#s-gear.on){padding-bottom:0}#gearBody{max-width:640px;margin-inline:auto}#gearBody:not(:has(.gbar)){padding-bottom:28px}
+  /* שורת הכפתורים תמיד בתחתית, גם כשהרשימה קצרה */
+  #s-gear.on:has(.gbar){min-height:100%;display:flex}#s-gear.on:has(.gbar) #gearBody{flex:1;min-width:0;display:flex;flex-direction:column}
+  #s-gear #gearBody>.gbar{margin-top:auto}
+  #gearBody .gtop{margin-bottom:6px}#gearBody .gtop .sub{margin-bottom:14px}
+  #gearBody .gbtns{display:flex;gap:8px}#gearBody .gbtns .btn{flex:1}
+  #gearBody .gh{font-size:12px;font-weight:600;color:var(--muted2);padding:14px 0 2px}
+  #gearBody .ghead,#gearBody .grow{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 48px;gap:4px;align-items:center;width:100%;text-align:start}
+  #gearBody .ghead{font-size:11.5px;color:var(--muted2);text-align:center;margin-top:6px}
+  #gearBody .grow{padding:11px 0;border-bottom:1px solid var(--line)}#gearBody .grow:active{opacity:.7}
+  #gearBody .nm{min-width:0;font-size:15px;font-weight:550;line-height:1.35;text-align:start;overflow-wrap:anywhere}
+  #gearBody .nm small{display:block;font-size:12px;font-weight:400;color:var(--muted2);margin-top:2px}#gearBody .nm small.low{color:#d9a066}
+  #gearBody .nu{text-align:center;font-size:16px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  #gearBody .nu.tk{font-weight:700;color:var(--accent)}#gearBody .nu.tk.z{font-weight:400;font-size:14px;color:var(--muted2)}
+  #gearBody .trip{align-items:center}
+  #gearBody .prow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  #gearBody .prow .cb{width:24px;height:24px;margin:0}#gearBody .prow .nm{flex:1;padding:3px 0}
+  #gearBody .prow.on .nm{color:var(--muted)}
+  .step{display:inline-flex;align-items:center;flex:0 0 auto;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+  .step button{width:40px;height:40px;font-size:19px;color:var(--muted);display:grid;place-content:center}.step button:active{background:var(--surface2)}
+  .step button:disabled{opacity:.3}.step b{min-width:28px;text-align:center;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  #gearBody .ghead.cnt,#gearBody .crow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,58px);gap:8px;align-items:center}
+  #gearBody .ghead.cnt{align-items:end;line-height:1.25;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+  #gearBody .crow{padding:6px 0}
+  #gearBody .crow input,.gedit .step input{text-align:center;font-variant-numeric:tabular-nums;font-size:16px;appearance:textfield;-moz-appearance:textfield}
+  #gearBody .crow input{padding:9px 4px}
+  #gearBody input::-webkit-inner-spin-button,.gedit input::-webkit-inner-spin-button{appearance:none;margin:0}
+  #gearBody .gbar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0;margin-top:14px;background:var(--bg);border-top:1px solid var(--line)}
+  body:has(#s-gear.on .gbar) #toast{translate:0 -76px}
+  #gearBody .gbar .btn.p{flex:1}#gearBody .btn:disabled{opacity:.45}
+  #gearBody .gpicks{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+  #gearBody .gpicks button{padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--muted)}
+  #gearBody .gpicks button[aria-pressed="true"]{color:var(--text);border-color:var(--accent);background:var(--surface2)}
+  .gedit .gnum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:14.5px}
+  .gedit .step input{width:52px;border:0;border-radius:0;padding:8px 2px;background:none}
+
   /* ---------- טיימרים ---------- */
   .tchip{display:inline-flex;align-items:center;gap:4px;margin-inline-end:8px;padding:5px 10px;border-radius:999px;
     background:var(--surface2);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
@@ -1225,6 +1262,10 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
           <div class="bd"><div class="t">קניות</div><div class="m" id="libLists">—</div></div>
           <span class="chev">‹</span>
         </button>
+        <button class="row" data-lib="gear" style="width:100%;text-align:start">
+          <div class="bd"><div class="t">בגדים</div><div class="m" id="libGear">—</div></div>
+          <span class="chev">‹</span>
+        </button>
         <button class="row" data-lib="vault" style="width:100%;text-align:start">
           <div class="bd"><div class="t">כספת</div><div class="m">פתקים רגישים, מוצפנים בסיסמה</div></div>
           <span class="chev">‹</span>
@@ -1242,6 +1283,9 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
     <!-- ======================= מעבדת עיצוב ======================= -->
     <section class="sec" id="s-lab"><div id="labBody"></div></section>
     <section class="sec" id="s-timers"><div id="timersBody"></div></section>
+
+    <!-- ======================= בגדים ======================= -->
+    <section class="sec" id="s-gear"><div id="gearBody"></div></section>
 
     <!-- ======================= הערות ======================= -->
     <section class="sec" id="s-notes">
@@ -1347,7 +1391,7 @@ html{color-scheme:dark}*{scrollbar-width:thin;scrollbar-color:#424a57 transparen
    ========================================================================== */
 
 /* חותמת גרסה. הבודק מול השרת מחפש בדיוק את השורה הזאת. */
-const BUILD = '4.10.0 · 2026-12-22';
+const BUILD = '4.11.0 · 2026-12-23';
 /* הגרסה המינימלית של מעטפת האנדרואיד שה-HTML הזה מסתמך עליה. */
 const NEED_APK = '1.8';
 
@@ -1419,7 +1463,7 @@ const Plus=(()=>{
 const Store = (() => {
   const KEY = 'mesima.v1';
   const seed = () => ({ v:5, tasks:[], places:[], lists:[], events:[], notes:[],
-                        eventTypes:[], links:[], completions:[], reflections:[], captures:[], vaultKeys:[], secrets:[], timers:[],
+                        eventTypes:[], links:[], completions:[], reflections:[], captures:[], vaultKeys:[], secrets:[], timers:[], gear:[], gearTrips:[],
                         prefs:{ vib:true, snd:true, geo:false, notif:false, noteZoom:1, captureReview:'20:30', captureStart:true } });
 
   function localDay(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -1434,7 +1478,7 @@ const Store = (() => {
   } catch(e){ data = seed(); }
   function normalize(input){
     const data = Object.assign(seed(), input);
-    for(const key of ['tasks','places','lists','events','notes','eventTypes','links','completions','reflections','captures','vaultKeys','secrets','timers']){
+    for(const key of ['tasks','places','lists','events','notes','eventTypes','links','completions','reflections','captures','vaultKeys','secrets','timers','gear','gearTrips']){
       if(input[key] !== undefined && !Array.isArray(input[key])) throw new Error('מבנה גיבוי לא תקין');
       if(!Array.isArray(data[key])) data[key]=[];
       if(data[key].some(x=>!x || typeof x!=='object' || Array.isArray(x))) throw new Error('פריט פגום בגיבוי');
@@ -1449,6 +1493,14 @@ const Store = (() => {
     data.timers = data.timers.filter(x=>typeof x.id==='string'&&x.id&&typeof x.label==='string'&&Number.isFinite(x.min)&&x.min>0&&x.min<=10080)
       .map(x=>{const o={id:x.id,label:x.label.slice(0,40),min:Math.round(x.min),order:Number.isFinite(x.order)?x.order:0};
         for(const k of ['startAt','endAt','stoppedAt'])if(Number.isFinite(x[k])&&x[k]>0)o[k]=x[k];return o;});
+    // Gear: how many of each item are at the army base and at home, and how many are needed there.
+    // A trip keeps [itemId, moved, takenFromSource, name] rows as one value, so a sync merge never mixes two trips.
+    const count=n=>Number.isFinite(+n)?Math.min(999,Math.max(0,Math.round(+n))):0;
+    data.gear = data.gear.filter(x=>typeof x.id==='string'&&x.id&&typeof x.name==='string'&&x.name.trim()).map((x,i)=>({...x,
+      name:x.name.trim().slice(0,40),group:['cloth','bed','towel','other'].includes(x.group)?x.group:'other',
+      army:count(x.army),home:count(x.home),need:count(x.need),order:Number.isFinite(x.order)?x.order:i}));
+    data.gearTrips = data.gearTrips.filter(x=>typeof x.id==='string'&&x.id&&['army','home'].includes(x.dir)&&Number.isFinite(x.at)&&Array.isArray(x.what))
+      .map(x=>({...x,what:x.what.filter(w=>Array.isArray(w)&&typeof w[0]==='string'&&count(w[1])>0).map(w=>[w[0],count(w[1]),count(w[2]),String(w[3]||'')])}));
     data.vaultKeys = data.vaultKeys.filter(k=>typeof k.id==='string'&&k.id&&typeof k.pw==='string'&&typeof k.rc==='string');
     data.secrets = data.secrets.filter(x=>typeof x.id==='string'&&x.id&&typeof x.keyId==='string'&&typeof x.box==='string').map(x=>({...x,createdAt:Number.isFinite(x.createdAt)?x.createdAt:Date.now()}));
   /* מיגרציות */
@@ -2165,6 +2217,42 @@ const Store = (() => {
     },
     putTimers(rows){for(const r of rows){const t=data.timers.find(x=>x.id===r.id);if(t)Object.assign(t,r);else data.timers.push({...r});}save();},
     removeTimer(id){data.timers=data.timers.filter(x=>x.id!==id);save();},
+    /* ---------- בגדים: כמה יש בצבא, כמה בבית וכמה צריך ---------- */
+    gear(){ return data.gear.slice().sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)); },
+    gearItem(id){ return data.gear.find(x=>x.id===id); },
+    /** rows: [{id?,name,group,army,home,need}] — שדה שלא נשלח לא משתנה. מחזיר את המזהים. */
+    putGear(rows){
+      const n=v=>Math.min(999,Math.max(0,Math.round(+v)||0)),ids=[];
+      for(const r of rows){
+        let x=r.id&&this.gearItem(r.id);
+        if(!x){if(!String(r.name||'').trim())continue;
+          x={id:r.id||uid(),name:'',group:'other',army:0,home:0,need:0,order:Math.max(-1,...data.gear.map(g=>g.order))+1};data.gear.push(x);}
+        if(r.name!==undefined&&String(r.name).trim())x.name=String(r.name).trim().slice(0,40);
+        if(['cloth','bed','towel','other'].includes(r.group))x.group=r.group;
+        for(const k of ['army','home','need'])if(r[k]!==undefined)x[k]=n(r[k]);
+        if(Number.isFinite(r.order))x.order=r.order;
+        ids.push(x.id);
+      }
+      if(ids.length)save();return ids;
+    },
+    delGear(id){ const x=this.gearItem(id);if(!x)return null;data.gear=data.gear.filter(g=>g.id!==id);save();return {...x}; },
+    gearTrips(){ return data.gearTrips.slice().sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id)); },
+    /** dir: 'army' = מהבית לצבא, 'home' = מהצבא הביתה. rows: [{id,n}].
+        מה שנלקח בפועל קובע: אם נרשם פחות במקור, המקור יורד לאפס והיעד מקבל את הכמות המלאה. */
+    moveGear(dir,rows,at=Date.now()){
+      const from=dir==='army'?'home':'army',what=[];
+      for(const r of rows){
+        const x=this.gearItem(r.id),n=Math.min(999,Math.round(+r.n)||0);if(!x||n<=0)continue;
+        const taken=Math.min(x[from],n);x[from]-=taken;x[dir]=Math.min(999,x[dir]+n);what.push([x.id,n,taken,x.name]);
+      }
+      if(!what.length)return null;
+      const t={id:uid(),dir,at,what};data.gearTrips.push(t);save();return t;
+    },
+    undoGearTrip(id){
+      const t=data.gearTrips.find(x=>x.id===id);if(!t)return false;const from=t.dir==='army'?'home':'army';
+      for(const [gid,n,taken] of t.what){const x=this.gearItem(gid);if(!x)continue;x[t.dir]=Math.max(0,x[t.dir]-n);x[from]=Math.min(999,x[from]+taken);}
+      data.gearTrips=data.gearTrips.filter(x=>x.id!==id);save();return true;
+    },
     reflection(kind,key){return data.reflections.find(x=>x.id===kind+':'+key)?.text||'';},
     setReflection(kind,key,text){
       if(!['day','week'].includes(kind)||!/^\d{4}-\d{2}-\d{2}$/.test(key))throw Error('תאריך סיכום לא תקין');
@@ -4097,7 +4185,7 @@ const UI = (() => {
   let openNote = null, noteQ = '';
   let addKind = 'search';      /* טופס הוספת מקום */
 
-  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון', timers:'טיימרים',
+  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון', timers:'טיימרים', gear:'בגדים',
                          places:'מקומות', settings:'הגדרות', vault:'כספת', lab:'מעבדת עיצוב' };
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
@@ -4856,6 +4944,7 @@ const UI = (() => {
      ספרייה
      ==================================================================== */
   function renderLibrary(){
+    $('#libGear').textContent = Gear.line();
 
     $('#libNotes').textContent = Store.notes().length
       ? Plus.n(Store.notes().length, 'הערה אחת', 'הערות') : 'אין עדיין';
@@ -5435,6 +5524,7 @@ const UI = (() => {
     if (screen === 'vault')    return Vault.render();
     if (screen === 'lab')      return Lab.render();
     if (screen === 'timers')   return Timers.render();
+    if (screen === 'gear')     return Gear.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
     if (section === 'tasks')   return paintTasks();
@@ -9556,6 +9646,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       if (UI.openNote){ closeNote(); return true; }
       if (UI.openList){ UI.openList = null; UI.render(); return true; }
       if (UI.screen==='settings' && Settings.back()) return true;
+      if (UI.screen==='gear' && Gear.back()) return true;
       /* טיימרים / מעבדה שנפתחו מההגדרות חוזרים להגדרות */
       if (UI.screen && UI.screenBack && UI.screenBack !== UI.screen){ UI.screen = UI.screenBack; UI.screenBack = null; UI.render(); return true; }
       if (UI.screen){ UI.screen = null; UI.screenBack = null; UI.render(); return true; }
@@ -10255,7 +10346,7 @@ const Desktop=(()=>{
    so an old whole-array update cannot silently overwrite merged items.
    Firestore's pointer document remains transport schema 1. */
 const SyncModel=(()=>{
-  const collections=['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers'];
+  const collections=['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers','gear','gearTrips'];
   const unsafe=k=>['__proto__','constructor','prototype'].includes(k);
   const clone=x=>JSON.parse(JSON.stringify(x));
   const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
@@ -10267,8 +10358,11 @@ const SyncModel=(()=>{
      vaults on 2026-11-29.
      Schema 4 (4.9.18) adds the synced "timers" collection. 4.9.11 still deleted
      records of collections it did not know, so it must be locked out before a
-     running timer could be stopped by it. Same shape as 2 and 3. */
-  const SCHEMA=4;
+     running timer could be stopped by it. Same shape as 2 and 3.
+     Schema 5 (4.11.0) adds "gear" and "gearTrips". An older client would carry
+     those records unread, and right after its own update it would see them as
+     "missing locally" and delete them. Same shape as 2-4. */
+  const SCHEMA=5;
   const empty=()=>({schema:SCHEMA,clock:0,records:{}});
   function runtime(next,old){
     if(!next||typeof next!=='object')return next;
@@ -10364,7 +10458,7 @@ const SyncModel=(()=>{
   }
   function upgrade(state){
     if(state.schema===SCHEMA)return state;
-    if(state.schema===2||state.schema===3)return {...state,schema:SCHEMA};
+    if([2,3,4].includes(state.schema))return {...state,schema:SCHEMA};
     const out={schema:SCHEMA,clock:state.clock,records:{}};
     for(const [key,r]of Object.entries(state.records)){
       const fields={};out.records[key]={fields};
@@ -10471,7 +10565,7 @@ const SyncModel=(()=>{
   }
   function validate(s){
     if(Number.isInteger(s?.schema)&&s.schema>SCHEMA)throw Error('נתוני הענן נוצרו בגרסה חדשה יותר. עדכן את משימה בכל המכשירים כדי להמשיך בסנכרון.');
-    if(![1,2,3,4].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
+    if(![1,2,3,4,5].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
     for(const [key,r]of Object.entries(s.records)){
       // Records of collections added by a newer version are validated for shape,
       // carried through merges and ignored by materialize, so sync keeps working.
@@ -12259,6 +12353,205 @@ const Timers=(()=>{
   return {init,render,nativeOld,paint,check,start,stop,restart,presets,preset,running,isRunning,savePreset,removePreset,plan,left,dur};
 })();
 
+/* בגדים: כמה יש בצבא, כמה בבית, וכמה לקחת בפעם הבאה.
+   המספר היחיד שהמשתמש מגדיר הוא "כמה צריך בצבא". מה לקחת = כמה צריך פחות מה שכבר שם.
+   שתי פעולות מזיזות כמויות: "אורז לצבא" ו"חוזר הביתה". סימון ✓ בזמן האריזה אומר "זה בתיק",
+   ורק מה שסומן זז בסיום. אריזה באמצע נשמרת במכשיר, כך שאפשר לסגור ולהמשיך.
+   הנתונים (gear, gearTrips) מסונכרנים בין המכשירים — סכמת סנכרון 5. */
+const Gear=(()=>{
+  const DRAFT='mesima.gear.draft',MAX_AGE=4*864e5;
+  const GROUPS=[['cloth','בגדים'],['bed','מצעים'],['towel','מגבות'],['other','אחר']];
+  /* הצעות להתחלה: [קבוצה, שם, מסומן מראש] */
+  const START=[['cloth','מדים',1],['cloth','חולצות',1],['cloth','מכנסיים',1],['cloth','תחתונים',1],['cloth','זוגות גרביים',1],
+    ['cloth','גופיות',0],['cloth','בגדי ספורט',0],['cloth','פיג׳מות',0],['cloth','מעילים וסוודרים',0],
+    ['bed','סדינים',1],['bed','ציפות',1],['bed','ציפיות',1],['bed','שמיכות',0],
+    ['towel','מגבות גוף',1],['towel','מגבות פנים',0]];
+  const $=s=>document.querySelector(s),esc=s=>UI.esc(s??'');
+  const int=v=>Math.min(999,Math.max(0,Math.round(+v)||0));
+  const things=n=>n===1?'פריט אחד':n+' פריטים';
+  let mode='home',dir='army',edits={},picks=null;
+
+  /* ---------- חישוב ---------- */
+  const take=x=>Math.max(0,x.need-x.army);
+  const total=()=>Store.gear().reduce((s,x)=>s+take(x),0);
+  const lastTrip=d=>Store.gearTrips().find(t=>!d||t.dir===d)||null;
+  /** כמה להציע: לצבא — מה שחסר. הביתה — כמו בפעם הקודמת, ובפעם הראשונה הכול. */
+  function suggest(x,d,last=lastTrip('home')){
+    if(d==='army')return take(x);
+    if(!last)return x.army;
+    const w=last.what.find(w=>w[0]===x.id);return w?Math.min(x.army,w[1]):0;
+  }
+  /** שורה אחת לספרייה */
+  function line(){
+    const list=Store.gear();if(!list.length)return 'כמה יש בצבא, כמה בבית וכמה לקחת';
+    const n=total();if(n)return 'לקחת לצבא: '+things(n);
+    return list.some(x=>x.need)?'יש בצבא כל מה שצריך':list.length===1?'פריט אחד במעקב':list.length+' פריטים במעקב';
+  }
+
+  /* ---------- אריזה או ספירה באמצע: {army:{at,rows:{id:{n?,on?}}}, home:{…}, count:{at,rows:{id:{army?,home?,need?}}}} ---------- */
+  function drafts(){try{const d=JSON.parse(localStorage.getItem(DRAFT)||'{}')||{};
+    for(const k of ['army','home','count'])if(!d[k]?.rows||!(Date.now()-d[k].at<MAX_AGE))delete d[k];return d;}catch{return {};}}
+  function store(d){try{Object.keys(d).length?localStorage.setItem(DRAFT,JSON.stringify(d)):localStorage.removeItem(DRAFT);}catch{}}
+  const rowsOf=d=>drafts()[d]?.rows||{};
+  function setRow(d,id,patch){const all=drafts(),cur=all[d]||(all[d]={rows:{}});cur.at=Date.now();cur.rows[id]={...cur.rows[id],...patch};store(all);}
+  function plan(d){
+    const rows=rowsOf(d),last=lastTrip('home');
+    return Store.gear().map(x=>{const r=rows[x.id]||{},s=suggest(x,d,last);return {x,s,n:r.n??s,on:!!r.on};});
+  }
+  const ticked=d=>plan(d).filter(r=>r.on&&r.n>0);
+
+  /* ---------- מסך ---------- */
+  function when(at){
+    const k=Plan.today(),d=new Date(at),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    return day>Plan.shift(k,-7)?Plan.label(day):Plan.longDate(day);
+  }
+  const sum=t=>t.what.reduce((s,w)=>s+w[1],0);
+  const byGroup=(list,row)=>GROUPS.map(([g,name])=>{const l=list.filter(r=>(r.x||r).group===g);return l.length?`<div class="gh">${name}</div>${l.map(row).join('')}`:'';}).join('');
+
+  function homeHTML(){
+    const list=Store.gear(),n=total(),need=list.some(x=>x.need),trips=Store.gearTrips(),last=trips[0];
+    /* מי שחזר הביתה עומד לארוז, ומי שארז לצבא עומד לחזור */
+    const next=last?.dir==='army'?'home':'army';
+    const go=d=>{const k=ticked(d).length,t=d==='army'?'אורז לצבא':'חוזר הביתה';
+      return `<button class="btn${d===next?' p':''}" data-gact="pack" data-dir="${d}">${k?`${t} · המשך (${k})`:t}</button>`;};
+    const row=x=>{const t=take(x),gap=t-x.home;return `<button class="grow" data-gid="${esc(x.id)}" data-gact="edit"
+        aria-label="${esc(x.name)}: בצבא ${x.army}, בבית ${x.home}, לקחת ${t}">
+        <span class="nm">${esc(x.name)}<small${gap>0?' class="low"':''}>${!x.need?'לא הוגדר כמה צריך':gap>0?`צריך בצבא: ${x.need} · חסר בבית: ${gap}`:`צריך בצבא: ${x.need}`}</small></span>
+        <span class="nu">${x.army}</span><span class="nu">${x.home}</span><span class="nu tk${t?'':' z'}">${x.need?t||'✓':'—'}</span></button>`;};
+    return `<div class="gtop"><div class="big">${n?'לקחת לצבא: '+things(n):need?'יש בצבא כל מה שצריך':'כמה צריך בצבא?'}</div>
+        <div class="sub">${last?`נסיעה אחרונה: ${things(sum(last))} ${last.dir==='army'?'לצבא':'הביתה'} · ${esc(when(last.at))}`
+          :need?'כשתצא או תחזור, סמן מה בתיק והמספרים יתעדכנו.':'לחץ על "ספירה" ומלא כמה יש וכמה צריך לשבוע.'}</div>
+        <div class="gbtns">${next==='army'?go('army')+go('home'):go('home')+go('army')}</div></div>
+      <div class="sechead"><span class="secname">מה יש</span><button class="secact" data-gact="new">+ פריט</button><button class="secact" data-gact="count">${Object.keys(rowsOf('count')).length?'המשך ספירה':'ספירה'}</button></div>
+      <div class="ghead" aria-hidden="true"><span></span><span>בצבא</span><span>בבית</span><span>לקחת</span></div>
+      ${byGroup(list,row)}
+      ${trips.length?`<h2 class="sh">נסיעות אחרונות</h2>${trips.slice(0,6).map((t,i)=>`<div class="row trip"><div class="bd"><div class="t">${t.dir==='army'?'לצבא':'הביתה'} · ${things(sum(t))}</div>
+          <div class="m">${esc(when(t.at))} · ${t.what.map(w=>esc(Store.gearItem(w[0])?.name||w[3])+' '+w[1]).join(', ')}</div></div>
+          ${i===0?`<button class="link" data-gact="undo" data-trip="${esc(t.id)}">בטל</button>`:''}</div>`).join('')}`:''}`;
+  }
+
+  function packHTML(){
+    const rows=plan(dir),main=rows.filter(r=>r.s>0),rest=rows.filter(r=>!r.s),k=rows.filter(r=>r.on&&r.n>0),n=k.reduce((s,r)=>s+r.n,0);
+    const from=dir==='army'?'home':'army';
+    const row=r=>{const {x}=r,over=r.n>x[from];
+      const sub=dir==='army'?`בצבא: ${x.army}${x.need?` מתוך ${x.need}`:''} · בבית: ${x.home}`:`בצבא: ${x.army} · יישאר שם: ${Math.max(0,x.army-r.n)}`;
+      return `<div class="prow${r.on&&r.n?' on':''}" data-gid="${esc(x.id)}">
+        <button class="cb${r.on&&r.n?' on':''}" data-gact="tick" aria-pressed="${!!(r.on&&r.n)}" aria-label="${esc(x.name)} בתיק">✓</button>
+        <button class="nm" data-gact="tick" tabindex="-1" aria-hidden="true">${esc(x.name)}<small${over?' class="low"':''}>${over?(x[from]?`${dir==='army'?'בבית':'בצבא'} רשומים רק ${x[from]}`:`לפי הרישום אין ${dir==='army'?'בבית':'בצבא'}`):sub}</small></button>
+        <span class="step"><button data-gact="less" aria-label="פחות ${esc(x.name)}"${r.n?'':' disabled'}>−</button><b aria-live="polite">${r.n}</b><button data-gact="more" aria-label="עוד ${esc(x.name)}">+</button></span></div>`;};
+    const all=main.length&&main.every(r=>r.on);
+    return `<div class="gtop"><div class="big">${dir==='army'?'אורז לצבא':'חוזר הביתה'}</div><div class="sub">סמן מה שכבר בתיק. אם הכמות שונה, שנה אותה.</div></div>
+      ${main.length?`<div class="sechead"><span class="secname">${dir==='army'?'חסר בצבא':lastTrip('home')?'כמו בפעם הקודמת':'יש בצבא'}</span>
+        <button class="secact" data-gact="${all?'none':'all'}">${all?'נקה סימון':'סמן הכול'}</button></div>${byGroup(main,row)}`
+        :`<div class="ex">${dir==='army'?'יש בצבא כל מה שצריך. אפשר עדיין להוסיף דברים מהרשימה.':'לפי הרישום אין מה להחזיר. אפשר להוסיף מהרשימה.'}</div>`}
+      ${rest.length?`<div class="sechead"><span class="secname">שאר הדברים</span></div>${byGroup(rest,row)}`:''}
+      <div class="gbar"><button class="btn" data-gact="close">סגור</button><button class="btn p" data-gact="finish"${n?'':' disabled'}>${n?`${dir==='army'?'לקחתי':'החזרתי'} · ${things(n)}`:'עוד לא סימנת כלום'}</button></div>`;
+  }
+
+  function countHTML(){
+    const cell=(x,k,t)=>`<input type="number" inputmode="numeric" min="0" max="999" data-gk="${k}" value="${edits[x.id]?.[k]??x[k]}" aria-label="${esc(x.name)}: ${t}">`;
+    return `<div class="gtop"><div class="big">ספירה</div><div class="sub">מה שלא תשנה יישאר כמו שהוא.</div></div>
+      <div class="ghead cnt" aria-hidden="true"><span></span><span>בצבא</span><span>בבית</span><span>צריך<br>לשבוע</span></div>
+      ${byGroup(Store.gear(),x=>`<div class="crow" data-gid="${esc(x.id)}"><span class="nm">${esc(x.name)}</span>${cell(x,'army','כמה יש בצבא')}${cell(x,'home','כמה יש בבית')}${cell(x,'need','כמה צריך בצבא לשבוע')}</div>`)}
+      <div class="gbar"><button class="btn" data-gact="dropCount">ביטול</button><button class="btn p" data-gact="saveCount">שמור ספירה</button></div>`;
+  }
+
+  function startHTML(){
+    picks=picks||new Set(START.filter(s=>s[2]).map(s=>s[1]));
+    return `<div class="gtop"><div class="big">מה לוקחים לצבא?</div><div class="sub">בחר מה לעקוב אחריו. אחר כך תמלא כמה יש בצבא, כמה בבית וכמה צריך לשבוע, והאפליקציה תגיד כמה לקחת.</div></div>
+      ${GROUPS.map(([g,name])=>{const l=START.filter(s=>s[0]===g);return l.length?`<div class="gh">${name}</div><div class="gpicks">${l.map(s=>`<button data-gact="pick" data-name="${esc(s[1])}" aria-pressed="${picks.has(s[1])}">${esc(s[1])}</button>`).join('')}</div>`:'';}).join('')}
+      <div class="ex">אפשר להוסיף, לשנות שם ולמחוק גם אחר כך.</div>
+      <div class="gbar"><button class="btn p" data-gact="begin"${picks.size?'':' disabled'}>המשך לספירה</button></div>`;
+  }
+
+  const view=()=>!Store.gear().length?'start':mode;
+  function render(){
+    const box=$('#gearBody');if(!box)return;const v=view();
+    box.innerHTML=v==='start'?startHTML():v==='pack'?packHTML():v==='count'?countHTML():homeHTML();
+  }
+  /** ציור חוזר אחרי נגיעה בשורה, בלי לאבד את הפוקוס של מי שעובד במקלדת */
+  function redraw(b){
+    const id=b.closest('[data-gid]')?.dataset.gid,act=b.dataset.gact;render();
+    if(id)$(`#gearBody [data-gid="${CSS.escape(id)}"] [data-gact="${act}"]`)?.focus({preventScroll:true});
+  }
+  /* שדה פתוח דוחה כל ציור (UI.typing), אז קודם משחררים אותו */
+  const release=()=>{if(document.activeElement?.closest?.('#gearBody'))document.activeElement.blur();};
+  function go(m){release();mode=m;edits=m==='count'?rowsOf('count'):{};UI.render();if(!Plus.on('nav'))$('main').scrollTop=0;}
+  /** חזרה שכבה אחת. true אם היה לאן. */
+  function back(){if(mode==='home')return false;go('home');return true;}
+
+  /* ---------- עריכת פריט ---------- */
+  function editor(x){
+    let group=x?.group||'cloth';
+    const num=(k,t)=>`<div class="gnum"><span>${t}</span><span class="step"><button type="button" data-st="-1" aria-label="פחות">−</button><input type="number" inputmode="numeric" min="0" max="999" id="g_${k}" value="${x?.[k]||0}" aria-label="${t}"><button type="button" data-st="1" aria-label="עוד">+</button></span></div>`;
+    Modal.open({title:x?x.name:'פריט חדש',body:`<div class="gedit"><label>שם</label><input type="text" id="g_name" maxlength="40" value="${x?esc(x.name):''}" placeholder="למשל: חולצות" autocomplete="off">
+      <div class="seg" style="margin:12px 0 6px">${GROUPS.map(([g,n])=>`<button type="button" data-g="${g}" aria-selected="${g===group}">${n}</button>`).join('')}</div>
+      ${num('army','יש בצבא')}${num('home','יש בבית')}${num('need','צריך בצבא לשבוע')}</div>`,
+      buttons:[x?{label:'מחק',kind:'d',act:()=>{const old=Store.delGear(x.id);Modal.shut();UI.render();UI.undo('"'+x.name+'" נמחק',()=>{Store.putGear([old]);UI.render();});}}
+          :{label:'ביטול',act:()=>Modal.shut()},
+        {label:'שמור',kind:'p',act:()=>{
+          const name=$('#g_name').value.trim();if(!name){UI.toast('צריך שם');$('#g_name').focus();return;}
+          const v=k=>int($('#g_'+k).value);
+          Store.putGear([{id:x?.id,name,group,army:v('army'),home:v('home'),need:v('need')}]);Modal.shut();UI.render();}}]});
+    Modal.body.addEventListener('click',e=>{
+      const g=e.target.closest('[data-g]'),s=e.target.closest('[data-st]');
+      if(g){group=g.dataset.g;Modal.body.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-selected',b===g));}
+      if(s){const i=s.parentNode.querySelector('input');i.value=int(int(i.value)+ +s.dataset.st);}
+    });
+    if(!x)setTimeout(()=>$('#g_name')?.focus(),60);
+  }
+
+  function finish(){
+    const rows=ticked(dir);if(!rows.length)return;
+    const t=Store.moveGear(dir,rows.map(r=>({id:r.x.id,n:r.n})));if(!t)return;
+    store({});go('home');$('main').scrollTop=0;
+    UI.undo((dir==='army'?'נרשם שלקחת לצבא ':'נרשם שהחזרת הביתה ')+things(sum(t)),()=>{Store.undoGearTrip(t.id);UI.render();});
+  }
+  function saveCount(){
+    const rows=Object.entries(edits).map(([id,r])=>({id,...r})).filter(r=>Store.gearItem(r.id)),old=rows.map(r=>({...Store.gearItem(r.id)}));
+    if(rows.length)Store.putGear(rows);
+    store({});go('home');$('main').scrollTop=0;                    // הכמויות השתנו, ולכן גם ההצעות לאריזה
+    if(rows.length)UI.undo('הספירה נשמרה',()=>{Store.putGear(old);UI.render();});
+  }
+
+  function init(){
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('[data-gact]');if(!b||!b.closest('#gearBody'))return;
+      const act=b.dataset.gact,id=b.closest('[data-gid]')?.dataset.gid,x=id&&Store.gearItem(id);
+      if(act==='edit')return x&&editor(x);
+      if(act==='new')return editor(null);
+      if(act==='count')return go('count');
+      if(act==='pack'){dir=b.dataset.dir;return go('pack');}
+      if(act==='close')return void back();
+      if(act==='dropCount'){const d=drafts();delete d.count;store(d);return void back();}
+      if(act==='finish')return finish();
+      if(act==='saveCount')return saveCount();
+      if(act==='undo'){const t=Store.gearTrips().find(t=>t.id===b.dataset.trip);if(!t)return;Store.undoGearTrip(t.id);UI.render();
+        UI.undo('הנסיעה בוטלה והכמויות חזרו',()=>{Store.moveGear(t.dir,t.what.map(w=>({id:w[0],n:w[1]})),t.at);UI.render();});return;}
+      if(act==='pick'){const n=b.dataset.name;picks.has(n)?picks.delete(n):picks.add(n);render();
+        $(`#gearBody [data-name="${CSS.escape(n)}"]`)?.focus({preventScroll:true});return;}
+      if(act==='begin'){const l=START.filter(s=>picks.has(s[1]));if(!l.length)return;mode='count';edits={};picks=null;Store.putGear(l.map(s=>({name:s[1],group:s[0]})));UI.render();$('main').scrollTop=0;return;}
+      if(act==='all'||act==='none'){for(const r of plan(dir))if(r.s>0&&(act==='none'||r.n>0))setRow(dir,r.x.id,{on:act==='all'});return redraw(b);}
+      const r=x&&plan(dir).find(p=>p.x.id===id);if(!r)return;
+      if(act==='tick'){const on=!(r.on&&r.n);setRow(dir,id,on&&!r.n?{on,n:1}:{on});return redraw(b);}
+      if(act==='more'){setRow(dir,id,r.n?{n:int(r.n+1)}:{n:1,on:true});return redraw(b);}   // מאפס לאחד: הוא מוסיף את זה לתיק עכשיו
+      if(act==='less'){const n=int(r.n-1);setRow(dir,id,n?{n}:{n,on:false});return redraw(b);}
+    });
+    document.addEventListener('input',e=>{
+      const i=e.target.closest?.('#gearBody [data-gk]');if(!i)return;const id=i.closest('[data-gid]').dataset.gid;
+      (edits[id]||(edits[id]={}))[i.dataset.gk]=int(i.value);
+      const d=drafts();d.count={at:Date.now(),rows:edits};store(d);
+    });
+    document.addEventListener('focusin',e=>{if(e.target.matches?.('#gearBody [data-gk],.gedit input[type=number]'))e.target.select();});
+    /* Enter עובר לשדה הבא, ובאחרון שומר */
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'||!e.target.matches?.('#gearBody [data-gk]'))return;e.preventDefault();
+      const all=[...document.querySelectorAll('#gearBody [data-gk]')],n=all[all.indexOf(e.target)+1];n?n.focus():saveCount();
+    });
+  }
+  return {init,render,back,line,take,suggest,total,mode:()=>view()==='start'?'home':mode,reset(){mode='home';edits={};}};
+})();
+
 /* מה שקורה סביב הציור של מסך: גלילה, תנועה, מחוות והיום שמתעדכן.
    שכבה דקה מעל UI.render. היא לא יודעת כלום על נתונים, ואם כל המתגים שלה
    ב־Plus כבויים היא רק קוראת לציור עצמו. */
@@ -12274,7 +12567,7 @@ const Smooth=(()=>{
      place: המסך. scene: המסך ומה שמסונן בו — תנועה הגיונית רק בתוך אותה סצנה. */
   function place(){
     if(!UI.screen)return 'M:'+UI.section;
-    return 'S:'+UI.screen+(UI.screen==='settings'?':'+Settings.page():UI.screen==='notes'?':'+(UI.openNote||''):UI.screen==='lists'?':'+(UI.openList||''):'');
+    return 'S:'+UI.screen+(UI.screen==='settings'?':'+Settings.page():UI.screen==='notes'?':'+(UI.openNote||''):UI.screen==='lists'?':'+(UI.openList||''):UI.screen==='gear'?':'+Gear.mode():'');
   }
   const scene=()=>place()+'|'+(UI.section==='today'?UI.tview+UI.selDate+UI.calY+UI.calM:UI.section==='tasks'?UI.filter+UI.taskQ+UI.grouped+!!UI.reorder:'');
   let at='',shown='',mode='';
@@ -12626,6 +12919,7 @@ Timers.init();
 HabitView.init();
 CheckIn.init();
 Goals.init();
+Gear.init();
 Smooth.init();
 Capture.boot();
 Capture.init();

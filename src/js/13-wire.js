@@ -2544,6 +2544,7 @@ ${r.date?'תאריך פרסום: '+esc(r.date):'אין תאריך פרסום ב�
       if (UI.openNote){ closeNote(); return true; }
       if (UI.openList){ UI.openList = null; UI.render(); return true; }
       if (UI.screen==='settings' && Settings.back()) return true;
+      if (UI.screen==='gear' && Gear.back()) return true;
       /* טיימרים / מעבדה שנפתחו מההגדרות חוזרים להגדרות */
       if (UI.screen && UI.screenBack && UI.screenBack !== UI.screen){ UI.screen = UI.screenBack; UI.screenBack = null; UI.render(); return true; }
       if (UI.screen){ UI.screen = null; UI.screenBack = null; UI.render(); return true; }

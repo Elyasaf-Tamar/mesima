@@ -3,7 +3,7 @@
    so an old whole-array update cannot silently overwrite merged items.
    Firestore's pointer document remains transport schema 1. */
 const SyncModel=(()=>{
-  const collections=['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers'];
+  const collections=['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers','gear','gearTrips'];
   const unsafe=k=>['__proto__','constructor','prototype'].includes(k);
   const clone=x=>JSON.parse(JSON.stringify(x));
   const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
@@ -15,8 +15,11 @@ const SyncModel=(()=>{
      vaults on 2026-11-29.
      Schema 4 (4.9.18) adds the synced "timers" collection. 4.9.11 still deleted
      records of collections it did not know, so it must be locked out before a
-     running timer could be stopped by it. Same shape as 2 and 3. */
-  const SCHEMA=4;
+     running timer could be stopped by it. Same shape as 2 and 3.
+     Schema 5 (4.11.0) adds "gear" and "gearTrips". An older client would carry
+     those records unread, and right after its own update it would see them as
+     "missing locally" and delete them. Same shape as 2-4. */
+  const SCHEMA=5;
   const empty=()=>({schema:SCHEMA,clock:0,records:{}});
   function runtime(next,old){
     if(!next||typeof next!=='object')return next;
@@ -112,7 +115,7 @@ const SyncModel=(()=>{
   }
   function upgrade(state){
     if(state.schema===SCHEMA)return state;
-    if(state.schema===2||state.schema===3)return {...state,schema:SCHEMA};
+    if([2,3,4].includes(state.schema))return {...state,schema:SCHEMA};
     const out={schema:SCHEMA,clock:state.clock,records:{}};
     for(const [key,r]of Object.entries(state.records)){
       const fields={};out.records[key]={fields};
@@ -219,7 +222,7 @@ const SyncModel=(()=>{
   }
   function validate(s){
     if(Number.isInteger(s?.schema)&&s.schema>SCHEMA)throw Error('נתוני הענן נוצרו בגרסה חדשה יותר. עדכן את משימה בכל המכשירים כדי להמשיך בסנכרון.');
-    if(![1,2,3,4].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
+    if(![1,2,3,4,5].includes(s?.schema)||!Number.isSafeInteger(s.clock)||s.clock<0||!s.records||typeof s.records!=='object'||Array.isArray(s.records))throw Error('נתוני סנכרון לא תקינים');
     for(const [key,r]of Object.entries(s.records)){
       // Records of collections added by a newer version are validated for shape,
       // carried through merges and ignored by materialize, so sync keeps working.

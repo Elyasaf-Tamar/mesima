@@ -1,7 +1,7 @@
 const Store = (() => {
   const KEY = 'mesima.v1';
   const seed = () => ({ v:5, tasks:[], places:[], lists:[], events:[], notes:[],
-                        eventTypes:[], links:[], completions:[], reflections:[], captures:[], vaultKeys:[], secrets:[], timers:[],
+                        eventTypes:[], links:[], completions:[], reflections:[], captures:[], vaultKeys:[], secrets:[], timers:[], gear:[], gearTrips:[],
                         prefs:{ vib:true, snd:true, geo:false, notif:false, noteZoom:1, captureReview:'20:30', captureStart:true } });
 
   function localDay(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -16,7 +16,7 @@ const Store = (() => {
   } catch(e){ data = seed(); }
   function normalize(input){
     const data = Object.assign(seed(), input);
-    for(const key of ['tasks','places','lists','events','notes','eventTypes','links','completions','reflections','captures','vaultKeys','secrets','timers']){
+    for(const key of ['tasks','places','lists','events','notes','eventTypes','links','completions','reflections','captures','vaultKeys','secrets','timers','gear','gearTrips']){
       if(input[key] !== undefined && !Array.isArray(input[key])) throw new Error('מבנה גיבוי לא תקין');
       if(!Array.isArray(data[key])) data[key]=[];
       if(data[key].some(x=>!x || typeof x!=='object' || Array.isArray(x))) throw new Error('פריט פגום בגיבוי');
@@ -31,6 +31,14 @@ const Store = (() => {
     data.timers = data.timers.filter(x=>typeof x.id==='string'&&x.id&&typeof x.label==='string'&&Number.isFinite(x.min)&&x.min>0&&x.min<=10080)
       .map(x=>{const o={id:x.id,label:x.label.slice(0,40),min:Math.round(x.min),order:Number.isFinite(x.order)?x.order:0};
         for(const k of ['startAt','endAt','stoppedAt'])if(Number.isFinite(x[k])&&x[k]>0)o[k]=x[k];return o;});
+    // Gear: how many of each item are at the army base and at home, and how many are needed there.
+    // A trip keeps [itemId, moved, takenFromSource, name] rows as one value, so a sync merge never mixes two trips.
+    const count=n=>Number.isFinite(+n)?Math.min(999,Math.max(0,Math.round(+n))):0;
+    data.gear = data.gear.filter(x=>typeof x.id==='string'&&x.id&&typeof x.name==='string'&&x.name.trim()).map((x,i)=>({...x,
+      name:x.name.trim().slice(0,40),group:['cloth','bed','towel','other'].includes(x.group)?x.group:'other',
+      army:count(x.army),home:count(x.home),need:count(x.need),order:Number.isFinite(x.order)?x.order:i}));
+    data.gearTrips = data.gearTrips.filter(x=>typeof x.id==='string'&&x.id&&['army','home'].includes(x.dir)&&Number.isFinite(x.at)&&Array.isArray(x.what))
+      .map(x=>({...x,what:x.what.filter(w=>Array.isArray(w)&&typeof w[0]==='string'&&count(w[1])>0).map(w=>[w[0],count(w[1]),count(w[2]),String(w[3]||'')])}));
     data.vaultKeys = data.vaultKeys.filter(k=>typeof k.id==='string'&&k.id&&typeof k.pw==='string'&&typeof k.rc==='string');
     data.secrets = data.secrets.filter(x=>typeof x.id==='string'&&x.id&&typeof x.keyId==='string'&&typeof x.box==='string').map(x=>({...x,createdAt:Number.isFinite(x.createdAt)?x.createdAt:Date.now()}));
   /* מיגרציות */
@@ -747,6 +755,42 @@ const Store = (() => {
     },
     putTimers(rows){for(const r of rows){const t=data.timers.find(x=>x.id===r.id);if(t)Object.assign(t,r);else data.timers.push({...r});}save();},
     removeTimer(id){data.timers=data.timers.filter(x=>x.id!==id);save();},
+    /* ---------- בגדים: כמה יש בצבא, כמה בבית וכמה צריך ---------- */
+    gear(){ return data.gear.slice().sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)); },
+    gearItem(id){ return data.gear.find(x=>x.id===id); },
+    /** rows: [{id?,name,group,army,home,need}] — שדה שלא נשלח לא משתנה. מחזיר את המזהים. */
+    putGear(rows){
+      const n=v=>Math.min(999,Math.max(0,Math.round(+v)||0)),ids=[];
+      for(const r of rows){
+        let x=r.id&&this.gearItem(r.id);
+        if(!x){if(!String(r.name||'').trim())continue;
+          x={id:r.id||uid(),name:'',group:'other',army:0,home:0,need:0,order:Math.max(-1,...data.gear.map(g=>g.order))+1};data.gear.push(x);}
+        if(r.name!==undefined&&String(r.name).trim())x.name=String(r.name).trim().slice(0,40);
+        if(['cloth','bed','towel','other'].includes(r.group))x.group=r.group;
+        for(const k of ['army','home','need'])if(r[k]!==undefined)x[k]=n(r[k]);
+        if(Number.isFinite(r.order))x.order=r.order;
+        ids.push(x.id);
+      }
+      if(ids.length)save();return ids;
+    },
+    delGear(id){ const x=this.gearItem(id);if(!x)return null;data.gear=data.gear.filter(g=>g.id!==id);save();return {...x}; },
+    gearTrips(){ return data.gearTrips.slice().sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id)); },
+    /** dir: 'army' = מהבית לצבא, 'home' = מהצבא הביתה. rows: [{id,n}].
+        מה שנלקח בפועל קובע: אם נרשם פחות במקור, המקור יורד לאפס והיעד מקבל את הכמות המלאה. */
+    moveGear(dir,rows,at=Date.now()){
+      const from=dir==='army'?'home':'army',what=[];
+      for(const r of rows){
+        const x=this.gearItem(r.id),n=Math.min(999,Math.round(+r.n)||0);if(!x||n<=0)continue;
+        const taken=Math.min(x[from],n);x[from]-=taken;x[dir]=Math.min(999,x[dir]+n);what.push([x.id,n,taken,x.name]);
+      }
+      if(!what.length)return null;
+      const t={id:uid(),dir,at,what};data.gearTrips.push(t);save();return t;
+    },
+    undoGearTrip(id){
+      const t=data.gearTrips.find(x=>x.id===id);if(!t)return false;const from=t.dir==='army'?'home':'army';
+      for(const [gid,n,taken] of t.what){const x=this.gearItem(gid);if(!x)continue;x[t.dir]=Math.max(0,x[t.dir]-n);x[from]=Math.min(999,x[from]+taken);}
+      data.gearTrips=data.gearTrips.filter(x=>x.id!==id);save();return true;
+    },
     reflection(kind,key){return data.reflections.find(x=>x.id===kind+':'+key)?.text||'';},
     setReflection(kind,key,text){
       if(!['day','week'].includes(kind)||!/^\d{4}-\d{2}-\d{2}$/.test(key))throw Error('תאריך סיכום לא תקין');

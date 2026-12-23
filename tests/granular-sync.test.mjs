@@ -59,7 +59,7 @@ test('schema-1 migration preserves deletions inside arrays, logs, parts and enti
   edited.lists[0].items.splice(0,1);edited.tasks[0].parentIds=[];edited.tasks[0].parentId=null;
   delete edited.notes[0].parts.p;edited.events=[];
   const removed=L.capture(old,edited,'phone'),upgraded=M.merge(removed,old),out=M.materialize(upgraded,initial);
-  assert.equal(upgraded.schema,4);assert.deepEqual(plain(out.lists[0].items.map(x=>x.id)),['b','d']);
+  assert.equal(upgraded.schema,5);assert.deepEqual(plain(out.lists[0].items.map(x=>x.id)),['b','d']);
   assert.deepEqual(plain(out.tasks[0].parentIds),[]);assert.deepEqual(plain(out.notes[0].parts),{});
   const recaptured=M.capture(upgraded,out,'new-client');assert.deepEqual(plain(M.materialize(M.merge(recaptured,old),initial)),plain(out));
   const gone=plain(edited);gone.tasks=[];const deleted=L.capture(removed,gone,'phone');
@@ -90,7 +90,7 @@ test('old client refuses schema 2 after a conflicting upload and never overwrite
   vm.runInContext(legacySource+';this.cloud=CloudSync',context);
   await context.cloud.run();assert.equal(uploads,1);assert.equal(patches,1);
   await context.cloud.run();assert.equal(uploads,1);assert.equal(patches,1);assert.match(context.cloud.info().message,/סנכרון לא תקינים/);
-  assert.throws(()=>M.validate({schema:5,clock:0,records:{}}),/עדכן.*בכל המכשירים/);
+  assert.throws(()=>M.validate({schema:6,clock:0,records:{}}),/עדכן.*בכל המכשירים/);
 });
 
 // Frozen 4.9.3 client (d3628fd). It marks records of collections it does not
@@ -100,7 +100,7 @@ test('4.9.3 cannot read schema 3 sync, so it can no longer tombstone the vault',
   const old=model(fs.readFileSync(new URL('./fixtures/sync-4.9.3.js',import.meta.url),'utf8'));
   const data={...db(),vaultKeys:[{id:'k1',pw:'{"v":1}',rc:'{"v":1}',createdAt:1,updatedAt:1}],secrets:[{id:'s1',keyId:'k1',box:'iv.ct',createdAt:1,updatedAt:1}]};
   const state=M.capture(M.empty(),data,'phone');
-  assert.equal(state.schema,4);
+  assert.equal(state.schema,5);
   assert.throws(()=>old.validate(plain(state)),/גרסה חדשה יותר/);
   // The hazard itself, kept as documentation: a 4.9.3 capture over schema-2 data kills unknown records.
   const killed=old.capture(plain({...state,schema:2}),db(),'pc');
@@ -135,7 +135,8 @@ test('changing the synced collections requires bumping the sync schema',()=>{
   const schema=+source.match(/const SCHEMA=(\d+);/)[1];
   const list=JSON.parse(source.match(/const collections=(\[[^\]]*\]);/)[1].replace(/'/g,'"'));
   const frozen={3:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets'],
-    4:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers']};
+    4:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers'],
+    5:['tasks','events','notes','lists','places','links','eventTypes','completions','reflections','captures','vaultKeys','secrets','timers','gear','gearTrips']};
   assert.ok(frozen[schema],'new SCHEMA: add its collection list to this test');
   assert.deepEqual(list,frozen[schema],'collections changed: bump SCHEMA in 14-sync.js and record the new list here');
 });
@@ -169,4 +170,29 @@ test('timers sync between devices, and pre-4.9.18 clients cannot read schema 4',
   const stopped=plain(pc);stopped.timers.find(t=>t.id==='meat').stoppedAt=at+60000;
   const after=M.materialize(M.merge(base,M.capture(base,stopped,'pc')),db());
   assert.equal(after.timers.find(t=>t.id==='meat').stoppedAt,at+60000);
+});
+
+// 4.11.0 adds the synced "gear" and "gearTrips" collections with schema 5.
+test('gear syncs between devices, and 4.10.0 is locked out before it can lose it',()=>{
+  const item=(id,army,home,need)=>({id,name:id,group:'cloth',army,home,need,order:0});
+  const phone={...db(),gear:[item('shirts',2,8,5),item('socks',1,9,6)],gearTrips:[{id:'t1',dir:'army',at:1000,what:[['shirts',3,3,'shirts'],['socks',2,2,'socks']]}]};
+  const base=M.capture(M.empty(),phone,'phone');assert.equal(base.schema,5);
+  const old=model(fs.readFileSync(new URL('./fixtures/sync-4.10.0.js',import.meta.url),'utf8'));
+  assert.throws(()=>old.validate(plain(base)),/גרסה חדשה יותר/);
+  // The hazard the bump prevents: 4.10.0 carries the records without storing them,
+  // so the same device would delete them on its first sync after updating.
+  const carried=old.capture(plain({...base,schema:4}),db(),'pc');
+  assert.equal(carried.records['gear/shirts'].fields._alive.value,true);
+  assert.equal(M.capture(plain(carried),db(),'pc').records['gear/shirts'].fields._alive.value,false);
+  // A device that updates from schema 4 keeps everything it had.
+  const v4=old.capture(old.empty(),{...db(),timers:[{id:'meat',label:'x',min:360,order:0}]},'pc');
+  const up=M.merge(plain(v4),base);assert.equal(up.schema,5);
+  const both=M.materialize(up,db());assert.equal(both.timers.length,1);assert.equal(both.gear.length,2);
+  // A trip on the phone and a new need set on the PC are both kept.
+  const pc=M.materialize(base,db());assert.deepEqual(plain(pc.gearTrips),phone.gearTrips);
+  const a=plain(pc),b=plain(pc);
+  Object.assign(a.gear.find(g=>g.id==='shirts'),{army:5,home:5});a.gearTrips.push({id:'t2',dir:'army',at:2000,what:[['shirts',3,3,'shirts']]});
+  b.gear.find(g=>g.id==='shirts').need=7;
+  const out=M.materialize(M.merge(M.capture(base,a,'phone'),M.capture(base,b,'pc')),db());
+  const s=out.gear.find(g=>g.id==='shirts');assert.deepEqual([s.army,s.home,s.need],[5,5,7]);assert.equal(out.gearTrips.length,2);
 });

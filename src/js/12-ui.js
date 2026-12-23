@@ -45,7 +45,7 @@ const UI = (() => {
   let openNote = null, noteQ = '';
   let addKind = 'search';      /* טופס הוספת מקום */
 
-  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון', timers:'טיימרים',
+  const SCREEN_TITLE = { notes:'הערות', lists:'קניות', archive:'ארכיון', timers:'טיימרים', gear:'בגדים',
                          places:'מקומות', settings:'הגדרות', vault:'כספת', lab:'מעבדת עיצוב' };
   const SEC_TITLE    = { capture:'פתקים', today:'היום', tasks:'משימות', library:'ספרייה' };
 
@@ -804,6 +804,7 @@ const UI = (() => {
      ספרייה
      ==================================================================== */
   function renderLibrary(){
+    $('#libGear').textContent = Gear.line();
 
     $('#libNotes').textContent = Store.notes().length
       ? Plus.n(Store.notes().length, 'הערה אחת', 'הערות') : 'אין עדיין';
@@ -1383,6 +1384,7 @@ const UI = (() => {
     if (screen === 'vault')    return Vault.render();
     if (screen === 'lab')      return Lab.render();
     if (screen === 'timers')   return Timers.render();
+    if (screen === 'gear')     return Gear.render();
     if (section === 'capture') return Capture.render();
     if (section === 'today')   return renderToday();
     if (section === 'tasks')   return paintTasks();

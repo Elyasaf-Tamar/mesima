@@ -5,6 +5,7 @@ Timers.init();
 HabitView.init();
 CheckIn.init();
 Goals.init();
+Gear.init();
 Smooth.init();
 Capture.boot();
 Capture.init();

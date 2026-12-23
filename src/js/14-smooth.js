@@ -13,7 +13,7 @@ const Smooth=(()=>{
      place: המסך. scene: המסך ומה שמסונן בו — תנועה הגיונית רק בתוך אותה סצנה. */
   function place(){
     if(!UI.screen)return 'M:'+UI.section;
-    return 'S:'+UI.screen+(UI.screen==='settings'?':'+Settings.page():UI.screen==='notes'?':'+(UI.openNote||''):UI.screen==='lists'?':'+(UI.openList||''):'');
+    return 'S:'+UI.screen+(UI.screen==='settings'?':'+Settings.page():UI.screen==='notes'?':'+(UI.openNote||''):UI.screen==='lists'?':'+(UI.openList||''):UI.screen==='gear'?':'+Gear.mode():'');
   }
   const scene=()=>place()+'|'+(UI.section==='today'?UI.tview+UI.selDate+UI.calY+UI.calM:UI.section==='tasks'?UI.filter+UI.taskQ+UI.grouped+!!UI.reorder:'');
   let at='',shown='',mode='';
